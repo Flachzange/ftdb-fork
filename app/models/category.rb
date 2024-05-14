@@ -1,0 +1,32 @@
+# == Schema Information
+#
+# Table name: categories
+#
+#  id         :integer          not null, primary key
+#  title      :string
+#  parent_id  :integer
+#  sfpartsid  :string
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#
+class Category < ApplicationRecord
+	belongs_to :parent, :class_name => 'Category', inverse_of: :categories, optional: true
+	has_many :categories, :class_name => 'Category', inverse_of: :parent
+	has_many :part_groups
+
+	def all_parents
+		l = []
+		category = self
+		while category != nil do
+			l.append(category)
+			category = category.parent
+		end
+		return l.reverse
+	end
+
+	def full_title
+		Rails.cache.fetch ["category_fulltitle", cache_key] do
+			all_parents.map{|cat| cat.title}.join(" / ")
+		end
+	end
+end

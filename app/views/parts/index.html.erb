@@ -1,0 +1,32 @@
+<div id="app">
+	<vue-good-table :columns="columns" :rows="data.content" :total-rows="data.totalElements" mode="remote" :search-options="searchOptions" :sort-options="{initialSortBy: sortOptions}" v-on:search="search" :pagination-options="paginationOptions" v-on:page-change="onPageChange" :is-loading="isLoading" v-on:per-page-change="onPerPageChange" v-on:sort-change="onSortChange" v-on:column-filter="onColumnFilter" :group-options="{enabled: true}" v-on:cell-click="onCellClick" v-on:row-mouseenter="onRowMouseover" v-on:row-mouseleave="onRowMouseleave">
+		<template #table-actions>
+			<div class="btn-group" role="group">
+				<div class="dropdown">
+					<button type="button" class="btn btn-default btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" id="selectColumsDropdown">
+						<i class="fa fa-cog" aria-hidden="true"></i>
+						<span class="caret"></span>
+					</button>
+					<ul class="dropdown-menu" style="top: auto; left: auto;" aria-labelledby="selectColumsDropdown">
+						<li v-for="(column, index) in columns" :key="index">
+							<a href="#" class="small" tabIndex="-1" @click.prevent="toggleColumn(index, $event)"><input :checked="!column.hidden" type="checkbox" disabled/>&nbsp;{{column.label}}</a>
+						</li>
+					</ul>
+				</div>
+				<button type="button" class="btn btn-default btn-sm" @click="downloadCsv" title="Download CSV">
+					<i class="bi bi-download"></i>
+				</button>
+			</div>
+		</template>
+		<template #table-row="props">
+			<span v-if="props.column.field == 'icon'">
+				<img :src="`thumbnail/${props.row.ft_icon}`" v-if="props.row.ft_icon != 0"/>
+			</span>
+		</template>
+	</vue-good-table>
+</div>
+
+<div id="tooltip" role="tooltip"></div>
+
+<%= javascript_pack_tag 'parts_vue' %>
+<%= stylesheet_pack_tag 'parts_vue' %>

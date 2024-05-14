@@ -1,0 +1,62 @@
+class PartsController < ApplicationController
+	def index
+		respond_to do |format|
+			format.html { }
+			format.json do
+				parts = Part.eager_load(:part_group).eager_load(:hist_numbers).eager_load(:part_group => :category)
+				if !params[:filters].blank?
+					JSON.parse(params[:filters]).each do |key, value|
+						next if value.blank?
+						case key
+						when "part_group.title"
+							parts = parts.where("part_groups.title LIKE ?", "%#{value}%")
+						when "current_number"
+							parts = parts.where("number LIKE ?", "%#{value}%")
+						when "remarks"
+							parts = parts.where("parts.remarks LIKE ?", "%#{value}%")
+						when "part_group.remarks"
+							parts = parts.where("part_groups.remarks LIKE ?", "%#{value}%")
+						end
+					end
+				end
+				if !params[:searchtext].blank?
+					params[:searchtext].split().each do |s|
+						parts = parts.where('parts.remarks LIKE ? or part_groups.title LIKE ? or part_groups.remarks LIKE ?', "%#{s}%", "%#{s}%", "%#{s}%")
+					end
+				end
+				parts = parts.paginate(page: params[:page], per_page: params[:size])
+				sortBy0 = case params[:sortBy0]
+					when "remarks" then "parts.remarks"
+					when "part_group.title" then "part_groups.title"
+					when "part_group.weight" then "part_groups.weight"
+					when "part_group.remarks" then "part_groups.remarks"
+					else params[:sortBy0] || "parts.id"
+				end
+				@parts = parts.order("#{sortBy0} #{params[:sortAsc0] == 'false' ? 'DESC' : 'ASC'}")
+				@totalElements = @parts.count
+			end
+		end
+	end
+
+	def show
+		@part = Part.find(params[:id])
+	end
+
+	def overlay
+		@part = Part.find(params[:part_id])
+		render :layout => "overlay"
+	end
+
+	def partlist
+		@partlist = Part.find(params[:part_id]).part_list
+	end
+
+	def variants
+		@variants = Part.find(params[:part_id]).part_group.variants
+	end
+
+	def showsfpartsid
+		@part = Part.find_by_sfpartsid(params[:id])
+		render :action => 'show'
+	end
+end

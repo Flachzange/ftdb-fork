@@ -1,0 +1,65 @@
+namespace :db do
+	desc "Import SFParts."
+
+	task :importsfpartscsv => :environment do
+		require 'csv'
+		require 'pry'
+
+		p "Category.."
+		Category.delete_all
+		CSV.foreach("/home/Downloads/ftdb/import/SFParts-2024-05-10a/01-Category.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
+			Category.create!({title: row[2], sfpartsid: row[0], parent: Category.find_by_sfpartsid(row[1])})
+		end
+
+		colors = {}
+		CSV.foreach("/home/Downloads/ftdb/import/SFParts-2024-05-10a/02-MainColor.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
+			colors[row[0]] = {title: row[1]}
+		end
+
+		CSV.foreach("/home/Downloads/ftdb/import/SFParts-2024-05-10a/03-Color.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
+			colors[row[0]] = {title: row[2], mainColor: row[1]}
+		end
+
+		# check existing colors in enum
+		colors_missing = colors.values.map { |col| col[:title] }.uniq - Part::COLORS
+		raise "Missing colors: " + colors_missing.to_s if colors_missing.length > 0
+
+		p "PartGroup.."
+		PartGroup.delete_all
+		CSV.foreach("/home/Downloads/ftdb/import/SFParts-2024-05-10a/04-Article.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
+			PartGroup.create!({title: row[1], weight: row[3], remarks: ActionView::Base.full_sanitizer.sanitize(row[4]), sfpartsid: row[0], category: Category.find_by_sfpartsid(row[2])})
+		end
+
+		# check existing languages in enum
+		languages = {}
+		CSV.foreach("/home/Downloads/ftdb/import/SFParts-2024-05-10a/08-Language.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
+			languages[row[0]] = row[1]
+		end
+		langs_missing = languages.values - Part::LANGUAGES
+		raise "Missing languages: " + langs_missing.to_s if langs_missing.length > 0
+
+		p "Part.."
+		Part.delete_all
+		CSV.foreach("/home/Downloads/ftdb/import/SFParts-2024-05-10a/21-ArticleVariant.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
+			color = colors[row[3]]
+			color1 = color[:title] if color
+			color2 = color[:mainColor] if color
+			Part.create!({part_group: PartGroup.find_by_sfpartsid(row[1]), year: row[2], color1: color1, color2: color2, remarks: row[5], sfpartsid: row[0], ftdb30TicketNumber: row[6], language: languages[row[4]]})
+		end
+
+		p "PartHistNumber.."
+		PartHistNumber.delete_all
+		CSV.foreach("/home/Downloads/ftdb/import/SFParts-2024-05-10a/22-ArticleNumber.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
+			part = Part.find_by_sfpartsid(row[1])
+			part.hist_numbers.build().update!({year: row[2], number: row[3]})
+			part.save
+		end
+
+		p "PartListEntry.."
+		PartListEntry.delete_all
+		CSV.foreach("/home/Downloads/ftdb/import/SFParts-2024-05-10a/23-PartsList.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
+			#binding.pry
+			PartListEntry.create!({part: Part.find_by_sfpartsid(row[1]), item: Part.find_by_sfpartsid(row[2]), amount: row[3]})
+		end
+	end
+end

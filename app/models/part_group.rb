@@ -1,0 +1,17 @@
+# == Schema Information
+#
+# Table name: part_groups
+#
+#  id          :integer          not null, primary key
+#  title       :string
+#  weight      :float
+#  remarks     :text
+#  sfpartsid   :string
+#  category_id :integer
+#  created_at  :datetime         not null
+#  updated_at  :datetime         not null
+#
+class PartGroup < ApplicationRecord
+	belongs_to :category
+	has_many :variants, :class_name => "Part"
+end
