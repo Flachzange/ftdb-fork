@@ -42,8 +42,9 @@ namespace :db do
 		Part.delete_all
 		CSV.foreach("/home/Downloads/ftdb/import/SFParts-2024-05-10a/21-ArticleVariant.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
 			color = colors[row[3]]
-			color1 = color[:title] if color
-			color2 = color[:mainColor] if color
+			color2 = color[:title] if color
+			color1 = colors[color[:mainColor]][:title] if color
+			#binding.pry if row[0] == "c8b3e325-c18d-4293-947f-f919cd75d502"
 			Part.create!({part_group: PartGroup.find_by_sfpartsid(row[1]), year: row[2], color1: color1, color2: color2, remarks: row[5], sfpartsid: row[0], ftdb30TicketNumber: row[6], language: languages[row[4]]})
 		end
 
@@ -58,7 +59,6 @@ namespace :db do
 		p "PartListEntry.."
 		PartListEntry.delete_all
 		CSV.foreach("/home/Downloads/ftdb/import/SFParts-2024-05-10a/23-PartsList.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
-			#binding.pry
 			PartListEntry.create!({part: Part.find_by_sfpartsid(row[1]), item: Part.find_by_sfpartsid(row[2]), amount: row[3]})
 		end
 	end
