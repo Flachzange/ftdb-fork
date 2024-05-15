@@ -21,7 +21,7 @@ class PartsController < ApplicationController
 				end
 				if !params[:searchtext].blank?
 					params[:searchtext].split().each do |s|
-						parts = parts.where('parts.remarks LIKE ? or part_groups.title LIKE ? or part_groups.remarks LIKE ?', "%#{s}%", "%#{s}%", "%#{s}%")
+						parts = parts.where('parts.current_number LIKE ? or parts.remarks LIKE ? or part_groups.title LIKE ? or part_groups.remarks LIKE ?', "%#{s}%", "%#{s}%", "%#{s}%", "%#{s}%")
 					end
 				end
 				parts = parts.paginate(page: params[:page], per_page: params[:size])
