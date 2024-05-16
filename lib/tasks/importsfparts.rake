@@ -3,7 +3,7 @@ namespace :db do
 
 	task :importsfpartscsv => :environment do
 		require 'csv'
-		require 'pry'
+		#require 'pry'
 
 		p "Category.."
 		Category.delete_all
