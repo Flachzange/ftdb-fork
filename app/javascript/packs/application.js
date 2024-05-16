@@ -34,7 +34,16 @@ document.addEventListener('DOMContentLoaded', () => {
 		getBoundingClientRect: generateGetBoundingClientRect(),
 	};
 	const tooltip = document.querySelector('#tooltip');
-	const popperInstance = createPopper(virtualElement, tooltip);
+	const popperInstance = createPopper(virtualElement, tooltip, {
+		modifiers: [
+			{
+				name: 'offset',
+				options: {
+					offset: [10, 20],
+				},
+			},
+		],
+	});
 
 	document.addEventListener('mousemove', ({ clientX: x, clientY: y }) => {
 		virtualElement.getBoundingClientRect = generateGetBoundingClientRect(x, y);

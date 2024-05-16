@@ -120,12 +120,13 @@ document.addEventListener('DOMContentLoaded', () => {
 			},
 			onRowMouseover(params) {
 				const tooltip = document.querySelector('#tooltip');
+				const content = tooltip.querySelector(".content");
 				tooltip.setAttribute('data-show', '');
 				const url = new URL(window.location.href);
 				url.pathname = `/parts/${params.row.id}/overlay`
-				tooltip.innerHTML = "";
+				content.innerHTML = "";
 				fetch(url.href).then(response => response.text()).then(data => {
-					tooltip.innerHTML = data;
+					content.innerHTML = data;
 				}).catch(error => {
 					console.error("Failed to fetch", error);
 					tooltip.removeAttribute('data-show');
