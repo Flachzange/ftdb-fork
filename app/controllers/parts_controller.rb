@@ -7,21 +7,23 @@ class PartsController < ApplicationController
 				if !params[:filters].blank?
 					JSON.parse(params[:filters]).each do |key, value|
 						next if value.blank?
+						value = value.downcase
 						case key
 						when "part_group.title"
-							parts = parts.where("part_groups.title LIKE ?", "%#{value}%")
+							parts = parts.where("lower(part_groups.title) LIKE ?", "%#{value}%")
 						when "current_number"
-							parts = parts.where("number LIKE ?", "%#{value}%")
+							parts = parts.where("lower(number) LIKE ?", "%#{value}%")
 						when "remarks"
-							parts = parts.where("parts.remarks LIKE ?", "%#{value}%")
+							parts = parts.where("lower(parts.remarks) LIKE ?", "%#{value}%")
 						when "part_group.remarks"
-							parts = parts.where("part_groups.remarks LIKE ?", "%#{value}%")
+							parts = parts.where("lower(part_groups.remarks) LIKE ?", "%#{value}%")
 						end
 					end
 				end
 				if !params[:searchtext].blank?
 					params[:searchtext].split().each do |s|
-						parts = parts.where('parts.current_number LIKE ? or parts.remarks LIKE ? or part_groups.title LIKE ? or part_groups.remarks LIKE ?', "%#{s}%", "%#{s}%", "%#{s}%", "%#{s}%")
+						s = s.downcase
+						parts = parts.where('lower(parts.current_number) LIKE ? or lower(parts.remarks) LIKE ? or lower(part_groups.title) LIKE ? or lower(part_groups.remarks) LIKE ?', "%#{s}%", "%#{s}%", "%#{s}%", "%#{s}%")
 					end
 				end
 				parts = parts.paginate(page: params[:page], per_page: params[:size])
