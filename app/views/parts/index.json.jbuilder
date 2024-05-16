@@ -19,7 +19,7 @@ json.content do
 			json.remarks part.part_group.remarks
 			json.weight part.part_group.weight
 			json.category do
-				json.full_title = part.part_group.category.full_title
+				json.full_title part.part_group.category.full_title
 			end
 		end
 	end
