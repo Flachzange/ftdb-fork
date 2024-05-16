@@ -120,11 +120,15 @@ document.addEventListener('DOMContentLoaded', () => {
 			},
 			onRowMouseover(params) {
 				const tooltip = document.querySelector('#tooltip');
+				tooltip.setAttribute('data-show', '');
 				const url = new URL(window.location.href);
 				url.pathname = `/parts/${params.row.id}/overlay`
+				tooltip.innerHTML = "";
 				fetch(url.href).then(response => response.text()).then(data => {
 					tooltip.innerHTML = data;
-					tooltip.setAttribute('data-show', '');
+				}).catch(error => {
+					console.error("Failed to fetch", error);
+					tooltip.removeAttribute('data-show');
 				});
 			},
 			onRowMouseleave(row, pageIndex) {
