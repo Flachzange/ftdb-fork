@@ -24,7 +24,7 @@ RSpec.configure do |config|
       paths: {},
       servers: [
         {
-          url: 'http://localhost:3000',
+          url: 'https://ftdb.vontaene.de',
           variables: {
             defaultHost: {
 		    default: 'ftdb.vontaene.de'
