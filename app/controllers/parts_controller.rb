@@ -23,7 +23,7 @@ class PartsController < ApplicationController
 				if !params[:searchtext].blank?
 					params[:searchtext].split().each do |s|
 						s = s.downcase
-						parts = parts.where('lower(parts.current_number) LIKE ? or lower(parts.remarks) LIKE ? or lower(part_groups.title) LIKE ? or lower(part_groups.remarks) LIKE ?', "%#{s}%", "%#{s}%", "%#{s}%", "%#{s}%")
+						parts = parts.where('lower(part_hist_numbers.number) LIKE ? or lower(parts.remarks) LIKE ? or lower(part_groups.title) LIKE ? or lower(part_groups.remarks) LIKE ?', "%#{s}%", "%#{s}%", "%#{s}%", "%#{s}%")
 					end
 				end
 				parts = parts.paginate(page: params[:page], per_page: params[:size])
@@ -58,7 +58,12 @@ class PartsController < ApplicationController
 	end
 
 	def showsfpartsid
-		@part = Part.find_by_sfpartsid(params[:id])
+		@part = Part.find_by_sfpartsid(params[:id] || params[:ArticleVariantId])
+		render :action => 'show'
+	end
+
+	def showFtdb30TicketNumber
+		@part = Part.find_by_ftdb30TicketNumber(params[:id])
 		render :action => 'show'
 	end
 end

@@ -40,8 +40,10 @@ document.addEventListener('DOMContentLoaded', () => {
 				isLoading: true,
 			}
 		},
-		created() {
-			this.fetchDataTable("")
+		mounted() {
+			const url = new URL(window.location);
+			this.$refs["part-table"].globalSearchTerm = url.searchParams.get("keyword") || url.searchParams.get("fulltext")?.replace(/["]+/g, '') || "";
+			this.fetchDataTable(this.$refs["part-table"].globalSearchTerm);
 		},
 		methods: {
 			fetchData(size, cb) {

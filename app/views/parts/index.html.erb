@@ -1,5 +1,5 @@
 <div id="app">
-	<vue-good-table :columns="columns" :rows="data.content" :total-rows="data.totalElements" mode="remote" :search-options="searchOptions" :sort-options="{initialSortBy: sortOptions}" v-on:search="search" :pagination-options="paginationOptions" v-on:page-change="onPageChange" :is-loading="isLoading" v-on:per-page-change="onPerPageChange" v-on:sort-change="onSortChange" v-on:column-filter="onColumnFilter" :group-options="{enabled: true}" v-on:cell-click="onCellClick" v-on:row-mouseenter="onRowMouseover" v-on:row-mouseleave="onRowMouseleave">
+	<vue-good-table ref="part-table" :columns="columns" :rows="data.content" :total-rows="data.totalElements" mode="remote" :search-options="searchOptions" :sort-options="{initialSortBy: sortOptions}" v-on:search="search" :pagination-options="paginationOptions" v-on:page-change="onPageChange" :is-loading="isLoading" v-on:per-page-change="onPerPageChange" v-on:sort-change="onSortChange" v-on:column-filter="onColumnFilter" :group-options="{enabled: true}" v-on:cell-click="onCellClick" v-on:row-mouseenter="onRowMouseover" v-on:row-mouseleave="onRowMouseleave">
 		<template #table-actions>
 			<div class="btn-group" role="group">
 				<div class="dropdown">
