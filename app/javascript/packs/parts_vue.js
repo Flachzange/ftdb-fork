@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
 					'part_group.weight': true,
 					'language': true,
 				},
-				...JSON.parse(window.localStorage.getItem('parts_hidden_columns') || "{}"),
+				...JSON.parse(getLocalStorage('parts_hidden_columns', "{}")),
 			};
 			return {
 				columns: [

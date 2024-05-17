@@ -17,3 +17,12 @@ Turbolinks.start()
 ActiveStorage.start()
 
 window.Popover = Popover;
+
+window.getLocalStorage = (key, defaultValue) => {
+	try {
+		return window.localStorage.getItem(key) || defaultValue;
+	} catch(err) {
+		console.error(err);
+	}
+	return defaultValue;
+}
