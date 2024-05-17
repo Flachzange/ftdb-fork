@@ -1,18 +1,14 @@
-<div class="card">
-	<div class="card-body">
-		<h5 class="card-title">
-			<%= @part.part_group.category.full_title + " / " + @part.part_group.title %>
-		</h5>
-	</div>
-	<ul class="list-group list-group-flush">
-		<%= render "item", key: "Aktuelle Nummer", value: @part.current_number %>
-		<%= render "item", key: "Artikelnummern", value: @part.hist_numbers.map { |num| "#{num.number} (#{num.year})" }.join("", ) %>
-		<%= render "item", key: "Farbe", value: [@part.color1, @part.color2].compact.join(" / ") %>
-		<% if !@part.language.blank? %>
-			<%= render "item", key: "Sprache", value: @part.language %>
-		<% end %>
-		<% if !@part.part_group.weight.blank? %>
-			<%= render "item", key: "Gewicht (g)", value: @part.part_group.weight %>
-		<% end %>
-	</ul>
+<div id="title">
+	<%= "Varianten " + @part.part_group.title %>
+</div>
+<% if @part.part_group.variants.length > 1 %>
+	<div id="body">
+		<ul class="list-group list-group-flush">
+			<% @part.part_group.variants.each do |part| %>
+				<li class="list-group-item <%= part.id == @part.id ? 'active' : '' %>">
+					<%= part.title %>
+				</li>
+			<% end %>
+		</ul>
+	<% end %>
 </div>

@@ -11,42 +11,7 @@ import "channels"
 require("@popperjs/core")
 import "bootstrap"
 import 'bootstrap-icons/font/bootstrap-icons.css'
-import { createPopper } from '@popperjs/core';
 
 Rails.start()
 Turbolinks.start()
 ActiveStorage.start()
-
-// Popper Popup
-function generateGetBoundingClientRect(x = 0, y = 0) {
-	return () => ({
-		width: 0,
-		height: 0,
-		top: y,
-		right: x,
-		bottom: y,
-		left: x,
-	});
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-	const virtualElement = {
-		getBoundingClientRect: generateGetBoundingClientRect(),
-	};
-	const tooltip = document.querySelector('#tooltip');
-	const popperInstance = createPopper(virtualElement, tooltip, {
-		modifiers: [
-			{
-				name: 'offset',
-				options: {
-					offset: [10, 20],
-				},
-			},
-		],
-	});
-
-	document.addEventListener('mousemove', ({ clientX: x, clientY: y }) => {
-		virtualElement.getBoundingClientRect = generateGetBoundingClientRect(x, y);
-		popperInstance.update();
-	});
-})

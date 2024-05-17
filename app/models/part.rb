@@ -59,4 +59,11 @@ class Part < ApplicationRecord
 	def colors
 		[color1, color2].compact
 	end
+
+	def title
+		ret = part_group.title
+		ret += " #{color1}" if !color1.blank?
+		ret += " (#{current_number})" if !current_number.blank?
+		return ret
+	end
 end

@@ -7,6 +7,7 @@ import VueGoodTablePlugin from 'vue-good-table-next';
 import 'vue-good-table-next/dist/vue-good-table-next.css'
 const csvConverter = require('json-2-csv');
 import FileSaver from 'file-saver';
+import { Popover } from 'bootstrap';
 
 document.addEventListener('DOMContentLoaded', () => {
 	const app = createApp({
@@ -38,7 +39,27 @@ document.addEventListener('DOMContentLoaded', () => {
 				sortOptions: {field: 'current_number', type: 'asc'},
 				filters: [],
 				isLoading: true,
+				popoverShow: false,
+				popoverContent: "",
+				popoverTitle: "",
 			}
+		},
+		created() {
+			const rowpopover = document.querySelector('#rowpopover');
+			this.popover = new Popover(rowpopover, {
+				container: 'body',
+				trigger: '',
+				html: true,
+				offset: [0, 20],
+				title: () => this.popoverTitle,
+				content: () => this.popoverContent,
+			});
+
+			document.addEventListener('mousemove', ({ clientX: x, clientY: y }) => {
+				rowpopover.style.setProperty("left", `${x}px`);
+				rowpopover.style.setProperty("top", `${y}px`);
+				this.popover.update();
+			});
 		},
 		mounted() {
 			const url = new URL(window.location);
@@ -121,21 +142,29 @@ document.addEventListener('DOMContentLoaded', () => {
 				});
 			},
 			onRowMouseover(params) {
-				const tooltip = document.querySelector('#tooltip');
-				const content = tooltip.querySelector(".content");
-				tooltip.setAttribute('data-show', '');
+				this.popoverShow = true;
 				const url = new URL(window.location.href);
 				url.pathname = `/parts/${params.row.id}/overlay`
-				content.innerHTML = "";
+				this.popoverTitle = null;
+				this.popoverContent = null;
 				fetch(url.href).then(response => response.text()).then(data => {
-					content.innerHTML = data;
+					const parser = new DOMParser();
+					const overlay = parser.parseFromString(data, "text/html");
+					if (this.popoverShow && overlay.querySelector("#body")) {
+						this.popoverTitle = overlay.querySelector("#title").innerHTML;
+						this.popoverContent = overlay.querySelector("#body").innerHTML;
+						this.popover.show();
+					} else {
+						this.popover.hide();
+					}
 				}).catch(error => {
 					console.error("Failed to fetch", error);
-					tooltip.removeAttribute('data-show');
+					this.popover.hide();
 				});
 			},
 			onRowMouseleave(row, pageIndex) {
-				document.querySelector('#tooltip').removeAttribute('data-show');
+				this.popoverShow = false;
+				this.popover.hide();
 			},
 		},
 	});
