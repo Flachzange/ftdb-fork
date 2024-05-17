@@ -3,13 +3,15 @@
 		<template #table-actions>
 			<div class="btn-group" role="group">
 				<div class="dropdown">
-					<button type="button" class="btn btn-default btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" id="selectColumsDropdown">
+					<button type="button" class="btn btn-default btn-sm dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" id="selectColumsDropdown">
 						<i class="fa fa-cog" aria-hidden="true"></i>
 						<span class="caret"></span>
 					</button>
 					<ul class="dropdown-menu" style="top: auto; left: auto;" aria-labelledby="selectColumsDropdown">
 						<li v-for="(column, index) in columns" :key="index">
-							<a href="#" class="small" tabIndex="-1" @click.prevent="toggleColumn(index, $event)"><input :checked="!column.hidden" type="checkbox" disabled/>&nbsp;{{column.label}}</a>
+							<a href="#" class="dropdown-item small" tabIndex="-1" @click.prevent="toggleColumn(index, $event)">
+								<input :checked="!column.hidden" type="checkbox" style="pointer-events: none;"/>&nbsp;{{column.label}}
+							</a>
 						</li>
 					</ul>
 				</div>
@@ -26,8 +28,7 @@
 	</vue-good-table>
 </div>
 
-<div id="rowpopover" style="position: absolute;">
-</div>
+<div id="rowpopover" style="position: absolute;"></div>
 
 <%= javascript_pack_tag 'parts_vue' %>
 <%= stylesheet_pack_tag 'parts_vue' %>

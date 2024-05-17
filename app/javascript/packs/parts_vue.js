@@ -7,22 +7,32 @@ import VueGoodTablePlugin from 'vue-good-table-next';
 import 'vue-good-table-next/dist/vue-good-table-next.css'
 const csvConverter = require('json-2-csv');
 import FileSaver from 'file-saver';
-import { Popover } from 'bootstrap';
 
 document.addEventListener('DOMContentLoaded', () => {
 	const app = createApp({
 		data() {
+			const hidden_columns = {
+				...{
+					'hist_numbers': true,
+					'remarks': true,
+					'part_group.remarks': true,
+					'remarks': true,
+					'part_group.weight': true,
+					'language': true,
+				},
+				...JSON.parse(window.localStorage.getItem('parts_hidden_columns') || "{}"),
+			};
 			return {
 				columns: [
-					{ field: 'icon', sortable: false },
-					{ label: 'Name', field: 'part_group.title', filterOptions: {enabled: true} },
-					{ label: 'Aktuelle Nummer', field: 'current_number', filterOptions: {enabled: true}, type: 'number' },
-					{ label: 'Artikelnummern', field: 'hist_numbers', sortable: false, hidden: true, formatFn: (artvar) => artvar.filter(el => el.number).map(el => `${el.number} (${el.year})`).join(", ") },
-					{ label: 'Beschreibung', field: 'remarks', width: '50ch', filterOptions: {enabled: true}, hidden: true},
-					{ label: 'Beschreibung (Gruppe)', field: 'part_group.remarks', width: '50ch', filterOptions: {enabled: true}, hidden: true},
-					{ label: 'Gewicht (g)', field: 'part_group.weight', type: 'number', hidden: true },
-					{ label: 'Farbe', field: 'color', sortable: false, formatFn: (colors => colors.join("/")) },
-					{ label: 'Sprache', field: 'language', hidden: true },
+					{ label: 'Bild', field: 'icon',  sortable: false, hidden: hidden_columns['icon'] },
+					{ label: 'Name', field: 'part_group.title', filterOptions: {enabled: true}, hidden: hidden_columns['part_group.title'] },
+					{ label: 'Aktuelle Nummer', field: 'current_number', filterOptions: {enabled: true}, type: 'number', hidden: hidden_columns['current_number'] },
+					{ label: 'Artikelnummern', field: 'hist_numbers', sortable: false, hidden: hidden_columns['hist_numbers'], formatFn: (artvar) => artvar.filter(el => el.number).map(el => `${el.number} (${el.year})`).join(", ") },
+					{ label: 'Beschreibung', field: 'remarks', width: '50ch', filterOptions: {enabled: true}, hidden: hidden_columns['remarks']},
+					{ label: 'Beschreibung (Gruppe)', field: 'part_group.remarks', width: '50ch', filterOptions: {enabled: true}, hidden: hidden_columns['part_group.remarks']},
+					{ label: 'Gewicht (g)', field: 'part_group.weight', type: 'number', hidden: hidden_columns['part_group.weight'] },
+					{ label: 'Farbe', field: 'color', sortable: false, formatFn: (colors => colors.join("/")), hidden: hidden_columns['color'] },
+					{ label: 'Sprache', field: 'language', hidden: hidden_columns['language'] },
 				],
 				data: {content: [], totalElements: 0},
 				searchOptions: {
@@ -125,6 +135,8 @@ document.addEventListener('DOMContentLoaded', () => {
 			},
 			toggleColumn(index, event) {
 				this.columns[index].hidden = !this.columns[index].hidden;
+				const hidden_columns = this.columns.reduce((acc, col) => {acc[col.field] = !!col.hidden; return acc;}, {});
+				window.localStorage.setItem('parts_hidden_columns', JSON.stringify(hidden_columns));
 			},
 			onCellClick(params) {
 				window.location.pathname = "/ticket/" + params.row.sfpartsid;
