@@ -34,6 +34,12 @@ RSpec.describe 'api/parts', type: :request do
 		get 'Retrieves parts' do
 			tags 'Parts'
 			produces 'application/json'
+			parameter name: :searchtext, in: :query, type: :string
+			parameter name: :filters, in: :query, type: :string, description: "Pass filters as json object {fieldname: 'value to filter for'}"
+			parameter name: :page, in: :query, type: :string
+			parameter name: :size, in: :query, type: :string
+			parameter name: :sortBy0, in: :query, type: :string
+			parameter name: :sortAsc0, in: :query, type: :string
 
 			response '200', 'found' do
 				schema type: :object,
@@ -63,10 +69,11 @@ RSpec.describe 'api/parts', type: :request do
 			tags 'Parts'
 			produces 'application/json'
 			parameter name: :id, in: :path, type: :string
-				response '200', 'found' do
-					schema type: :array, items: model
-					let(:id) { Part.create!({current_number: "1234", part_group: PartGroup.create({title: "Group1"})}).id }
-					run_test!
+
+			response '200', 'found' do
+				schema type: :array, items: model
+				let(:id) { Part.create!({current_number: "1234", part_group: PartGroup.create({title: "Group1"})}).id }
+				run_test!
 			end
 
 			response '404', 'not found' do
@@ -81,10 +88,11 @@ RSpec.describe 'api/parts', type: :request do
 			tags 'Parts'
 			produces 'application/json'
 			parameter name: :id, in: :path, type: :string
-				response '200', 'found' do
-					schema type: :array, items: partModel
-					let(:id) { Part.create!({current_number: "1234", part_group: PartGroup.create({title: "Group1"})}).id }
-					run_test!
+
+			response '200', 'found' do
+				schema type: :array, items: partModel
+				let(:id) { Part.create!({current_number: "1234", part_group: PartGroup.create({title: "Group1"})}).id }
+				run_test!
 			end
 
 			response '404', 'not found' do
@@ -101,10 +109,11 @@ RSpec.describe 'api/parts', type: :request do
 			tags 'Parts'
 			produces 'application/json'
 			parameter name: :id, in: :path, type: :string
-				response '200', 'found' do
-					schema type: :array, items: model
-					let(:id) { Part.create!({current_number: "1234", part_group: PartGroup.create({title: "Group1"})}).id }
-					run_test!
+
+			response '200', 'found' do
+				schema type: :array, items: model
+				let(:id) { Part.create!({current_number: "1234", part_group: PartGroup.create({title: "Group1"})}).id }
+				run_test!
 			end
 
 			response '404', 'not found' do

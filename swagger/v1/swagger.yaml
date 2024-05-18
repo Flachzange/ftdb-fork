@@ -9,6 +9,32 @@ paths:
       summary: Retrieves parts
       tags:
       - Parts
+      parameters:
+      - name: searchtext
+        in: query
+        schema:
+          type: string
+      - name: filters
+        in: query
+        description: 'Pass filters as json object {fieldname: ''value to filter for''}'
+        schema:
+          type: string
+      - name: page
+        in: query
+        schema:
+          type: string
+      - name: size
+        in: query
+        schema:
+          type: string
+      - name: sortBy0
+        in: query
+        schema:
+          type: string
+      - name: sortAsc0
+        in: query
+        schema:
+          type: string
       responses:
         '200':
           description: found
