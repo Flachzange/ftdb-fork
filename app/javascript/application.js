@@ -6,7 +6,6 @@ import "./channels"
 
 require("@popperjs/core")
 import { Popover } from 'bootstrap';
-//import 'bootstrap-icons/font/bootstrap-icons.css'
 
 Rails.start()
 ActiveStorage.start()

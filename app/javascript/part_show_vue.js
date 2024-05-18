@@ -22,20 +22,27 @@ document.addEventListener('DOMContentLoaded', () => {
 			return {
 				part_list_columns: [
 					...common_colums,
-					{ label: 'Anzahl', field: 'amount'},
+					{ label: 'Anzahl', field: 'amount', type: 'number'},
 				],
 				variants_columns: common_colums,
+				contained_columns: [
+					{ label: 'Anzahl', field: 'amount', type: 'number'},
+					...common_colums,
+				],
 				part_list_rows: [],
 				variants_rows: [],
+				contained_rows: [],
 				searchOptions: {
 					enabled: true,
 				},
 				sortOptions: {field: 'current_number', type: 'asc'},
+				contained_sortOptions: {field: 'amount', type: 'desc'},
 			}
 		},
 		created() {
 			this.fetchPartList();
 			this.fetchVariants();
+			this.fetchContained();
 		},
 		methods: {
 			fetchPartList() {
@@ -52,28 +59,34 @@ document.addEventListener('DOMContentLoaded', () => {
 					this.variants_rows = data;
 				});
 			},
+			fetchContained() {
+				const url = new URL(window.location.href);
+				url.pathname = `/parts/${document.getElementById('app').dataset.partid}/contained`
+				fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
+					this.contained_rows = data;
+				});
+			},
 			onCellClick(params) {
 				window.location.pathname = "/ticket/" + params.row.sfpartsid;
 			},
-			downloadPartListCsv() {
-				csvConverter.json2csv(this.part_list_rows, (err, csv) => {
+			downloadCsv(rows, filename) {
+				csvConverter.json2csv(rows, (err, csv) => {
 					if (err) {
 						console.error(err);
 					} else {
-						var blob = new Blob([csv], {type: "text/plain;charset=utf-8"});
-						saveAs(blob, "parts_export.csv");
+						const blob = new Blob([csv], {type: "text/plain;charset=utf-8"});
+						saveAs(blob, filename);
 					}
 				}, {expandArrayObjects: true, emptyFieldValue: ''});
 			},
+			downloadPartListCsv() {
+				this.downloadCsv(this.part_list_rows, "parts_export.csv");
+			},
 			downloadVariantsCsv() {
-				csvConverter.json2csv(this.variants_rows, (err, csv) => {
-					if (err) {
-						console.error(err);
-					} else {
-						var blob = new Blob([csv], {type: "text/plain;charset=utf-8"});
-						saveAs(blob, "variants_export.csv");
-					}
-				}, {expandArrayObjects: true, emptyFieldValue: ''});
+				this.downloadCsv(this.variants_rows, "variants_export.csv");
+			},
+			downloadContainedCsv() {
+				this.downloadCsv(this.contained_rows, "contained_export.csv");
 			},
 			onRowMouseover(params) {
 				showPartsPopover(params.row.id);

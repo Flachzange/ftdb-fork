@@ -53,6 +53,10 @@ class PartsController < ApplicationController
 		@partlist = Part.find(params[:part_id]).part_list
 	end
 
+	def contained
+		@partlist = Part.find(params[:part_id]).contained
+	end
+
 	def variants
 		@variants = Part.find(params[:part_id]).part_group.variants
 	end

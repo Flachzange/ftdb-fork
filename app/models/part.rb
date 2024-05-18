@@ -22,9 +22,9 @@ class Part < ApplicationRecord
 	belongs_to :part_group
 	has_many :hist_numbers, -> { order(year: :asc) }, :class_name => 'PartHistNumber'
 	has_many :part_list, :class_name => 'PartListEntry'
+	has_many :contained, :class_name => 'PartListEntry', inverse_of: :item
 
   	accepts_nested_attributes_for :hist_numbers, :allow_destroy => true
-
 
 	before_save :update_number
 
