@@ -1,5 +1,4 @@
 import { createApp } from 'vue/dist/vue.esm-bundler';
-import App from '../app.vue'
 import VueGoodTablePlugin from 'vue-good-table-next';
 import 'vue-good-table-next/dist/vue-good-table-next.css'
 const csvConverter = require('json-2-csv');
