@@ -59,7 +59,7 @@ RSpec.describe 'api/parts', type: :request do
 	path '/parts/{id}/partlist' do
 		model = partModel.clone
 		model[:properties] = model[:properties].merge({amount: {type: :integer}})
-		get 'Retrieves partlist' do
+		get 'Retrieves list of parts of a kit' do
 			tags 'Parts'
 			produces 'application/json'
 			parameter name: :id, in: :path, type: :string
@@ -77,12 +77,32 @@ RSpec.describe 'api/parts', type: :request do
 	end
 
 	path '/parts/{id}/variants' do
-		get 'Retrieves partlist' do
+		get 'Retrieves variants of a part' do
 			tags 'Parts'
 			produces 'application/json'
 			parameter name: :id, in: :path, type: :string
 				response '200', 'found' do
 					schema type: :array, items: partModel
+					let(:id) { Part.create!({current_number: "1234", part_group: PartGroup.create({title: "Group1"})}).id }
+					run_test!
+			end
+
+			response '404', 'not found' do
+				let(:id) { -1 }
+				run_test!
+			end
+		end
+	end
+
+	path '/parts/{id}/contained' do
+		model = partModel.clone
+		model[:properties] = model[:properties].merge({amount: {type: :integer}})
+		get 'Retrieves kits this part is contained in' do
+			tags 'Parts'
+			produces 'application/json'
+			parameter name: :id, in: :path, type: :string
+				response '200', 'found' do
+					schema type: :array, items: model
 					let(:id) { Part.create!({current_number: "1234", part_group: PartGroup.create({title: "Group1"})}).id }
 					run_test!
 			end

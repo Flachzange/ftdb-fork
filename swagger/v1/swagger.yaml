@@ -74,7 +74,7 @@ paths:
           description: not found
   "/parts/{id}/partlist":
     get:
-      summary: Retrieves partlist
+      summary: Retrieves list of parts of a kit
       tags:
       - Parts
       parameters:
@@ -142,7 +142,7 @@ paths:
           description: not found
   "/parts/{id}/variants":
     get:
-      summary: Retrieves partlist
+      summary: Retrieves variants of a part
       tags:
       - Parts
       parameters:
@@ -206,8 +206,76 @@ paths:
                     - id
         '404':
           description: not found
+  "/parts/{id}/contained":
+    get:
+      summary: Retrieves kits this part is contained in
+      tags:
+      - Parts
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: found
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    current_number:
+                      type: string
+                    color1:
+                      type: string
+                    color2:
+                      type: string
+                    colors:
+                      type: array
+                      items:
+                        type: string
+                    language:
+                      type: string
+                    sfpartsid:
+                      type: string
+                    hist_numbers:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          number:
+                            type: string
+                          year:
+                            type: integer
+                    remarks:
+                      type: string
+                    part_group:
+                      type: object
+                      properties:
+                        title:
+                          type: string
+                        remarks:
+                          type: string
+                        weight:
+                          type: number
+                        category:
+                          type: object
+                          properties:
+                            full_title:
+                              type: string
+                    required:
+                    - id
+                    amount:
+                      type: integer
+        '404':
+          description: not found
 servers:
-- url: http://localhost:3000
+- url: https://ftdb.vontaene.de
   variables:
     defaultHost:
       default: ftdb.vontaene.de
