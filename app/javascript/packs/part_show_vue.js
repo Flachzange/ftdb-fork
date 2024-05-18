@@ -8,27 +8,30 @@ import FileSaver from 'file-saver';
 document.addEventListener('DOMContentLoaded', () => {
 	const app = createApp({
 		data() {
+			const hidden_columns = getPartListHiddenColums();
+			const common_colums = [
+				{ field: 'icon', sortable: false, hidden: hidden_columns['icon'] },
+				{ label: 'Name', field: 'part_group.title', hidden: hidden_columns['part_group.title'] },
+				{ label: 'Aktuelle Nummer', field: 'current_number', type: 'number', hidden: hidden_columns['current_number'] },
+				{ label: 'Artikelnummern', field: 'hist_numbers', sortable: false, hidden: hidden_columns['hist_numbers'], formatFn: (artvar) => artvar.filter(el => el.number).map(el => `${el.number} (${el.year})`).join(", ") },
+				{ label: 'Beschreibung', field: 'remarks', width: '50ch', hidden: hidden_columns['remarks']},
+				{ label: 'Beschreibung (Gruppe)', field: 'part_group.remarks', width: '50ch', hidden: hidden_columns['part_group.remarks']},
+				{ label: 'Gewicht (g)', field: 'part_group.weight', type: 'number', hidden: hidden_columns['part_group.weight'] },
+				{ label: 'Farbe', field: 'colors', formatFn: (colors => colors.join("/")) },
+				{ label: 'Sprache', field: 'language', hidden: hidden_columns['language'] },
+			];
 			return {
 				part_list_columns: [
-					{ field: 'icon', sortable: false },
-					{ label: 'Aktuelle Nummer', field: 'item.current_number', type: 'number'},
-					{ label: 'Name', field: 'item.title'},
-					{ label: 'Farbe', field: 'item.colors', formatFn: (colors => colors.join("/")) },
+					...common_colums,
 					{ label: 'Anzahl', field: 'amount'},
 				],
-				variants_columns: [
-					{ field: 'icon', sortable: false },
-					{ label: 'Aktuelle Nummer', field: 'current_number', type: 'number'},
-					{ label: 'Name', field: 'title'},
-					{ label: 'Farbe', field: 'colors', formatFn: (colors => colors.join("/")) },
-				],
+				variants_columns: common_colums,
 				part_list_rows: [],
 				variants_rows: [],
 				searchOptions: {
 					enabled: true,
 				},
-				part_list_sort: {field: 'item.current_number', type: 'asc'},
-				variants_sort: {field: 'current_number', type: 'asc'},
+				sortOptions: {field: 'current_number', type: 'asc'},
 			}
 		},
 		created() {
@@ -50,10 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
 					this.variants_rows = data;
 				});
 			},
-			onPartListCellClick(params) {
-				window.location.pathname = "/ticket/" + params.row.item.sfpartsid;
-			},
-			onVariantsCellClick(params) {
+			onCellClick(params) {
 				window.location.pathname = "/ticket/" + params.row.sfpartsid;
 			},
 			downloadPartListCsv() {
@@ -75,6 +75,12 @@ document.addEventListener('DOMContentLoaded', () => {
 						saveAs(blob, "variants_export.csv");
 					}
 				}, {expandArrayObjects: true, emptyFieldValue: ''});
+			},
+			onRowMouseover(params) {
+				showPartsPopover(params.row.id);
+			},
+			onRowMouseleave(row, pageIndex) {
+				hidePartsPopover();
 			},
 		},
 	});

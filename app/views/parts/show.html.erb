@@ -1,66 +1,96 @@
-<div class="card">
-	<img src="thumbnail.png" class="card-img-top" alt="...">
-	<div class="card-body">
-		<h5 class="card-title">
-			<%= @part.part_group.category.full_title + " / " + @part.part_group.title %>
-		</h5>
-		<p class="card-text">
-			<%= @part.remarks %>
-		</p>
-		<p class="card-text">
-			<%= @part.part_group.remarks %>
-		</p>
+<div class="container-fluid">
+	<div class="row align-items-center">
+		<div class="col-11">
+			<h1>
+				<%= @part.part_group.category.full_title + " / " + @part.part_group.title %>
+			</h1>
+		</div>
+		<div class="col-1">
+			<%= link_to 'Zurück', parts_path, :onclick => "if (history.length > 2) {history.back(); return false;}" %>
+		</div>
 	</div>
-	<ul class="list-group list-group-flush">
-		<%= render "item", key: "Aktuelle Nummer", value: @part.current_number %>
-		<%= render "item", key: "Artikelnummern", value: @part.hist_numbers.map { |num| "#{num.number} (#{num.year})" }.join("", ) %>
-		<%= render "item", key: "Farbe 1", value: @part.color1 %>
-		<%= render "item", key: "Farbe 2", value: @part.color2 %>
-		<%= render "item", key: "Sprache", value: @part.language %>
-		<%= render "item", key: "Gewicht (g)", value: @part.part_group.weight %>
-	</ul>
-	<div class="card-body">
-		<%= link_to 'Zurück', parts_path, class: "card-link" %>
+	<div class="row">
+		<div class="col-12">
+			<%= @part.remarks %>
+		</div>
+	</div>
+	<div class="row">
+		<div class="col-12">
+			<%= @part.part_group.remarks %>
+		</div>
+	</div>
+	<div class="row">
+		<div class="col-3">
+			<img src="thumbnail.png" class="img-fluid border" alt="...">
+		</div>
+		<div class="col-9">
+			<div class="row">
+				<%= render "item", key: "Aktuelle Nummer", value: @part.current_number %>
+				<%= render "item", key: "Artikelnummern", value: @part.hist_numbers.map { |num| "#{num.number} (#{num.year})" }.join("", ) %>
+				<%= render "item", key: "Hauptfarbe", value: @part.color1 %>
+				<%= render "item", key: "Zweite Farbe", value: @part.color2 %>
+				<%= render "item", key: "Sprache", value: @part.language %>
+				<%= render "item", key: "Gewicht (g)", value: @part.part_group.weight %>
+			</div>
+		</div>
 	</div>
 
-	<div id="app" data-partid="<%=@part.id%>">
-		<div v-if="part_list_rows.length > 0">
-			<h5 class="card-title">
-				Stückliste
-			</h5>
-			<vue-good-table :columns="part_list_columns" :rows="part_list_rows" :search-options="searchOptions" v-on:cell-click="onPartListCellClick" :sort-options="{initialSortBy: part_list_sort}">
-				<template #table-actions>
-					<div class="btn-group" role="group">
-						<button type="button" class="btn btn-default btn-sm" @click="downloadPartListCsv" title="Download CSV">
-							<i class="bi bi-download"></i>
-						</button>
+	<div class="row">
+		<div class="col-12">
+			<div id="app" data-partid="<%=@part.id%>">
+				<div class="accordion" id="accordionPartsShow">
+					<div v-if="part_list_rows.length > 0">
+						<div class="accordion-item">
+							<h2 class="accordion-header" id="headingPartList">
+								<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapsePartList" aria-expanded="true" aria-controls="collapsePartList">
+									Stückliste
+								</button>
+							</h2>
+							<div id="collapsePartList" class="accordion-collapse collapse show" aria-labelledby="headingPartList" data-bs-parent="#accordionPartsShow">
+								<vue-good-table styleClass="accordion-body" :columns="part_list_columns" :rows="part_list_rows" :search-options="searchOptions" v-on:cell-click="onCellClick" :sort-options="{initialSortBy: sortOptions}" v-on:row-mouseenter="onRowMouseover" v-on:row-mouseleave="onRowMouseleave">
+									<template #table-actions>
+										<div class="btn-group" role="group">
+											<button type="button" class="btn btn-default btn-sm" @click="downloadPartListCsv" title="Download CSV">
+												<i class="bi bi-download"></i>
+											</button>
+										</div>
+									</template>
+									<template #table-row="props">
+										<span v-if="props.column.field == 'icon'">
+											<img :src="`thumbnail/${props.row.ft_icon}`" v-if="props.row.ft_icon != 0"/>
+										</span>
+									</template>
+								</vue-good-table>
+							</div>
+						</div>
 					</div>
-				</template>
-				<template #table-row="props">
-					<span v-if="props.column.field == 'icon'">
-						<img :src="`thumbnail/${props.row.ft_icon}`" v-if="props.row.ft_icon != 0"/>
-					</span>
-				</template>
-			</vue-good-table>
-		</div>
-		<div v-if="variants_rows.length > 1">
-			<h5 class="card-title">
-				Varianten
-			</h5>
-			<vue-good-table :columns="variants_columns" :rows="variants_rows" :search-options="searchOptions" v-on:cell-click="onVariantsCellClick" :sort-options="{initialSortBy: variants_sort}">
-				<template #table-actions>
-					<div class="btn-group" role="group">
-						<button type="button" class="btn btn-default btn-sm" @click="downloadVariantsCsv" title="Download CSV">
-							<i class="bi bi-download"></i>
-						</button>
+					<div v-if="variants_rows.length > 1">
+						<div class="accordion-item">
+							<h2 class="accordion-header" id="headingVariants">
+								<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseVariants" aria-expanded="true" aria-controls="collapseVariants">
+									Varianten
+								</button>
+							</h2>
+							<div id="collapsePartList" class="accordion-collapse collapse show" aria-labelledby="headingPartList" data-bs-parent="#accordionPartsShow">
+								<vue-good-table styleClass="accordion-body" :columns="variants_columns" :rows="variants_rows" :search-options="searchOptions" v-on:cell-click="onCellClick" :sort-options="{initialSortBy: sortOptions}" v-on:row-mouseenter="onRowMouseover" v-on:row-mouseleave="onRowMouseleave">
+									<template #table-actions>
+										<div class="btn-group" role="group">
+											<button type="button" class="btn btn-default btn-sm" @click="downloadVariantsCsv" title="Download CSV">
+												<i class="bi bi-download"></i>
+											</button>
+										</div>
+									</template>
+									<template #table-row="props">
+										<span v-if="props.column.field == 'icon'">
+											<img :src="`thumbnail/${props.row.ft_icon}`" v-if="props.row.ft_icon != 0"/>
+										</span>
+									</template>
+								</vue-good-table>
+							</div>
+						</div>
 					</div>
-				</template>
-				<template #table-row="props">
-					<span v-if="props.column.field == 'icon'">
-						<img :src="`thumbnail/${props.row.ft_icon}`" v-if="props.row.ft_icon != 0"/>
-					</span>
-				</template>
-			</vue-good-table>
+				</div>
+			</div>
 		</div>
 	</div>
 </div>

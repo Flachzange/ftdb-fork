@@ -11,17 +11,7 @@ import FileSaver from 'file-saver';
 document.addEventListener('DOMContentLoaded', () => {
 	const app = createApp({
 		data() {
-			const hidden_columns = {
-				...{
-					'hist_numbers': true,
-					'remarks': true,
-					'part_group.remarks': true,
-					'remarks': true,
-					'part_group.weight': true,
-					'language': true,
-				},
-				...JSON.parse(getLocalStorage('parts_hidden_columns', "{}")),
-			};
+			const hidden_columns = getPartListHiddenColums();
 			return {
 				columns: [
 					{ label: 'Bild', field: 'icon',  sortable: false, hidden: hidden_columns['icon'] },
@@ -37,6 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				data: {content: [], totalElements: 0},
 				searchOptions: {
 					enabled: true,
+					placeholder: 'Suche in Name, Artikelnummern und Beschreibungen',
 				},
 				paginationOptions: {
 					enabled: true,
@@ -49,27 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				sortOptions: {field: 'current_number', type: 'asc'},
 				filters: [],
 				isLoading: true,
-				popoverShow: false,
-				popoverContent: "",
-				popoverTitle: "",
 			}
-		},
-		created() {
-			const rowpopover = document.querySelector('#rowpopover');
-			this.popover = new Popover(rowpopover, {
-				container: 'body',
-				trigger: '',
-				html: true,
-				offset: [0, 20],
-				title: () => this.popoverTitle,
-				content: () => this.popoverContent,
-			});
-
-			document.addEventListener('mousemove', ({ clientX: x, clientY: y }) => {
-				rowpopover.style.setProperty("left", `${x}px`);
-				rowpopover.style.setProperty("top", `${y}px`);
-				this.popover.update();
-			});
 		},
 		mounted() {
 			const url = new URL(window.location);
@@ -154,29 +125,10 @@ document.addEventListener('DOMContentLoaded', () => {
 				});
 			},
 			onRowMouseover(params) {
-				this.popoverShow = true;
-				const url = new URL(window.location.href);
-				url.pathname = `/parts/${params.row.id}/overlay`
-				this.popoverTitle = null;
-				this.popoverContent = null;
-				fetch(url.href).then(response => response.text()).then(data => {
-					const parser = new DOMParser();
-					const overlay = parser.parseFromString(data, "text/html");
-					if (this.popoverShow && overlay.querySelector("#body")) {
-						this.popoverTitle = overlay.querySelector("#title").innerHTML;
-						this.popoverContent = overlay.querySelector("#body").innerHTML;
-						this.popover.show();
-					} else {
-						this.popover.hide();
-					}
-				}).catch(error => {
-					console.error("Failed to fetch", error);
-					this.popover.hide();
-				});
+				showPartsPopover(params.row.id);
 			},
 			onRowMouseleave(row, pageIndex) {
-				this.popoverShow = false;
-				this.popover.hide();
+				hidePartsPopover();
 			},
 		},
 	});
