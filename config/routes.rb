@@ -12,7 +12,6 @@ Rails.application.routes.draw do
 
   root to: 'parts#index'
 
-  match 'ticket/:id' => 'parts#showsfpartsid', via: :get
   match 'details.php' => 'parts#showsfpartsid', via: :get
   match 'ft-article/:id' => 'parts#showFtdb30TicketNumber', via: :get
   match 'search.php' => 'parts#index', via: :get

@@ -67,7 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				});
 			},
 			onCellClick(params) {
-				window.location.pathname = "/ticket/" + params.row.sfpartsid;
+				window.location.pathname = "/ft-article/" + params.row.ftdb30TicketNumber;
 			},
 			downloadCsv(rows, filename) {
 				csvConverter.json2csv(rows, (err, csv) => {

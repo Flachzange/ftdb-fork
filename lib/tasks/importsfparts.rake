@@ -38,7 +38,7 @@ namespace :db do
 		languages = {}
 		CSV.foreach("#{ENV['IMPORT_ROOT']}/08-Language.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
 			lang = row[1]
-			lang = "de" if lang == "dt"
+			lang = "de" if lang == "dt" or lang == "ft"
 			languages[row[0]] = lang
 		end
 		langs_missing = languages.values - Part::LANGUAGES

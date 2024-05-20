@@ -20,3 +20,4 @@ json.part_group do
 		json.full_title part.part_group.category.full_title
 	end
 end
+json.ftdb30TicketNumber part.ftdb30TicketNumber

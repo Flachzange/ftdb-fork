@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				window.localStorage.setItem('parts_hidden_columns', JSON.stringify(hidden_columns));
 			},
 			onCellClick(params) {
-				window.location.pathname = "/ticket/" + params.row.sfpartsid;
+				window.location.pathname = "/ft-article/" + params.row.ftdb30TicketNumber;
 			},
 			downloadCsv() {
 				this.fetchData(-1, res => {
