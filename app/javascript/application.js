@@ -77,9 +77,10 @@ document.addEventListener('DOMContentLoaded', () => {
 	const rowpopover = document.querySelector('#rowpopover');
 	partsPopover = new Popover(rowpopover, {
 		container: 'body',
-		trigger: '',
+		trigger: 'manual',
 		html: true,
 		offset: [0, 20],
+		animation: false,
 		title: () => partsPopoverTitle,
 		content: () => partsPopoverContent,
 	});
