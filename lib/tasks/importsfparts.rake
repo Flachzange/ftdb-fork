@@ -37,7 +37,9 @@ namespace :db do
 		# check existing languages in enum
 		languages = {}
 		CSV.foreach("#{ENV['IMPORT_ROOT']}/08-Language.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
-			languages[row[0]] = row[1]
+			lang = row[1]
+			lang = "de" if lang == "dt"
+			languages[row[0]] = lang
 		end
 		langs_missing = languages.values - Part::LANGUAGES
 		raise "Missing languages: " + langs_missing.to_s if langs_missing.length > 0

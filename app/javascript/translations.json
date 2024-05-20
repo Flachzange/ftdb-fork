@@ -17,6 +17,19 @@
       "yellow": "gelb"
     },
     "csvExport": "CSV Herunterladen",
+    "languages": {
+      "de": "deutsch",
+      "en": "englisch",
+      "es": "spanisch",
+      "fr": "französisch",
+      "ft": "",
+      "it": "italienisch",
+      "ju": "jugoslawisch",
+      "ml": "mehrsprachig",
+      "nl": "holländisch",
+      "pt": "portugiesisch",
+      "ru": "russisch"
+    },
     "nav": {
       "about": "Impressum",
       "home": "Startseite"

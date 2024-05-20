@@ -17,7 +17,7 @@
 #
 class Part < ApplicationRecord
 	COLORS = [:black, :green, :pink, :silver, :white, :red, :purple, :orange, :brown, :transparent, :blue, :grey, :yellow]
-	LANGUAGES = ["de", "ru", "en", "nl", "es", "pt", "fr", "dt", "ju", "ft", "ml", "it"]
+	LANGUAGES = ["de", "ru", "en", "nl", "es", "pt", "fr", "ju", "ft", "ml", "it"]
 
 	belongs_to :part_group
 	has_many :hist_numbers, -> { order(year: :asc) }, :class_name => 'PartHistNumber', dependent: :destroy
@@ -62,7 +62,8 @@ class Part < ApplicationRecord
 
 	def title
 		ret = part_group.title
-		ret += " #{I18n.t(color1.to_s, scope: "colors")}" if !color1.blank?
+		ret += " #{I18n.t(color1, scope: "colors")}" if !color1.blank?
+		ret += " #{I18n.t(language, scope: "languages")}" if !language.blank?
 		ret += " (#{current_number})" if !current_number.blank?
 		return ret
 	end

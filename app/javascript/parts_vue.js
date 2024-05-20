@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
 					{ label: i18n.t('part_group.remarks'), field: 'part_group.remarks', width: '50ch', filterOptions: {enabled: true}, hidden: hidden_columns['part_group.remarks']},
 					{ label: i18n.t('part.weight'), field: 'part_group.weight', type: 'number', hidden: hidden_columns['part_group.weight'] },
 					{ label: i18n.t('part.colors'), field: 'color', sortable: false, formatFn: (colors => colors.map(c => i18n.t(c, {scope: "colors"})).join("/")), hidden: hidden_columns['color'] },
-					{ label: i18n.t('part.language'), field: 'language', hidden: hidden_columns['language'] },
+					{ label: i18n.t('part.language'), field: 'language', hidden: hidden_columns['language'], formatFn: lang => lang != null ? i18n.t(lang, {scope: "languages"}) : null },
 				],
 				data: {content: [], totalElements: 0},
 				searchOptions: {
