@@ -20,7 +20,7 @@ class Part < ApplicationRecord
 	LANGUAGES = ["de", "ru", "en", "nl", "es", "pt", "fr", "dt", "ju", "ft", "ml", "it"]
 
 	belongs_to :part_group
-	has_many :hist_numbers, -> { order(year: :asc) }, :class_name => 'PartHistNumber'
+	has_many :hist_numbers, -> { order(year: :asc) }, :class_name => 'PartHistNumber', dependent: :destroy
 	has_many :part_list, :class_name => 'PartListEntry'
 	has_many :contained, :class_name => 'PartListEntry', inverse_of: :item
 
@@ -62,7 +62,7 @@ class Part < ApplicationRecord
 
 	def title
 		ret = part_group.title
-		ret += " #{color1}" if !color1.blank?
+		ret += " #{I18n.t(color1)}" if !color1.blank?
 		ret += " (#{current_number})" if !current_number.blank?
 		return ret
 	end

@@ -1,0 +1,26 @@
+de:
+  back: "Zurück"
+  csvExport: "CSV Herunterladen"
+  part:
+    title: "Name"
+    image: "Bild"
+    current_number: "Aktuelle Nummer"
+    hist_numbers:
+      one: "Artikelnummer"
+      other: "Artikelnummern"
+    color1: "Hauptfarbe"
+    color2: "Zweite Farbe"
+    colors: "Farbe"
+    language: "Sprache"
+    weight: "Gewicht (g)"
+    variants: "Varianten"
+    variants_of: "Varianten %{name}"
+    contained: "Enthalten in"
+    part_list: "Stückliste"
+    remarks: "Beschreibung"
+    search:
+      description: "Suche in Name, Artikelnummern und Beschreibungen"
+  part_group:
+    remarks: "Beschreibung (Gruppe)"
+  part_list_entry:
+    amount: "Anzahl"

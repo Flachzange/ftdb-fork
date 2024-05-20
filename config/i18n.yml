@@ -1,0 +1,9 @@
+---
+translations:
+  - file: app/javascript/translations.json
+    patterns:
+      - "*"
+      - "!*.activerecord"
+      - "!*.errors"
+      - "!*.number.nth"
+

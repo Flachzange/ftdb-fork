@@ -7,7 +7,7 @@
 			</h1>
 		</div>
 		<div class="col-1">
-			<%= link_to 'Zurück', parts_path, :onclick => "if (history.length > 2) {history.back(); return false;}" %>
+			<%= link_to t(:back), parts_path, :onclick => "if (history.length > 2) {history.back(); return false;}" %>
 		</div>
 	</div>
 	<div class="row">
@@ -26,12 +26,12 @@
 		</div>
 		<div class="col-9">
 			<div class="row">
-				<%= render "item", key: "Aktuelle Nummer", value: @part.current_number %>
-				<%= render "item", key: "Artikelnummern", value: @part.hist_numbers.map { |num| "#{num.number} (#{num.year})" }.join("", ) %>
-				<%= render "item", key: "Hauptfarbe", value: @part.color1 %>
-				<%= render "item", key: "Zweite Farbe", value: @part.color2 %>
-				<%= render "item", key: "Sprache", value: @part.language %>
-				<%= render "item", key: "Gewicht (g)", value: @part.part_group.weight %>
+				<%= render "item", key: t("part.current_number"), value: @part.current_number %>
+				<%= render "item", key: t("part.hist_numbers", count: @part.hist_numbers.size), value: @part.hist_numbers.map { |num| "#{num.number} (#{num.year})" }.join("", ) %>
+				<%= render "item", key: t("part.color1"), value: t(@part.color1) %>
+				<%= render "item", key: t("part.color2"), value: t(@part.color2) %>
+				<%= render "item", key: t("part.language"), value: @part.language %>
+				<%= render "item", key: t("part.weight"), value: @part.part_group.weight %>
 			</div>
 		</div>
 	</div>
@@ -44,14 +44,14 @@
 						<div class="accordion-item">
 							<h2 class="accordion-header" id="headingPartList">
 								<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapsePartList" aria-expanded="true" aria-controls="collapsePartList">
-									Stückliste
+									<%= t "part.part_list" %>
 								</button>
 							</h2>
 							<div id="collapsePartList" class="accordion-collapse collapse show" aria-labelledby="headingPartList" data-bs-parent="#accordionPartsShow">
 								<vue-good-table styleClass="accordion-body" :columns="part_list_columns" :rows="part_list_rows" :search-options="searchOptions" v-on:cell-click="onCellClick" :sort-options="{initialSortBy: sortOptions}" v-on:row-mouseenter="onRowMouseover" v-on:row-mouseleave="onRowMouseleave">
 									<template #table-actions>
 										<div class="btn-group" role="group">
-											<button type="button" class="btn btn-default btn-sm" @click="downloadPartListCsv" title="Download CSV">
+											<button type="button" class="btn btn-default btn-sm" @click="downloadPartListCsv" title="<%= t(:csvExport) %>">
 												<i class="bi bi-download"></i>
 											</button>
 										</div>
@@ -69,14 +69,14 @@
 						<div class="accordion-item">
 							<h2 class="accordion-header" id="headingVariants">
 								<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseVariants" aria-expanded="true" aria-controls="collapseVariants">
-									Varianten
+									<%= t "part.variants" %>
 								</button>
 							</h2>
 							<div id="collapseVariants" class="accordion-collapse collapse show" aria-labelledby="headingVariants" data-bs-parent="#accordionPartsShow">
 								<vue-good-table styleClass="accordion-body" :columns="variants_columns" :rows="variants_rows" :search-options="searchOptions" v-on:cell-click="onCellClick" :sort-options="{initialSortBy: sortOptions}" v-on:row-mouseenter="onRowMouseover" v-on:row-mouseleave="onRowMouseleave">
 									<template #table-actions>
 										<div class="btn-group" role="group">
-											<button type="button" class="btn btn-default btn-sm" @click="downloadVariantsCsv" title="Download CSV">
+											<button type="button" class="btn btn-default btn-sm" @click="downloadVariantsCsv" title="<%= t(:csvExport) %>">
 												<i class="bi bi-download"></i>
 											</button>
 										</div>
@@ -94,14 +94,14 @@
 						<div class="accordion-item">
 							<h2 class="accordion-header" id="headingContained">
 								<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseContained" aria-expanded="false" aria-controls="collapseContained">
-									Enthalten in
+									<%= t "part.contained" %>
 								</button>
 							</h2>
 							<div id="collapseContained" class="accordion-collapse collapse" aria-labelledby="headingContained" data-bs-parent="#accordionPartsShow">
 								<vue-good-table styleClass="accordion-body" :columns="contained_columns" :rows="contained_rows" :search-options="searchOptions" v-on:cell-click="onCellClick" :sort-options="{initialSortBy: contained_sortOptions}" v-on:row-mouseenter="onRowMouseover" v-on:row-mouseleave="onRowMouseleave">
 									<template #table-actions>
 										<div class="btn-group" role="group">
-											<button type="button" class="btn btn-default btn-sm" @click="downloadContainedCsv" title="Download CSV">
+											<button type="button" class="btn btn-default btn-sm" @click="downloadContainedCsv" title="<%= t(:csvExport) %>">
 												<i class="bi bi-download"></i>
 											</button>
 										</div>

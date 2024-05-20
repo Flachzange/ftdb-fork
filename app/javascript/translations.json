@@ -1,0 +1,34 @@
+{
+  "de": {
+    "back": "Zurück",
+    "csvExport": "CSV Herunterladen",
+    "part": {
+      "color1": "Hauptfarbe",
+      "color2": "Zweite Farbe",
+      "colors": "Farbe",
+      "contained": "Enthalten in",
+      "current_number": "Aktuelle Nummer",
+      "hist_numbers": {
+        "one": "Artikelnummer",
+        "other": "Artikelnummern"
+      },
+      "image": "Bild",
+      "language": "Sprache",
+      "part_list": "Stückliste",
+      "remarks": "Beschreibung",
+      "search": {
+        "description": "Suche in Name, Artikelnummern und Beschreibungen"
+      },
+      "title": "Name",
+      "variants": "Varianten",
+      "variants_of": "Varianten %{name}",
+      "weight": "Gewicht (g)"
+    },
+    "part_group": {
+      "remarks": "Beschreibung (Gruppe)"
+    },
+    "part_list_entry": {
+      "amount": "Anzahl"
+    }
+  }
+}

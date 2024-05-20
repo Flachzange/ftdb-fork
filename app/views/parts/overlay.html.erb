@@ -1,5 +1,5 @@
 <div id="title">
-	<%= "Varianten " + @part.part_group.title %>
+	<%= t("part.variants_of", name: @part.part_group.title) %>
 </div>
 <% if @part.part_group.variants.length > 1 %>
 	<div id="body">

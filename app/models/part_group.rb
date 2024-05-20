@@ -13,5 +13,5 @@
 #
 class PartGroup < ApplicationRecord
 	belongs_to :category
-	has_many :variants, :class_name => "Part"
+	has_many :variants, :class_name => "Part", dependent: :destroy
 end

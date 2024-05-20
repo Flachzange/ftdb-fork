@@ -7,6 +7,14 @@ import "./channels"
 require("@popperjs/core")
 import { Popover } from 'bootstrap';
 
+import { I18n } from "i18n-js";
+import translations from "./translations.json";
+
+// https://www.npmjs.com/package/i18n-js
+window.i18n = new I18n(translations);
+window.i18n.locale = document.querySelector("body").dataset.locale;
+window.i18n.missingBehavior = "guess";
+
 Rails.start()
 ActiveStorage.start()
 

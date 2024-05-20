@@ -9,24 +9,24 @@ document.addEventListener('DOMContentLoaded', () => {
 		data() {
 			const hidden_columns = getPartListHiddenColums();
 			const common_colums = [
-				{ field: 'icon', sortable: false, hidden: hidden_columns['icon'] },
-				{ label: 'Name', field: 'part_group.title', hidden: hidden_columns['part_group.title'] },
-				{ label: 'Aktuelle Nummer', field: 'current_number', type: 'number', hidden: hidden_columns['current_number'] },
-				{ label: 'Artikelnummern', field: 'hist_numbers', sortable: false, hidden: hidden_columns['hist_numbers'], formatFn: (artvar) => artvar.filter(el => el.number).map(el => `${el.number} (${el.year})`).join(", ") },
-				{ label: 'Beschreibung', field: 'remarks', width: '50ch', hidden: hidden_columns['remarks']},
-				{ label: 'Beschreibung (Gruppe)', field: 'part_group.remarks', width: '50ch', hidden: hidden_columns['part_group.remarks']},
-				{ label: 'Gewicht (g)', field: 'part_group.weight', type: 'number', hidden: hidden_columns['part_group.weight'] },
-				{ label: 'Farbe', field: 'colors', formatFn: (colors => colors.join("/")) },
-				{ label: 'Sprache', field: 'language', hidden: hidden_columns['language'] },
+				{ field: i18n.t('part.image'), sortable: false, hidden: hidden_columns['icon'] },
+				{ label: i18n.t('part.title'), field: 'part_group.title', hidden: hidden_columns['part_group.title'] },
+				{ label: i18n.t('part.current_number'), field: 'current_number', type: 'number', hidden: hidden_columns['current_number'] },
+				{ label: i18n.t('part.hist_numbers', { count: 2 }), field: 'hist_numbers', sortable: false, hidden: hidden_columns['hist_numbers'], formatFn: (artvar) => artvar.filter(el => el.number).map(el => `${el.number} (${el.year})`).join(", ") },
+				{ label: i18n.t('part.remarks'), field: 'remarks', width: '50ch', hidden: hidden_columns['remarks']},
+				{ label: i18n.t('part_group.remarks'), field: 'part_group.remarks', width: '50ch', hidden: hidden_columns['part_group.remarks']},
+				{ label: i18n.t('part.weight'), field: 'part_group.weight', type: 'number', hidden: hidden_columns['part_group.weight'] },
+				{ label: i18n.t('part.colors'), field: 'colors', formatFn: (colors => colors.join("/")) },
+				{ label: i18n.t('part.language'), field: 'language', hidden: hidden_columns['language'] },
 			];
 			return {
 				part_list_columns: [
 					...common_colums,
-					{ label: 'Anzahl', field: 'amount', type: 'number'},
+					{ label: i18n.t('part_list_entry.amount'), field: 'amount', type: 'number'},
 				],
 				variants_columns: common_colums,
 				contained_columns: [
-					{ label: 'Anzahl', field: 'amount', type: 'number'},
+					{ label: i18n.t('part_list_entry.amount'), field: 'amount', type: 'number'},
 					...common_colums,
 				],
 				part_list_rows: [],

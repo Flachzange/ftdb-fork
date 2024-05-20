@@ -13,20 +13,20 @@ document.addEventListener('DOMContentLoaded', () => {
 			const hidden_columns = getPartListHiddenColums();
 			return {
 				columns: [
-					{ label: 'Bild', field: 'icon',  sortable: false, hidden: hidden_columns['icon'] },
-					{ label: 'Name', field: 'part_group.title', filterOptions: {enabled: true}, hidden: hidden_columns['part_group.title'] },
-					{ label: 'Aktuelle Nummer', field: 'current_number', filterOptions: {enabled: true}, type: 'number', hidden: hidden_columns['current_number'] },
-					{ label: 'Artikelnummern', field: 'hist_numbers', sortable: false, hidden: hidden_columns['hist_numbers'], formatFn: (artvar) => artvar.filter(el => el.number).map(el => `${el.number} (${el.year})`).join(", ") },
-					{ label: 'Beschreibung', field: 'remarks', width: '50ch', filterOptions: {enabled: true}, hidden: hidden_columns['remarks']},
-					{ label: 'Beschreibung (Gruppe)', field: 'part_group.remarks', width: '50ch', filterOptions: {enabled: true}, hidden: hidden_columns['part_group.remarks']},
-					{ label: 'Gewicht (g)', field: 'part_group.weight', type: 'number', hidden: hidden_columns['part_group.weight'] },
-					{ label: 'Farbe', field: 'color', sortable: false, formatFn: (colors => colors.join("/")), hidden: hidden_columns['color'] },
-					{ label: 'Sprache', field: 'language', hidden: hidden_columns['language'] },
+					{ label: i18n.t('part.image'), field: 'icon',  sortable: false, hidden: hidden_columns['icon'] },
+					{ label: i18n.t('part.title'), field: 'part_group.title', filterOptions: {enabled: true}, hidden: hidden_columns['part_group.title'] },
+					{ label: i18n.t('part.current_number'), field: 'current_number', filterOptions: {enabled: true}, type: 'number', hidden: hidden_columns['current_number'] },
+					{ label: i18n.t('part.hist_numbers', { count: 2 }), field: 'hist_numbers', sortable: false, hidden: hidden_columns['hist_numbers'], formatFn: (artvar) => artvar.filter(el => el.number).map(el => `${el.number} (${el.year})`).join(", ") },
+					{ label: i18n.t('part.remarks'), field: 'remarks', width: '50ch', filterOptions: {enabled: true}, hidden: hidden_columns['remarks']},
+					{ label: i18n.t('part_group.remarks'), field: 'part_group.remarks', width: '50ch', filterOptions: {enabled: true}, hidden: hidden_columns['part_group.remarks']},
+					{ label: i18n.t('part.weight'), field: 'part_group.weight', type: 'number', hidden: hidden_columns['part_group.weight'] },
+					{ label: i18n.t('part.colors'), field: 'color', sortable: false, formatFn: (colors => colors.join("/")), hidden: hidden_columns['color'] },
+					{ label: i18n.t('part.language'), field: 'language', hidden: hidden_columns['language'] },
 				],
 				data: {content: [], totalElements: 0},
 				searchOptions: {
 					enabled: true,
-					placeholder: 'Suche in Name, Artikelnummern und Beschreibungen',
+					placeholder: i18n.t('part.search.description'),
 				},
 				paginationOptions: {
 					enabled: true,

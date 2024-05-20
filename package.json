@@ -12,6 +12,7 @@
     "bootstrap-icons": "^1.11.3",
     "css-loader": "^7.1.1",
     "file-saver": "^2.0.5",
+    "i18n-js": "^4.4.3",
     "jquery": "^3.7.1",
     "json-2-csv": "3.20",
     "mini-css-extract-plugin": "^2.9.0",
