@@ -17,4 +17,6 @@ Rails.application.routes.draw do
   match 'ft-article/:id' => 'parts#showFtdb30TicketNumber', via: :get
   match 'search.php' => 'parts#index', via: :get
   match 'tickets' => 'parts#index', via: :get
+
+  get "/about", to: "application#about"
 end

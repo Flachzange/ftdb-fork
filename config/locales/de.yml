@@ -24,3 +24,6 @@ de:
     remarks: "Beschreibung (Gruppe)"
   part_list_entry:
     amount: "Anzahl"
+  nav:
+    about: "Impressum"
+    home: "Startseite"

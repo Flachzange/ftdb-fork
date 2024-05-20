@@ -2,6 +2,10 @@
   "de": {
     "back": "Zurück",
     "csvExport": "CSV Herunterladen",
+    "nav": {
+      "about": "Impressum",
+      "home": "Startseite"
+    },
     "part": {
       "color1": "Hauptfarbe",
       "color2": "Zweite Farbe",
