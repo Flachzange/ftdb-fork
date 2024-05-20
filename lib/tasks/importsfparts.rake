@@ -11,6 +11,10 @@ namespace :db do
 			Category.create!({title: row[2], sfpartsid: row[0], parent: Category.find_by_sfpartsid(row[1])})
 		end
 
+		# colors
+		I18n.t('.') # initialize translations with dummy
+		colorKeyByTrans = I18n.backend.translations[:de][:colors].invert
+
 		colors = {}
 		CSV.foreach("#{ENV['IMPORT_ROOT']}/02-MainColor.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
 			colors[row[0]] = {title: row[1]}
@@ -21,7 +25,7 @@ namespace :db do
 		end
 
 		# check existing colors in enum
-		colors_missing = colors.values.map { |col| col[:title] }.uniq - Part::COLORS
+		colors_missing = colors.values.map { |col| col[:title] }.uniq - Part::COLORS.map {|c| I18n.backend.translations[:de][:colors][c] }
 		raise "Missing colors: " + colors_missing.to_s if colors_missing.length > 0
 
 		p "PartGroup.."
@@ -45,7 +49,7 @@ namespace :db do
 			color2 = color[:title] if color
 			color1 = colors[color[:mainColor]][:title] if color
 			#binding.pry if row[0] == "c8b3e325-c18d-4293-947f-f919cd75d502"
-			Part.create!({part_group: PartGroup.find_by_sfpartsid(row[1]), year: row[2], color1: color1, color2: color2, remarks: row[5], sfpartsid: row[0], ftdb30TicketNumber: row[6], language: languages[row[4]]})
+			Part.create!({part_group: PartGroup.find_by_sfpartsid(row[1]), year: row[2], color1: colorKeyByTrans[color1], color2: colorKeyByTrans[color2], remarks: row[5], sfpartsid: row[0], ftdb30TicketNumber: row[6], language: languages[row[4]]})
 		end
 
 		p "PartHistNumber.."

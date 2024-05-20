@@ -27,3 +27,17 @@ de:
   nav:
     about: "Impressum"
     home: "Startseite"
+  colors:
+    black: "schwarz"
+    green: "grün"
+    pink: "pink"
+    silver: "chrom-farben (silber)"
+    white: "weiß"
+    red: "rot"
+    purple: "violett"
+    orange: "orange"
+    brown: "braun"
+    transparent: "transparent"
+    blue: "blau"
+    grey: "grau"
+    yellow: "gelb"

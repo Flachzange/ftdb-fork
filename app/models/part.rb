@@ -16,7 +16,7 @@
 #  updated_at         :datetime         not null
 #
 class Part < ApplicationRecord
-	COLORS = ["schwarz", "grün", "pink", "chrom-farben (silber)", "weiß", "rot", "violett", "orange", "braun", "transparent", "blau", "grau", "gelb"]
+	COLORS = [:black, :green, :pink, :silver, :white, :red, :purple, :orange, :brown, :transparent, :blue, :grey, :yellow]
 	LANGUAGES = ["de", "ru", "en", "nl", "es", "pt", "fr", "dt", "ju", "ft", "ml", "it"]
 
 	belongs_to :part_group
@@ -62,7 +62,7 @@ class Part < ApplicationRecord
 
 	def title
 		ret = part_group.title
-		ret += " #{I18n.t(color1)}" if !color1.blank?
+		ret += " #{I18n.t(color1.to_s, scope: "colors")}" if !color1.blank?
 		ret += " (#{current_number})" if !current_number.blank?
 		return ret
 	end

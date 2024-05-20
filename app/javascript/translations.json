@@ -1,6 +1,21 @@
 {
   "de": {
     "back": "Zurück",
+    "colors": {
+      "black": "schwarz",
+      "blue": "blau",
+      "brown": "braun",
+      "green": "grün",
+      "grey": "grau",
+      "orange": "orange",
+      "pink": "pink",
+      "purple": "violett",
+      "red": "rot",
+      "silver": "chrom-farben (silber)",
+      "transparent": "transparent",
+      "white": "weiß",
+      "yellow": "gelb"
+    },
     "csvExport": "CSV Herunterladen",
     "nav": {
       "about": "Impressum",
