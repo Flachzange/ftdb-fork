@@ -45,10 +45,10 @@ class PartsController < ApplicationController
 	end
 
 	def overlay
-		Rails.cache.fetch ["parts_overlay", Part.all.cache_key, params[:part_id]], expirese: 1.hour do
-			@part = Part.find(params[:part_id])
-			render :layout => "overlay"
+		@part = Rails.cache.fetch ["parts_overlay", Part.all.cache_key, params[:part_id]], expirese: 1.hour do
+			Part.find(params[:part_id])
 		end
+		render :layout => "overlay"
 	end
 
 	def partlist
