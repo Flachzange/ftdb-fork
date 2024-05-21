@@ -52,7 +52,7 @@ window.showPartsPopover = (id) => {
 	url.pathname = `/parts/${id}/overlay`
 	partsPopoverTitle = null;
 	partsPopoverContent = null;
-	fetch(url.href).then(response => response.text()).then(data => {
+	fetch(url.href, {cache: "force-cache"}).then(response => response.text()).then(data => {
 		const parser = new DOMParser();
 		const overlay = parser.parseFromString(data, "text/html");
 		if (partsPopoverShow && overlay.querySelector("#body")) {
