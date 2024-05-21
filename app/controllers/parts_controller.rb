@@ -72,4 +72,9 @@ class PartsController < ApplicationController
 		@part = Part.find_by_ftdb30TicketNumber(params[:id])
 		render :action => 'show'
 	end
+
+	def attachmentFtdb30TicketNumber
+		@attachment = Attachment.find_by_ftdb30TicketNumber(params[:id])
+		redirect_to @attachment.file
+	end
 end
