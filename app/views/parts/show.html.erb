@@ -22,9 +22,11 @@
 	</div>
 	<div class="row">
 		<div class="col-3">
-			<img src="thumbnail.png" class="img-fluid border" alt="...">
+			<% if @part.image %>
+				<%= image_tag @part.image.file, class: "img-fluid border", alt: "image of part" %>
+			<% end %>
 		</div>
-		<div class="col-9">
+		<div class="col-5">
 			<div class="row">
 				<%= render "item", key: t("part.current_number"), value: @part.current_number %>
 				<%= render "item", key: t("part.hist_numbers", count: @part.hist_numbers.size), value: @part.hist_numbers.map { |num| "#{num.number} (#{num.year})" }.join("", ) %>
@@ -32,6 +34,25 @@
 				<%= render "item", key: t("part.color2"), value: t(@part.color2, scope: "colors") %>
 				<%= render "item", key: t("part.language"), value: t(@part.language, scope: "languages") %>
 				<%= render "item", key: t("part.weight"), value: @part.part_group.weight %>
+			</div>
+		</div>
+		<div class="col-4">
+			<div class="row">
+				<h2>
+					<%= t(:attachments) %>
+				</h2>
+				<ol class="list-group list-group-numbered">
+					<% @part.attachments.each do |attachment| %>
+						<li class="list-group-item d-flex justify-content-between align-items-start">
+							<div class="ms-2 me-auto">
+								<div class="fw-bold">
+									<%= attachment.title %>
+								</div>
+								<%= link_to attachment.file.filename, rails_blob_path(attachment.file, disposition: "attachment"), class: "list-group-item list-group-item-action" %>
+							</div>
+						</li>
+					<% end %>
+				</ol>
 			</div>
 		</div>
 	</div>
@@ -57,9 +78,7 @@
 										</div>
 									</template>
 									<template #table-row="props">
-										<span v-if="props.column.field == 'icon'">
-											<img :src="`thumbnail/${props.row.ft_icon}`" v-if="props.row.ft_icon != 0"/>
-										</span>
+										<%= render "image" %>
 									</template>
 								</vue-good-table>
 							</div>
@@ -83,7 +102,7 @@
 									</template>
 									<template #table-row="props">
 										<span v-if="props.column.field == 'icon'">
-											<img :src="`thumbnail/${props.row.ft_icon}`" v-if="props.row.ft_icon != 0"/>
+											<%= render "image" %>
 										</span>
 									</template>
 								</vue-good-table>
@@ -108,7 +127,7 @@
 									</template>
 									<template #table-row="props">
 										<span v-if="props.column.field == 'icon'">
-											<img :src="`thumbnail/${props.row.ft_icon}`" v-if="props.row.ft_icon != 0"/>
+											<%= render "image" %>
 										</span>
 									</template>
 								</vue-good-table>

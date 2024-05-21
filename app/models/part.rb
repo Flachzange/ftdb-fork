@@ -14,6 +14,7 @@
 #  ftdb30TicketNumber :integer
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
+#  image_id           :integer
 #
 class Part < ApplicationRecord
 	COLORS = [:black, :green, :pink, :silver, :white, :red, :purple, :orange, :brown, :transparent, :blue, :grey, :yellow]
@@ -23,8 +24,11 @@ class Part < ApplicationRecord
 	has_many :hist_numbers, -> { order(year: :asc) }, :class_name => 'PartHistNumber', dependent: :destroy
 	has_many :part_list, :class_name => 'PartListEntry'
 	has_many :contained, :class_name => 'PartListEntry', inverse_of: :item
+	has_many :attachments, dependent: :destroy
+	belongs_to :image, :class_name => 'Attachment', optional: true
 
   	accepts_nested_attributes_for :hist_numbers, :allow_destroy => true
+	accepts_nested_attributes_for :attachments, :allow_destroy => true
 
 	before_save :update_number
 

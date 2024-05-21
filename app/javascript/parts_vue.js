@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			const hidden_columns = getPartListHiddenColums();
 			return {
 				columns: [
-					{ label: i18n.t('part.image'), field: 'icon',  sortable: false, hidden: hidden_columns['icon'] },
+					{ label: i18n.t('part.image'), field: 'image',  sortable: false, hidden: hidden_columns['image'] },
 					{ label: i18n.t('part.title'), field: 'part_group.title', filterOptions: {enabled: true}, hidden: hidden_columns['part_group.title'] },
 					{ label: i18n.t('part.current_number'), field: 'current_number', filterOptions: {enabled: true}, type: 'number', hidden: hidden_columns['current_number'] },
 					{ label: i18n.t('part.hist_numbers', { count: 2 }), field: 'hist_numbers', sortable: false, hidden: hidden_columns['hist_numbers'], formatFn: (artvar) => artvar.filter(el => el.number).map(el => `${el.number} (${el.year})`).join(", ") },

@@ -1,6 +1,7 @@
 de:
   back: "Zurück"
   csvExport: "CSV Herunterladen"
+  attachments: "Anhänge"
   part:
     title: "Name"
     image: "Bild"

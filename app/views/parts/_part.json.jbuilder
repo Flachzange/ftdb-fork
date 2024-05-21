@@ -21,3 +21,6 @@ json.part_group do
 	end
 end
 json.ftdb30TicketNumber part.ftdb30TicketNumber
+if part.image
+	json.image url_for(part.image.file)
+end

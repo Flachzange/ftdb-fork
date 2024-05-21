@@ -6,7 +6,7 @@ namespace :db do
 		#require 'pry'
 
 		p "Category.."
-		Category.delete_all
+		Category.destroy_all
 		CSV.foreach("#{ENV['IMPORT_ROOT']}/01-Category.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
 			Category.create!({title: row[2], sfpartsid: row[0], parent: Category.find_by_sfpartsid(row[1])})
 		end
@@ -29,7 +29,7 @@ namespace :db do
 		raise "Missing colors: " + colors_missing.to_s if colors_missing.length > 0
 
 		p "PartGroup.."
-		PartGroup.delete_all
+		PartGroup.destroy_all
 		CSV.foreach("#{ENV['IMPORT_ROOT']}/04-Article.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
 			PartGroup.create!({title: row[1], weight: row[3], remarks: ActionView::Base.full_sanitizer.sanitize(row[4]), sfpartsid: row[0], category: Category.find_by_sfpartsid(row[2])})
 		end
@@ -44,18 +44,29 @@ namespace :db do
 		langs_missing = languages.values - Part::LANGUAGES
 		raise "Missing languages: " + langs_missing.to_s if langs_missing.length > 0
 
+		imageTitles = {}
+		CSV.foreach("#{ENV['IMPORT_ROOT']}/09-ImageSubject.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
+			imageTitles[row[0]] = row[1]
+		end
+
 		p "Part.."
-		Part.delete_all
+		Part.destroy_all
+		images = {}
+		ignoreimages = []
 		CSV.foreach("#{ENV['IMPORT_ROOT']}/21-ArticleVariant.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
 			color = colors[row[3]]
 			color2 = color[:title] if color
 			color1 = colors[color[:mainColor]][:title] if color
 			#binding.pry if row[0] == "c8b3e325-c18d-4293-947f-f919cd75d502"
 			Part.create!({part_group: PartGroup.find_by_sfpartsid(row[1]), year: row[2], color1: colorKeyByTrans[color1], color2: colorKeyByTrans[color2], remarks: row[5], sfpartsid: row[0], ftdb30TicketNumber: row[6], language: languages[row[4]]})
+			images[row[0]] = row[10] if !row[10].blank?
+			ignoreimages.push(row[9])
+			ignoreimages.push(row[10])
+			ignoreimages.push(row[11])
 		end
 
 		p "PartHistNumber.."
-		PartHistNumber.delete_all
+		PartHistNumber.destroy_all
 		CSV.foreach("#{ENV['IMPORT_ROOT']}/22-ArticleNumber.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
 			part = Part.find_by_sfpartsid(row[1])
 			part.hist_numbers.build().update!({year: row[2], number: row[3]})
@@ -63,9 +74,32 @@ namespace :db do
 		end
 
 		p "PartListEntry.."
-		PartListEntry.delete_all
+		PartListEntry.destroy_all
 		CSV.foreach("#{ENV['IMPORT_ROOT']}/23-PartsList.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
 			PartListEntry.create!({part: Part.find_by_sfpartsid(row[1]), item: Part.find_by_sfpartsid(row[2]), amount: row[3]})
+		end
+
+		p "Images.."
+		CSV.foreach("#{ENV['IMPORT_ROOT']}/24-Image.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
+			next if ignoreimages.include? row[0] and !images.has_value? row[0] and row[10].blank?
+			part = Part.find_by_sfpartsid(row[1])
+			img = URI("https://ft-datenbank.de/ImageHandler.ashx?id=" + row[0]).open # L
+			attachment = part.attachments.build()
+			attachment.update!({ftdb30TicketNumber: row[10], title: imageTitles[row[3]]})
+			attachment.file.attach(io: img, filename: row[4])
+			if images.has_value? row[0]
+				part.image = attachment
+				part.save!
+			end
+		end
+
+		p "Documents.."
+		CSV.foreach("#{ENV['IMPORT_ROOT']}/25-Document.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
+			part = Part.find_by_sfpartsid(row[1])
+			doc = URI("https://ft-datenbank.de" + row[8]).open
+			attachment = part.attachments.build()
+			attachment.update!({ftdb30TicketNumber: row[7], title: row[2]})
+			attachment.file.attach(io: doc, filename: row[3])
 		end
 	end
 end

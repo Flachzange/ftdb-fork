@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		data() {
 			const hidden_columns = getPartListHiddenColums();
 			const common_colums = [
-				{ field: i18n.t('part.image'), sortable: false, hidden: hidden_columns['icon'] },
+				{ field: i18n.t('part.image'), sortable: false, hidden: hidden_columns['image'] },
 				{ label: i18n.t('part.title'), field: 'part_group.title', hidden: hidden_columns['part_group.title'] },
 				{ label: i18n.t('part.current_number'), field: 'current_number', type: 'number', hidden: hidden_columns['current_number'] },
 				{ label: i18n.t('part.hist_numbers', { count: 2 }), field: 'hist_numbers', sortable: false, hidden: hidden_columns['hist_numbers'], formatFn: (artvar) => artvar.filter(el => el.number).map(el => `${el.number} (${el.year})`).join(", ") },
