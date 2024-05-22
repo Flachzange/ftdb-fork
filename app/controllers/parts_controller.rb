@@ -12,7 +12,7 @@ class PartsController < ApplicationController
 						when "part_group.title"
 							parts = parts.where("lower(part_groups.title) LIKE ?", "%#{value}%")
 						when "current_number"
-							parts = parts.where("lower(number) LIKE ?", "%#{value}%")
+							parts = parts.where("lower(current_number) LIKE ?", "%#{value}%")
 						when "remarks"
 							parts = parts.where("lower(parts.remarks) LIKE ?", "%#{value}%")
 						when "part_group.remarks"
@@ -29,7 +29,14 @@ class PartsController < ApplicationController
 				if !params[:searchtext].blank?
 					params[:searchtext].split().each do |s|
 						s = s.downcase
-						parts = parts.where('lower(part_hist_numbers.number) LIKE ? or lower(parts.remarks) LIKE ? or lower(part_groups.title) LIKE ? or lower(part_groups.remarks) LIKE ?', "%#{s}%", "%#{s}%", "%#{s}%", "%#{s}%")
+
+						searchCond = Part.where("0=1")
+						searchCond = searchCond.or(Part.where('lower(current_number) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'current_number'
+						searchCond = searchCond.or(Part.where('lower(part_hist_numbers.number) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'hist_numbers'
+						searchCond = searchCond.or(Part.where('lower(part_groups.title) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.title'
+						searchCond = searchCond.or(Part.where('lower(parts.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'remarks'
+						searchCond = searchCond.or(Part.where('lower(part_groups.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.remarks'
+						parts = parts.merge(searchCond)
 					end
 				end
 				parts = parts.paginate(page: params[:page], per_page: params[:size])

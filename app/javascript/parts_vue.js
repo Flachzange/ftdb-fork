@@ -56,6 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				const url = new URL(window.location.href);
 				url.pathname = "/parts"
 				url.searchParams.append('searchtext', this.lastSearchTerm);
+				url.searchParams.append('searchcolums', JSON.stringify(this.columns.filter(col => !col.hidden).map(col => col.field))); // only visible columns
 				url.searchParams.append('page', this.pageOptions.currentPage);
 				url.searchParams.append('size', size !== undefined ? size : this.pageOptions.currentPerPage);
 				url.searchParams.append('sortBy0', this.sortOptions.field);
@@ -112,6 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			},
 			toggleColumn(index, event) {
 				this.columns[index].hidden = !this.columns[index].hidden;
+				this.fetchDataTable(); // we search on all visible fields, so update results if visible fields change
 				const hidden_columns = this.columns.reduce((acc, col) => {acc[col.field] = !!col.hidden; return acc;}, {});
 				window.localStorage.setItem('parts_hidden_columns', JSON.stringify(hidden_columns));
 			},

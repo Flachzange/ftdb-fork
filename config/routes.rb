@@ -11,11 +11,12 @@ Rails.application.routes.draw do
 
   root to: 'parts#index'
 
+  get "/about", to: "application#about"
+
+  # Routes for comtibility with old sites
   match 'details.php' => 'parts#showsfpartsid', via: :get
   match 'ft-article/:id' => 'parts#showFtdb30TicketNumber', via: :get
   match 'search.php' => 'parts#index', via: :get
   match 'tickets' => 'parts#index', via: :get
   match 'binary/:id' => 'parts#attachmentFtdb30TicketNumber', via: :get
-
-  get "/about", to: "application#about"
 end

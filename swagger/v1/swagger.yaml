@@ -14,6 +14,11 @@ paths:
         in: query
         schema:
           type: string
+      - name: searchcolums
+        in: query
+        description: Columns to search in as json array
+        schema:
+          type: string
       - name: filters
         in: query
         description: 'Pass filters as json object {fieldname: ''value to filter for''}'
