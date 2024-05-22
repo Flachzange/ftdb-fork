@@ -10,7 +10,10 @@ import FileSaver from 'file-saver';
 document.addEventListener('DOMContentLoaded', () => {
 	const app = createApp({
 		data() {
+			const colors = JSON.parse(document.getElementById('app').dataset.colors);
+			const languages = JSON.parse(document.getElementById('app').dataset.languages);
 			const hidden_columns = getPartListHiddenColums();
+			const url = new URL(window.location);
 			return {
 				columns: [
 					{ label: i18n.t('part.image'), field: 'image',  sortable: false, hidden: hidden_columns['image'] },
@@ -20,8 +23,8 @@ document.addEventListener('DOMContentLoaded', () => {
 					{ label: i18n.t('part.remarks'), field: 'remarks', width: '50ch', filterOptions: {enabled: true}, hidden: hidden_columns['remarks']},
 					{ label: i18n.t('part_group.remarks'), field: 'part_group.remarks', width: '50ch', filterOptions: {enabled: true}, hidden: hidden_columns['part_group.remarks']},
 					{ label: i18n.t('part.weight'), field: 'part_group.weight', type: 'number', hidden: hidden_columns['part_group.weight'] },
-					{ label: i18n.t('part.colors'), field: 'color', sortable: false, formatFn: (colors => colors.map(c => i18n.t(c, {scope: "colors"})).join("/")), hidden: hidden_columns['color'] },
-					{ label: i18n.t('part.language'), field: 'language', hidden: hidden_columns['language'], formatFn: lang => lang != null ? i18n.t(lang, {scope: "languages"}) : null },
+					{ label: i18n.t('part.colors'), field: 'color', sortable: false, formatFn: (colors => colors.map(c => i18n.t(c, {scope: "colors"})).join("/")), hidden: hidden_columns['color'], filterOptions: {enabled: true, filterDropdownItems: colors.map(color => ({value: color, text: i18n.t(color, {scope: "colors"})}))} },
+					{ label: i18n.t('part.language'), field: 'language', hidden: hidden_columns['language'], formatFn: lang => lang != null ? i18n.t(lang, {scope: "languages"}) : null, filterOptions: {enabled: true, filterDropdownItems: languages.map(lang => ({value: lang, text: i18n.t(lang, {scope: "languages"})}))} },
 				],
 				data: {content: [], totalElements: 0},
 				searchOptions: {
@@ -39,12 +42,12 @@ document.addEventListener('DOMContentLoaded', () => {
 				sortOptions: {field: 'current_number', type: 'asc'},
 				filters: [],
 				isLoading: true,
+				lastSearchTerm: url.searchParams.get("keyword") || url.searchParams.get("fulltext")?.replace(/["]+/g, '') || "",
 			}
 		},
 		mounted() {
-			const url = new URL(window.location);
-			this.$refs["part-table"].globalSearchTerm = url.searchParams.get("keyword") || url.searchParams.get("fulltext")?.replace(/["]+/g, '') || "";
-			this.fetchDataTable(this.$refs["part-table"].globalSearchTerm);
+			this.$refs["part-table"].globalSearchTerm = this.lastSearchTerm;
+			this.fetchDataTable();
 		},
 		methods: {
 			fetchData(size, cb) {
@@ -58,14 +61,17 @@ document.addEventListener('DOMContentLoaded', () => {
 				url.searchParams.append('filters', JSON.stringify(this.filters));
 				fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
 					cb(data);
+				}).catch(error => {
+					console.error(error);
+					cb(undefined, error);
 				});
 			},
-			fetchDataTable(searchTerm) {
+			fetchDataTable() {
 				this.isLoading = true;
-				this.lastSearchTerm = searchTerm;
-				this.fetchData(undefined, res => {
-					this.isLoading = false;
+				const searchTerm = this.lastSearchTerm;
+				this.fetchData(undefined, (res, err) => {
 					if (searchTerm === this.lastSearchTerm) {
+						this.isLoading = false;
 						const contentByCat = res.content.reduce((acc,row) => {
 							(acc[row.part_group.category.full_title] = acc[row.part_group.category.full_title] || []).push(row);
 							return acc;
@@ -84,24 +90,25 @@ document.addEventListener('DOMContentLoaded', () => {
 				});
 			},
 			search({searchTerm}) {
-				this.pageOptions.currentPage = 1;
-				this.fetchDataTable(searchTerm);
+				this.pageOptions.currentPage = 1; // page to page 1 of search changed
+				this.lastSearchTerm = searchTerm;
+				this.fetchDataTable();
 			},
 			onPageChange(params) {
 				this.pageOptions = params;
-				this.fetchDataTable(this.lastSearchTerm);
+				this.fetchDataTable();
 			},
 			onPerPageChange(params) {
 				this.pageOptions = params;
-				this.fetchDataTable(this.lastSearchTerm);
+				this.fetchDataTable();
 			},
 			onSortChange(params) {
 				this.sortOptions = params[0];
-				this.fetchDataTable(this.lastSearchTerm);
+				this.fetchDataTable();
 			},
 			onColumnFilter(params) {
 				this.filters = params.columnFilters;
-				this.fetchDataTable(this.lastSearchTerm);
+				this.fetchDataTable();
 			},
 			toggleColumn(index, event) {
 				this.columns[index].hidden = !this.columns[index].hidden;
@@ -112,7 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				window.location.pathname = "/ft-article/" + params.row.ftdb30TicketNumber;
 			},
 			downloadCsv() {
-				this.fetchData(-1, res => {
+				this.fetchData(-1, (res, err) => {
 					csvConverter.json2csv(res.content, (err, csv) => {
 						if (err) {
 							console.error(err);

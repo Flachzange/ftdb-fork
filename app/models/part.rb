@@ -18,7 +18,7 @@
 #
 class Part < ApplicationRecord
 	COLORS = [:black, :green, :pink, :silver, :white, :red, :purple, :orange, :brown, :transparent, :blue, :grey, :yellow]
-	LANGUAGES = ["de", "ru", "en", "nl", "es", "pt", "fr", "ju", "ml", "it"]
+	LANGUAGES = [:de, :ru, :en, :nl, :es, :pt, :fr, :ju, :ml, :it]
 
 	belongs_to :part_group
 	has_many :hist_numbers, -> { order(year: :asc) }, :class_name => 'PartHistNumber', dependent: :destroy
