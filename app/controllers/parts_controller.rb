@@ -17,7 +17,7 @@ class PartsController < ApplicationController
 							parts = parts.where("lower(parts.remarks) LIKE ?", "%#{value}%")
 						when "part_group.remarks"
 							parts = parts.where("lower(part_groups.remarks) LIKE ?", "%#{value}%")
-						when "color"
+						when "colors"
 							color = Part::COLORS.index(value.to_sym)
 							parts = parts.where("color1 = ? or color2 = ?", color, color)
 						when "language"

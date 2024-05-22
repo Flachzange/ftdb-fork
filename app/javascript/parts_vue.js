@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			const languages = JSON.parse(document.getElementById('app').dataset.languages);
 			const hidden_columns = getPartListHiddenColums();
 			const url = new URL(window.location);
+			const rowsPerPage = parseInt(getLocalStorage('parts_row_num', '20'));
 			return {
 				columns: [
 					{ label: i18n.t('part.image'), field: 'image',  sortable: false, hidden: hidden_columns['image'] },
@@ -23,7 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
 					{ label: i18n.t('part.remarks'), field: 'remarks', width: '50ch', filterOptions: {enabled: true}, hidden: hidden_columns['remarks']},
 					{ label: i18n.t('part_group.remarks'), field: 'part_group.remarks', width: '50ch', filterOptions: {enabled: true}, hidden: hidden_columns['part_group.remarks']},
 					{ label: i18n.t('part.weight'), field: 'part_group.weight', type: 'number', hidden: hidden_columns['part_group.weight'] },
-					{ label: i18n.t('part.colors'), field: 'color', sortable: false, formatFn: (colors => colors.map(c => i18n.t(c, {scope: "colors"})).join("/")), hidden: hidden_columns['color'], filterOptions: {enabled: true, filterDropdownItems: colors.map(color => ({value: color, text: i18n.t(color, {scope: "colors"})}))} },
+					{ label: i18n.t('part.colors'), field: 'colors', sortable: false, formatFn: (colors => colors.map(c => i18n.t(c, {scope: "colors"})).join("/")), hidden: hidden_columns['colors'], filterOptions: {enabled: true, filterDropdownItems: colors.map(color => ({value: color, text: i18n.t(color, {scope: "colors"})}))} },
 					{ label: i18n.t('part.language'), field: 'language', hidden: hidden_columns['language'], formatFn: lang => lang != null ? i18n.t(lang, {scope: "languages"}) : null, filterOptions: {enabled: true, filterDropdownItems: languages.map(lang => ({value: lang, text: i18n.t(lang, {scope: "languages"})}))} },
 				],
 				data: {content: [], totalElements: 0},
@@ -33,12 +34,13 @@ document.addEventListener('DOMContentLoaded', () => {
 				},
 				paginationOptions: {
 					enabled: true,
-					perPage: 20,
+					perPage: rowsPerPage,
 					mode: 'pages',
 					dropdownAllowAll: false,
 					jumpFirstOrLast: true,
+					perPageDropdown: [10, 20, 50, 100],
 				},
-				pageOptions: {currentPage: 1, currentPerPage: 20},
+				pageOptions: {currentPage: 1, currentPerPage: rowsPerPage},
 				sortOptions: {field: 'current_number', type: 'asc'},
 				filters: [],
 				isLoading: true,
@@ -72,6 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				this.fetchData(undefined, (res, err) => {
 					if (searchTerm === this.lastSearchTerm) {
 						this.isLoading = false;
+						// Group result by category
 						const contentByCat = res.content.reduce((acc,row) => {
 							(acc[row.part_group.category.full_title] = acc[row.part_group.category.full_title] || []).push(row);
 							return acc;
@@ -79,11 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
 						const content = Object.keys(contentByCat).map((key) => ({
 							mode: 'span',
 							label: key,
-							children: contentByCat[key].map(child => ({
-								color: [child.color1, child.color2].filter(val => val),
-								...child
-								})
-							),
+							children: contentByCat[key],
 						}));
 						this.data = {...res, content: content};
 					}
@@ -101,6 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			onPerPageChange(params) {
 				this.pageOptions = params;
 				this.fetchDataTable();
+				window.localStorage.setItem('parts_row_num', params.currentPerPage);
 			},
 			onSortChange(params) {
 				this.sortOptions = params[0];

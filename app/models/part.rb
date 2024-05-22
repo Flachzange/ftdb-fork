@@ -61,7 +61,7 @@ class Part < ApplicationRecord
 	end
 
 	def colors
-		[color1, color2].compact
+		[color1, color2].compact.uniq
 	end
 
 	def title
