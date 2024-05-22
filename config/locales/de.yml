@@ -20,6 +20,7 @@ de:
     part_list: "Stückliste"
     remarks: "Beschreibung"
     search:
+      title: "Teilesuche"
       description: "Suche in Name, Artikelnummern und Beschreibungen"
   part_group:
     remarks: "Beschreibung (Gruppe)"

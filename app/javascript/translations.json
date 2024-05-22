@@ -50,7 +50,8 @@
       "part_list": "Stückliste",
       "remarks": "Beschreibung",
       "search": {
-        "description": "Suche in Name, Artikelnummern und Beschreibungen"
+        "description": "Suche in Name, Artikelnummern und Beschreibungen",
+        "title": "Teilesuche"
       },
       "title": "Name",
       "variants": "Varianten",
