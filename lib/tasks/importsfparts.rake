@@ -34,12 +34,21 @@ namespace :db do
 			PartGroup.create!({title: row[1], weight: row[3], remarks: ActionView::Base.full_sanitizer.sanitize(row[4]), sfpartsid: row[0], category: Category.find_by_sfpartsid(row[2])})
 		end
 
+		document_types = {}
+		CSV.foreach("#{ENV['IMPORT_ROOT']}/06-DocumentType.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
+			document_types[row[0]] = row[2]
+		end
+
+		CSV.foreach("#{ENV['IMPORT_ROOT']}/07-ImageType.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
+			document_types[row[0]] = row[2]
+		end
+
 		# check existing languages in enum
 		languages = {}
 		CSV.foreach("#{ENV['IMPORT_ROOT']}/08-Language.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
 			lang = row[1]
 			lang = "de" if lang == "dt" or lang == "ft"
-			languages[row[0]] = lang
+			languages[row[0]] = lang.to_sym
 		end
 		langs_missing = languages.values - Part::LANGUAGES
 		raise "Missing languages: " + langs_missing.to_s if langs_missing.length > 0
@@ -59,10 +68,8 @@ namespace :db do
 			color1 = colors[color[:mainColor]][:title] if color
 			#binding.pry if row[0] == "c8b3e325-c18d-4293-947f-f919cd75d502"
 			Part.create!({part_group: PartGroup.find_by_sfpartsid(row[1]), year: row[2], color1: colorKeyByTrans[color1], color2: colorKeyByTrans[color2], remarks: row[5], sfpartsid: row[0], ftdb30TicketNumber: row[6], language: languages[row[4]]})
-			images[row[0]] = row[10] if !row[10].blank?
+			images[row[0]] = row[11] if !row[11].blank?
 			ignoreimages.push(row[9])
-			ignoreimages.push(row[10])
-			ignoreimages.push(row[11])
 		end
 
 		p "PartHistNumber.."
@@ -86,7 +93,7 @@ namespace :db do
 			img = URI("https://ft-datenbank.de/ImageHandler.ashx?id=" + row[0]).open # L
 			attachment = part.attachments.build()
 			attachment.update!({ftdb30TicketNumber: row[10], title: imageTitles[row[3]]})
-			attachment.file.attach(io: img, filename: row[4])
+			attachment.file.attach(io: img, filename: row[4], content_type: document_types[row[6]])
 			if images.has_value? row[0]
 				part.image = attachment
 				part.save!
@@ -99,7 +106,7 @@ namespace :db do
 			doc = URI("https://ft-datenbank.de" + row[8]).open
 			attachment = part.attachments.build()
 			attachment.update!({ftdb30TicketNumber: row[7], title: row[2]})
-			attachment.file.attach(io: doc, filename: row[3])
+			attachment.file.attach(io: doc, filename: row[3], content_type: document_types[row[5]])
 		end
 	end
 end
