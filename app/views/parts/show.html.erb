@@ -2,10 +2,22 @@
 <div class="container-fluid">
 	<div class="row align-items-center">
 		<div class="col-lg-12 mb-2">
-			<%= link_to t(:back), parts_path, class: "float-end mt-2 me-2", :onclick => "if (history.length > 2) {history.back(); return false;}" %>
-			<h2>
-				<%= @part.part_group.category.full_title %>
-			</h2>
+			<nav class="navbar navbar-light bg-light" style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+				<ol class="breadcrumb">
+					<% category = @part.part_group.category %>
+					<% categories = [] %>
+					<% until category.nil? do %>
+						<% categories.push category %>
+						<% category = category.parent %>
+					<% end %>
+					<% categories.reverse.each do |category| %>
+						<li class="breadcrumb-item">
+							<%= link_to category.title, {controller: "categories", action: "showsfpartsid", id: category.sfpartsid} %>
+						</li>
+					<% end %>
+				</ol>
+				<%= link_to t(:back), root_path, class: "nav-link float-end me-2", :onclick => "if (history.length > 2) {history.back(); return false;}" %>
+			</nav>
 			<h1>
 				<%= @part.part_group.title %>
 			</h1>
@@ -101,14 +113,14 @@
 								</vue-good-table>
 							</div>
 						</div>
-					</div>
-					<div class="row">
-						<dt class="col-2 offset-9 text-start">
-							<%= t("part_list.total_weight") %>
-						</dt>
-						<dd class="col-1 text-end">
-							{{part_list_rows.reduce((sum, part) => sum + (part.part_group.weight || 0) * part.amount, 0).toLocaleString() + ' g'}}
-						</dd>
+						<div class="row">
+							<dt class="col-2 offset-9 text-start">
+								<%= t("part_list.total_weight") %>
+							</dt>
+							<dd class="col-1 text-end">
+								{{part_list_rows.reduce((sum, part) => sum + (part.part_group.weight || 0) * part.amount, 0).toLocaleString() + ' g'}}
+							</dd>
+						</div>
 					</div>
 					<div v-if="variants_rows.length > 1">
 						<div class="accordion-item">

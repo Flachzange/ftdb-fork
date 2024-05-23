@@ -1,0 +1,30 @@
+<div id="app" data-category="<%= category&.id %>" data-colors="<%=Part::COLORS.to_json%>" data-languages="<%=Part::LANGUAGES.to_json%>">
+	<vue-good-table ref="part-table" :columns="columns" :rows="data.content" :total-rows="data.totalElements" mode="remote" :search-options="searchOptions" :sort-options="{initialSortBy: sortOptions}" v-on:search="search" :pagination-options="paginationOptions" v-on:page-change="onPageChange" :is-loading="isLoading" v-on:per-page-change="onPerPageChange" v-on:sort-change="onSortChange" v-on:column-filter="onColumnFilter" :group-options="{enabled: !category}" v-on:cell-click="onCellClick" v-on:row-mouseenter="onRowMouseover" v-on:row-mouseleave="onRowMouseleave">
+		<template #table-actions>
+			<div class="btn-group" role="group">
+				<div class="dropdown">
+					<button type="button" class="btn btn-default btn-sm dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" id="selectColumsDropdown">
+						<i class="fa fa-cog" aria-hidden="true"></i>
+						<span class="caret"></span>
+					</button>
+					<ul class="dropdown-menu" style="top: auto; left: auto;" aria-labelledby="selectColumsDropdown">
+						<li v-for="(column, index) in columns" :key="index">
+							<a href="#" class="dropdown-item small" tabIndex="-1" @click.prevent="toggleColumn(index, $event)">
+								<input :checked="!column.hidden" type="checkbox" style="pointer-events: none;"/>&nbsp;{{column.label}}
+							</a>
+						</li>
+					</ul>
+				</div>
+				<button type="button" class="btn btn-default btn-sm" @click="downloadCsv" title="<%= t(:csvExport) %>">
+					<i class="bi bi-download"></i>
+				</button>
+			</div>
+		</template>
+		<template #table-row="props">
+			<%= render "parts/image" %>
+		</template>
+	</vue-good-table>
+</div>
+
+<%= javascript_include_tag 'parts_vue' %>
+<%= stylesheet_link_tag 'parts_vue' %>

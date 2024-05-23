@@ -45,6 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				filters: [],
 				isLoading: true,
 				lastSearchTerm: url.searchParams.get("keyword") || url.searchParams.get("fulltext")?.replace(/["]+/g, '') || "",
+				category: parseInt(document.getElementById('app').dataset.category) || undefined,
 			}
 		},
 		mounted() {
@@ -62,6 +63,9 @@ document.addEventListener('DOMContentLoaded', () => {
 				url.searchParams.append('sortBy0', this.sortOptions.field);
 				url.searchParams.append('sortAsc0', this.sortOptions.type === 'asc');
 				url.searchParams.append('filters', JSON.stringify(this.filters));
+				if (this.category) {
+					url.searchParams.append('category', this.category);
+				}
 				fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
 					cb(data);
 				}).catch(error => {
@@ -75,17 +79,21 @@ document.addEventListener('DOMContentLoaded', () => {
 				this.fetchData(undefined, (res, err) => {
 					if (searchTerm === this.lastSearchTerm) {
 						this.isLoading = false;
-						// Group result by category
-						const contentByCat = res.content.reduce((acc,row) => {
-							(acc[row.part_group.category.full_title] = acc[row.part_group.category.full_title] || []).push(row);
-							return acc;
-						}, {})
-						const content = Object.keys(contentByCat).map((key) => ({
-							mode: 'span',
-							label: key,
-							children: contentByCat[key],
-						}));
-						this.data = {...res, content: content};
+						if (!this.category) {
+							// Group result by category
+							const contentByCat = res.content.reduce((acc,row) => {
+								(acc[row.part_group.category.full_title] = acc[row.part_group.category.full_title] || []).push(row);
+								return acc;
+							}, {})
+							const content = Object.keys(contentByCat).map((key) => ({
+								mode: 'span',
+								label: key,
+								children: contentByCat[key],
+							}));
+							this.data = {...res, content: content};
+						} else {
+							this.data = res;
+						}
 					}
 				});
 			},

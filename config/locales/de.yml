@@ -4,7 +4,12 @@ de:
   attachments:
     one: "%{count} Anhang"
     other: "%{count} Anhänge"
+  category:
+    one: 'Kategorie'
+    other: 'Kategorien'
   part:
+    one: 'Einzelteil'
+    other: 'Einzelteile'
     title: "Name"
     image: "Bild"
     current_number: "Aktuelle Nummer"

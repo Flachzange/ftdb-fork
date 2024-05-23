@@ -24,6 +24,11 @@ paths:
         description: 'Pass filters as json object {fieldname: ''value to filter for''}'
         schema:
           type: string
+      - name: category
+        in: query
+        description: Category id to filter for
+        schema:
+          type: integer
       - name: page
         in: query
         schema:

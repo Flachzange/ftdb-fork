@@ -37,6 +37,7 @@ RSpec.describe 'api/parts', type: :request do
 			parameter name: :searchtext, in: :query, type: :string
 			parameter name: :searchcolums, in: :query, type: :string, description: "Columns to search in as json array"
 			parameter name: :filters, in: :query, type: :string, description: "Pass filters as json object {fieldname: 'value to filter for'}"
+			parameter name: :category, in: :query, type: :integer, description: "Category id to filter for"
 			parameter name: :page, in: :query, type: :string
 			parameter name: :size, in: :query, type: :string
 			parameter name: :sortBy0, in: :query, type: :string

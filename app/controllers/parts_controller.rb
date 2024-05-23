@@ -1,7 +1,9 @@
 class PartsController < ApplicationController
 	def index
 		respond_to do |format|
-			format.html { }
+			format.html do
+				@categories = Category.where(:parent => nil)
+			end
 			format.json do
 				parts = Part.eager_load(:part_group).eager_load(:hist_numbers).eager_load(:part_group => :category)
 				if !params[:filters].blank?
@@ -38,6 +40,9 @@ class PartsController < ApplicationController
 						searchCond = searchCond.or(Part.where('lower(part_groups.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.remarks'
 						parts = parts.merge(searchCond)
 					end
+				end
+				if !params[:category].blank?
+					parts = parts.where(:part_groups => {:categories => {:id => params[:category]}})
 				end
 				parts = parts.paginate(page: params[:page], per_page: params[:size])
 				sortBy0 = case params[:sortBy0]

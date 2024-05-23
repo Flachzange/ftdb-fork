@@ -5,6 +5,10 @@
       "other": "%{count} Anhänge"
     },
     "back": "Zurück",
+    "category": {
+      "one": "Kategorie",
+      "other": "Kategorien"
+    },
     "colors": {
       "black": "schwarz",
       "blue": "blau",
@@ -50,6 +54,8 @@
       },
       "image": "Bild",
       "language": "Sprache",
+      "one": "Einzelteil",
+      "other": "Einzelteile",
       "part_list": "Stückliste",
       "remarks": "Beschreibung",
       "search": {
