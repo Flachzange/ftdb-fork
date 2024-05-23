@@ -10,6 +10,9 @@
 						<% categories.push category %>
 						<% category = category.parent %>
 					<% end %>
+					<li class="breadcrumb-item">
+						<%= link_to t('category.all'), root_path(:categories => 'show') %>
+					</li>
 					<% categories.reverse.each do |category| %>
 						<li class="breadcrumb-item">
 							<%= link_to category.title, {controller: "categories", action: "showsfpartsid", id: category.sfpartsid} %>

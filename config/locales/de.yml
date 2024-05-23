@@ -7,6 +7,7 @@ de:
   category:
     one: 'Kategorie'
     other: 'Kategorien'
+    all: 'Alle Kategorien'
   part:
     one: 'Einzelteil'
     other: 'Einzelteile'

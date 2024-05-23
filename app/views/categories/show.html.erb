@@ -11,6 +11,9 @@
 						<% categories.push category %>
 						<% category = category.parent %>
 					<% end %>
+					<li class="breadcrumb-item">
+						<%= link_to t('category.all'), root_path(:categories => 'show') %>
+					</li>
 					<% categories.reverse.each do |category| %>
 						<li class="breadcrumb-item">
 							<%= link_to category.title, {controller: "categories", action: "showsfpartsid", id: category.sfpartsid} %>
@@ -34,7 +37,7 @@
 								<%= t(:category, count: @category.categories.size) %>
 							</button>
 						</h2>
-						<div id="collapseCategories" class="accordion-collapse collapse show" aria-labelledby="headingCategory" data-bs-parent="#accordionCategories">
+						<div id="collapseCategories" class="accordion-collapse collapse show" aria-labelledby="headingCategory">
 							<div class="accordion-body">
 								<div class="list-group">
 									<% @category.categories.each do |category| %>
@@ -52,7 +55,7 @@
 								<%= t(:part, count: @category.part_groups.size) %>
 							</button>
 						</h2>
-						<div id="collapseParts" class="accordion-collapse collapse <%= @category.categories.size == 0 ? 'show' : ''%>" aria-labelledby="headingParts" data-bs-parent="#accordionCategories">
+						<div id="collapseParts" class="accordion-collapse collapse <%= @category.categories.size == 0 ? 'show' : ''%>" aria-labelledby="headingParts">
 							<div class="accordion-body">
 								<%= render "parts/searchtableapp", category: @category %>
 							</div>
