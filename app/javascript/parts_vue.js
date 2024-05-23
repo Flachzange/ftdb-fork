@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			const rowsPerPage = parseInt(getLocalStorage('parts_row_num', '20'));
 			return {
 				columns: [
-					{ label: i18n.t('part.image'), field: 'image',  sortable: false, hidden: hidden_columns['image'] },
+					{ label: i18n.t('part.image'), field: 'image',  sortable: false, hidden: hidden_columns['image'], width: '100px' },
 					{ label: i18n.t('part.title'), field: 'part_group.title', filterOptions: {enabled: true}, hidden: hidden_columns['part_group.title'] },
 					{ label: i18n.t('part.current_number'), field: 'current_number', filterOptions: {enabled: true}, type: 'number', hidden: hidden_columns['current_number'] },
 					{ label: i18n.t('part.hist_numbers', { count: 2 }), field: 'hist_numbers', sortable: false, hidden: hidden_columns['hist_numbers'], formatFn: (artvar) => artvar.filter(el => el.number).map(el => `${el.number} (${el.year})`).join(", ") },

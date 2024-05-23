@@ -1,10 +1,13 @@
 <% provide(:title, @part.title) %>
 <div class="container-fluid">
 	<div class="row align-items-center">
-		<div class="col-lg-12">
+		<div class="col-lg-12 mb-2">
 			<%= link_to t(:back), parts_path, class: "float-end mt-2 me-2", :onclick => "if (history.length > 2) {history.back(); return false;}" %>
+			<h2>
+				<%= @part.part_group.category.full_title %>
+			</h2>
 			<h1>
-				<%= @part.part_group.category.full_title + " / " + @part.part_group.title %>
+				<%= @part.part_group.title %>
 			</h1>
 		</div>
 	</div>
@@ -29,7 +32,7 @@
 	<div class="row mb-2">
 		<div class="col-lg-4">
 			<% if @part.image %>
-				<%= image_tag @part.image.file, class: "img-fluid border", alt: "image of part" %>
+				<%= image_tag @part.image.file, class: "img-fluid border", alt: "image of part", style: "max-width: 360px; max-height: 360px;" %>
 			<% end %>
 		</div>
 		<div class="col-lg-4">
@@ -54,7 +57,14 @@
 								<div class="fw-bold">
 									<%= attachment.title %>
 								</div>
-								<%= link_to attachment.file.filename, rails_blob_path(attachment.file, disposition: "attachment"), class: "list-group-item list-group-item-action" %>
+								<%= link_to rails_blob_path(attachment.file, disposition: "attachment"), class: "list-group-item list-group-item-action" do %>
+									<% if attachment.file.content_type.starts_with? "image/" %>
+										<%= image_tag attachment.file, class: "img-thumbnail", alt: attachment.file.filename, style: "max-width: 96px; max-height: 96px;" %>
+									<% end %>
+									<span class="align-bottom">
+										<%= attachment.file.filename %>
+									</span>
+								<% end %>
 							</div>
 						</li>
 					<% end %>

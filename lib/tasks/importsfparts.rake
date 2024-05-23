@@ -90,7 +90,7 @@ namespace :db do
 		CSV.foreach("#{ENV['IMPORT_ROOT']}/24-Image.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
 			next if ignoreimages.include? row[0] and !images.has_value? row[0] and row[10].blank?
 			part = Part.find_by_sfpartsid(row[1])
-			img = URI("https://ft-datenbank.de/ImageHandler.ashx?id=" + row[0]).open # L
+			img = URI("https://www.ct-systeme.com:82/ImageHandler.ashx?id=" + row[0]).open # L
 			attachment = part.attachments.build()
 			attachment.update!({ftdb30TicketNumber: row[10], title: imageTitles[row[3]]})
 			attachment.file.attach(io: img, filename: row[4], content_type: document_types[row[6]])
@@ -103,7 +103,7 @@ namespace :db do
 		p "Documents.."
 		CSV.foreach("#{ENV['IMPORT_ROOT']}/25-Document.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
 			part = Part.find_by_sfpartsid(row[1])
-			doc = URI("https://ft-datenbank.de" + row[8]).open
+			doc = URI("https://www.ct-systeme.com:82" + row[8]).open
 			attachment = part.attachments.build()
 			attachment.update!({ftdb30TicketNumber: row[7], title: row[2]})
 			attachment.file.attach(io: doc, filename: row[3], content_type: document_types[row[5]])
