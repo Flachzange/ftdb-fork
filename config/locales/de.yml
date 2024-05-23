@@ -26,6 +26,8 @@ de:
       description: "Suche in Name, Artikelnummern und Beschreibungen"
   part_group:
     remarks: "Beschreibung (Gruppe)"
+  part_list:
+    total_weight: "Gesamtgewicht aller Artikel:"
   part_list_entry:
     amount: "Anzahl"
   nav:
