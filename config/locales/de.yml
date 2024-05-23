@@ -1,7 +1,9 @@
 de:
   back: "Zurück"
   csvExport: "CSV Herunterladen"
-  attachments: "Anhänge"
+  attachments:
+    one: "%{count} Anhang"
+    other: "%{count} Anhänge"
   part:
     title: "Name"
     image: "Bild"

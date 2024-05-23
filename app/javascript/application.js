@@ -85,7 +85,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		content: () => partsPopoverContent,
 	});
 
-	document.addEventListener('mousemove', ({ clientX: x, clientY: y }) => {
+	document.addEventListener('mousemove', ({ pageX: x, pageY: y }) => {
 		rowpopover.style.setProperty("left", `${x}px`);
 		rowpopover.style.setProperty("top", `${y}px`);
 		partsPopover.update();

@@ -24,8 +24,8 @@ document.addEventListener('DOMContentLoaded', () => {
 					{ label: i18n.t('part.remarks'), field: 'remarks', width: '50ch', filterOptions: {enabled: true}, hidden: hidden_columns['remarks']},
 					{ label: i18n.t('part_group.remarks'), field: 'part_group.remarks', width: '50ch', filterOptions: {enabled: true}, hidden: hidden_columns['part_group.remarks']},
 					{ label: i18n.t('part.weight'), field: 'part_group.weight', type: 'number', hidden: hidden_columns['part_group.weight'] },
-					{ label: i18n.t('part.colors'), field: 'colors', sortable: false, formatFn: (colors => colors.map(c => i18n.t(c, {scope: "colors"})).join("/")), hidden: hidden_columns['colors'], filterOptions: {enabled: true, filterDropdownItems: colors.map(color => ({value: color, text: i18n.t(color, {scope: "colors"})}))} },
-					{ label: i18n.t('part.language'), field: 'language', hidden: hidden_columns['language'], formatFn: lang => lang != null ? i18n.t(lang, {scope: "languages"}) : null, filterOptions: {enabled: true, filterDropdownItems: languages.map(lang => ({value: lang, text: i18n.t(lang, {scope: "languages"})}))} },
+					{ label: i18n.t('part.colors'), field: 'colors', sortable: false, formatFn: (colors => colors.map(c => i18n.t(c, {scope: "colors"})).join("/")), hidden: hidden_columns['colors'], filterOptions: {enabled: true, filterDropdownItems: colors.map(color => ({value: color, text: i18n.t(color, {scope: "colors"})})).sort((a, b) => {return a.text.localeCompare(b.text)})} },
+					{ label: i18n.t('part.language'), field: 'language', hidden: hidden_columns['language'], formatFn: lang => lang != null ? i18n.t(lang, {scope: "languages"}) : null, filterOptions: {enabled: true, filterDropdownItems: languages.map(lang => ({value: lang, text: i18n.t(lang, {scope: "languages"})})).sort((a, b) => {return a.text.localeCompare(b.text)})} },
 				],
 				data: {content: [], totalElements: 0},
 				searchOptions: {

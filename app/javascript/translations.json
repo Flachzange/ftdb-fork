@@ -1,6 +1,9 @@
 {
   "de": {
-    "attachments": "Anhänge",
+    "attachments": {
+      "one": "%{count} Anhang",
+      "other": "%{count} Anhänge"
+    },
     "back": "Zurück",
     "colors": {
       "black": "schwarz",

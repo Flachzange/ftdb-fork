@@ -34,6 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				contained_rows: [],
 				searchOptions: {
 					enabled: true,
+					placeholder: i18n.t('part.search.description'),
 				},
 				sortOptions: {field: 'current_number', type: 'asc'},
 				contained_sortOptions: {field: 'amount', type: 'desc'},
