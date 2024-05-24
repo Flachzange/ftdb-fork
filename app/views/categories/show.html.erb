@@ -12,7 +12,7 @@
 						<% category = category.parent %>
 					<% end %>
 					<li class="breadcrumb-item">
-						<%= link_to t('category.all'), root_path(:categories => 'show') %>
+						<%= link_to t('category.all'), root_path %>
 					</li>
 					<% categories.reverse.each do |category| %>
 						<li class="breadcrumb-item">
@@ -39,7 +39,7 @@
 						</h2>
 						<div id="collapseCategories" class="accordion-collapse collapse show" aria-labelledby="headingCategory">
 							<div class="accordion-body">
-								<div class="list-group">
+								<div class="list-group list-group-horizontal">
 									<% @category.categories.each do |category| %>
 										<%= link_to category.title, {controller: "categories", action: "showsfpartsid", id: category.sfpartsid}, class: "list-group-item list-group-item-action" %>
 									<% end %>
@@ -51,11 +51,11 @@
 				<% if @category.part_groups.size > 0 %>
 					<div class="accordion-item">
 						<h2 class="accordion-header" id="headingParts">
-							<button class="accordion-button <%= @category.categories.size > 0 ? 'collapsed' : ''%>" type="button" data-bs-toggle="collapse" data-bs-target="#collapseParts" aria-expanded="<%= @category.categories.size == 0 ? 'true' : 'false' %>" aria-controls="collapseParts">
+							<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseParts" aria-expanded="true" aria-controls="collapseParts">
 								<%= t(:part, count: @category.part_groups.size) %>
 							</button>
 						</h2>
-						<div id="collapseParts" class="accordion-collapse collapse <%= @category.categories.size == 0 ? 'show' : ''%>" aria-labelledby="headingParts">
+						<div id="collapseParts" class="accordion-collapse collapse show" aria-labelledby="headingParts">
 							<div class="accordion-body">
 								<%= render "parts/searchtableapp", category: @category %>
 							</div>

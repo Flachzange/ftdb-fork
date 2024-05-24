@@ -1,6 +1,7 @@
 de:
   back: "Zurück"
   csvExport: "CSV Herunterladen"
+  columnsDisplay: "Spalten konfigurieren"
   attachments:
     one: "%{count} Anhang"
     other: "%{count} Anhänge"

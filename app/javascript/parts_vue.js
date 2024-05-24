@@ -149,9 +149,4 @@ document.addEventListener('DOMContentLoaded', () => {
 	});
 	app.use(VueGoodTablePlugin);
 	app.mount('#app')
-
-	if (new URLSearchParams(window.location.search).get("categories") === "show") {
-		// expand accordion if indicated by URL
-		Collapse.getOrCreateInstance(document.querySelector("#collapseCategories")).show()
-	}
 })
