@@ -1,24 +1,30 @@
 # README
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+Website for https://ft-datenbank.de/ with Ruby on Rails, Vue.js and vue-good-table
 
-Things you may want to cover:
+## Import from sfparts
+```sh
+export IMPORT_ROOT=/home/Downloads/ftdb/import/SFParts-2024-05-10a
+bundle exec rake db:importsfpartscsv
+```
 
-* Ruby version
+## Helpful commands
+* Dump database to fixtures: `rake db:fixtures:dump`
+* Load database from fixtures: `rake db:fixtures:load`
+* Recreate OpenAPI definition: `RAILS_ENV=test rails rswag`
+* Audit Ruby libraries: `bundle exec bundle audit check --update`
+* Audit NPM libraries: `yarn audit`
 
-* System dependencies
+## Production setup
+```sh
+export RAILS_ENV=production
+export SECRET_KEY_BASE=secret_generated_with_rake_secret
+export DATABASE_USER=ftdb
+export DATABASE_PORT=5434
+export DATABASE_PASSWORD=mysecretdatabasepassword
 
-* Configuration
-
-* Database creation
-
-* Database initialization
-
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
+bundle install
+yarn install --check-files --frozen-lockfile
+./bin/rails db:migrate
+bundle exec rake assets:precompile
+```

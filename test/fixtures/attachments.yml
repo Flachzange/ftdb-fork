@@ -1,0 +1,31 @@
+---
+Attachment_1:
+  id: 14
+  part_id: 63587
+  title: Baukasten-Außenansicht
+  created_at: !ruby/object:ActiveSupport::TimeWithZone
+    utc: 2024-05-23 10:10:43.656846000 Z
+    zone: &1 !ruby/object:ActiveSupport::TimeZone
+      name: Etc/UTC
+    time: 2024-05-23 10:10:43.656846000 Z
+  updated_at: !ruby/object:ActiveSupport::TimeWithZone
+    utc: 2024-05-23 10:10:43.723001000 Z
+    zone: *1
+    time: 2024-05-23 10:10:43.723001000 Z
+
+---
+Attachment_2:
+  id: 15
+  part_id: 61291
+  ftdb30TicketNumber: '6236'
+  title: 2013-03-02 19:45 - 2012_-_Produktvideo_fischerTiP_es
+  created_at: !ruby/object:ActiveSupport::TimeWithZone
+    utc: 2024-05-23 10:11:10.154072000 Z
+    zone: &1 !ruby/object:ActiveSupport::TimeZone
+      name: Etc/UTC
+    time: 2024-05-23 10:11:10.154072000 Z
+  updated_at: !ruby/object:ActiveSupport::TimeWithZone
+    utc: 2024-05-23 13:00:17.777575000 Z
+    zone: *1
+    time: 2024-05-23 13:00:17.777575000 Z
+
