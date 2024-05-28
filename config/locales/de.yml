@@ -9,7 +9,7 @@ de:
     one: 'Kategorie'
     other: 'Kategorien'
     all: 'Alle Kategorien'
-    noparts: 'Keine Einzelteile in dieser Kategorie'
+    noparts: 'Keine Einzelteile'
   part:
     one: 'Einzelteil'
     other: 'Einzelteile'

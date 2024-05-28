@@ -42,7 +42,7 @@ class PartsController < ApplicationController
 					end
 				end
 				if !params[:category].blank?
-					parts = parts.where(:part_groups => {:categories => {:id => params[:category]}})
+					parts = parts.where(:part_groups => {:categories => {:id => Category.find_by_id(params[:category]).all_categories}})
 				end
 				parts = parts.paginate(page: params[:page], per_page: params[:size])
 				sortBy0 = case params[:sortBy0]

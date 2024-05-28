@@ -23,7 +23,7 @@
 				<%= link_to t(:back), root_path, class: "nav-link float-end me-2", :onclick => "if (history.length > 2) {history.back(); return false;}" %>
 			</nav>
 			<h1>
-				<%= @category.full_title %>
+				<%= @category.title %>
 			</h1>
 		</div>
 	</div>
@@ -39,9 +39,9 @@
 						</h2>
 						<div id="collapseCategories" class="accordion-collapse collapse show" aria-labelledby="headingCategory">
 							<div class="accordion-body">
-								<div class="list-group list-group-horizontal">
+								<div class="list-group list-group-horizontal flex-wrap">
 									<% @category.categories.each do |category| %>
-										<%= link_to category.title, {controller: "categories", action: "showsfpartsid", id: category.sfpartsid}, class: "list-group-item list-group-item-action" %>
+										<%= link_to category.title, {controller: "categories", action: "showsfpartsid", id: category.sfpartsid}, class: "list-group-item" %>
 									<% end %>
 								</div>
 							</div>
@@ -56,11 +56,7 @@
 					</h2>
 					<div id="collapseParts" class="accordion-collapse collapse show" aria-labelledby="headingParts">
 						<div class="accordion-body">
-							<% if @category.part_groups.size > 0 %>
-								<%= render "parts/searchtableapp", category: @category %>
-							<% else %>
-								<%= t(:noparts, scope: :category) %>
-							<% end %>
+							<%= render "parts/searchtableapp", category: @category %>
 						</div>
 					</div>
 				</div>

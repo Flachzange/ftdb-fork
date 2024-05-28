@@ -23,6 +23,9 @@
 		<template #table-row="props">
 			<%= render "parts/image" %>
 		</template>
+		<template #emptystate>
+			<%= t(:noparts, scope: :category) %>
+		</template>
 	</vue-good-table>
 </div>
 

@@ -25,8 +25,21 @@ class Category < ApplicationRecord
 	end
 
 	def full_title
-		Rails.cache.fetch ["category_fulltitle", cache_key] do
+		Rails.cache.fetch ["category_fulltitle", cache_key_with_version] do
 			all_parents.map{|cat| cat.title}.join(" / ")
+		end
+	end
+
+	def all_categories
+		Rails.cache.fetch ["all_categories", cache_key_with_version] do
+			cats = []
+
+			cats << self
+			categories.each do |cat|
+				cats.concat(cat.all_categories())
+			end
+
+			return cats
 		end
 	end
 end
