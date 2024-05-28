@@ -48,20 +48,22 @@
 						</div>
 					</div>
 				<% end %>
-				<% if @category.part_groups.size > 0 %>
-					<div class="accordion-item">
-						<h2 class="accordion-header" id="headingParts">
-							<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseParts" aria-expanded="true" aria-controls="collapseParts">
-								<%= t(:part, count: @category.part_groups.size) %>
-							</button>
-						</h2>
-						<div id="collapseParts" class="accordion-collapse collapse show" aria-labelledby="headingParts">
-							<div class="accordion-body">
+				<div class="accordion-item">
+					<h2 class="accordion-header" id="headingParts">
+						<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseParts" aria-expanded="true" aria-controls="collapseParts">
+							<%= t(:part, count: @category.part_groups.size) %>
+						</button>
+					</h2>
+					<div id="collapseParts" class="accordion-collapse collapse show" aria-labelledby="headingParts">
+						<div class="accordion-body">
+							<% if @category.part_groups.size > 0 %>
 								<%= render "parts/searchtableapp", category: @category %>
-							</div>
+							<% else %>
+								<%= t(:noparts, scope: :category) %>
+							<% end %>
 						</div>
 					</div>
-				<% end %>
+				</div>
 			</div>
 		</div>
 	</div>

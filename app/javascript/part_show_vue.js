@@ -81,13 +81,13 @@ document.addEventListener('DOMContentLoaded', () => {
 				}, {expandArrayObjects: true, emptyFieldValue: ''});
 			},
 			downloadPartListCsv() {
-				this.downloadCsv(this.part_list_rows, "parts_export.csv");
+				this.downloadCsv(this.part_list_rows, `partlist_${document.getElementById('app').dataset.parttitle}_export.csv`);
 			},
 			downloadVariantsCsv() {
-				this.downloadCsv(this.variants_rows, "variants_export.csv");
+				this.downloadCsv(this.variants_rows, `variants_${document.getElementById('app').dataset.parttitle}_export.csv`);
 			},
 			downloadContainedCsv() {
-				this.downloadCsv(this.contained_rows, "contained_export.csv");
+				this.downloadCsv(this.contained_rows, `contained_${document.getElementById('app').dataset.parttitle}_export.csv`);
 			},
 			onRowMouseover(params) {
 				showPartsPopover(params.row.id);

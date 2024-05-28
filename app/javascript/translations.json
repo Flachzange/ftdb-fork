@@ -7,6 +7,7 @@
     "back": "Zurück",
     "category": {
       "all": "Alle Kategorien",
+      "noparts": "Keine Einzelteile in dieser Kategorie",
       "one": "Kategorie",
       "other": "Kategorien"
     },
