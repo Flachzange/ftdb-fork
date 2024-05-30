@@ -13,6 +13,39 @@
 	</head>
 
 	<body data-locale="<%= I18n.locale %>">
+		<nav class="navbar navbar-expand-lg navbar-light bg-light" style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+			<div class="container-fluid">
+				<a class="navbar-brand" href="#">ft-Datenbank</a>
+				<ul class="navbar-nav mb-2 mb-lg-0">
+					<li class="nav-item">
+						<%= link_to t("nav.home"), root_path, class: "nav-link" + (params[:controller] == "parts" && params[:action] == "index" ? ' active' : '') %>
+					</li>
+					<li class="nav-item">
+						<%= link_to t('nav.myparts'), my_parts_path, class: "nav-link" + (params[:controller] == "my_parts" ? ' active' : '')  %>
+					</li>
+				</ul>
+				<div class="vr me-2"></div>
+				<ol class="breadcrumb me-auto mb-2 mb-lg-0">
+					<% category = @category %>
+					<% categories = [] %>
+					<% until category.nil? do %>
+						<% categories.push category %>
+						<% category = category.parent %>
+					<% end %>
+					<li class="breadcrumb-item">
+						<%= link_to t('category.all'), root_path %>
+					</li>
+					<% categories.reverse.each do |category| %>
+						<li class="breadcrumb-item">
+							<%= link_to category.title, {controller: "categories", action: "showsfpartsid", id: category.sfpartsid} %>
+						</li>
+					<% end %>
+				</ol>
+				<% if params[:controller] != "parts" and params[:action] != "index" %>
+					<%= link_to t(:back), root_path, class: "nav-link float-end me-2", :onclick => "if (history.length > 2) {history.back(); return false;}" %>
+				<% end %>
+			</nav>
+		</div>
 		<%= yield %>
 		<div id="rowpopover" style="position: absolute;"></div>
 		<%- if Rails.env.development? %>
@@ -30,6 +63,9 @@
 		</li>
 		<li class="nav-item">
 			<a class="nav-link" href="/api-docs">API</a>
+		</li>
+		<li class="nav-item">
+			<a class="nav-link" href="https://gitlab.com/Humpelstilzchen/ftdb">Software</a>
 		</li>
 	</ul>
 </html>

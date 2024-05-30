@@ -26,6 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
 					{ label: i18n.t('part.weight'), field: 'part_group.weight', type: 'number', hidden: hidden_columns['part_group.weight'], formatFn: weight => weight?.toLocaleString() },
 					{ label: i18n.t('part.colors'), field: 'colors', sortable: false, formatFn: (colors => colors.map(c => i18n.t(c, {scope: "colors"})).join("/")), hidden: hidden_columns['colors'], filterOptions: {enabled: true, filterDropdownItems: colors.map(color => ({value: color, text: i18n.t(color, {scope: "colors"})})).sort((a, b) => {return a.text.localeCompare(b.text)})} },
 					{ label: i18n.t('part.language'), field: 'language', hidden: hidden_columns['language'], formatFn: lang => lang != null ? i18n.t(lang, {scope: "languages"}) : null, filterOptions: {enabled: true, filterDropdownItems: languages.map(lang => ({value: lang, text: i18n.t(lang, {scope: "languages"})})).sort((a, b) => {return a.text.localeCompare(b.text)})} },
+					{ label: i18n.t('part.articleCounts'), field: 'articleCounts', sortable: false },
 				],
 				data: {content: [], totalElements: 0},
 				searchOptions: {
@@ -46,6 +47,20 @@ document.addEventListener('DOMContentLoaded', () => {
 				isLoading: true,
 				lastSearchTerm: url.searchParams.get("keyword") || url.searchParams.get("fulltext")?.replace(/["]+/g, '') || "",
 				category: parseInt(document.getElementById('app').dataset.category) || undefined,
+				articleCounts: JSON.parse(getLocalStorage('articleCounts', "{}")),
+			}
+		},
+		watch: {
+			articleCounts: {
+				handler(newValue, oldValue) {
+					Object.keys(newValue).forEach(nr => {
+						if (newValue[nr] === 0) {
+							delete newValue[nr]
+						}
+					});
+					window.localStorage.setItem('articleCounts', JSON.stringify(newValue));
+				},
+				deep: true
 			}
 		},
 		mounted() {
@@ -125,7 +140,9 @@ document.addEventListener('DOMContentLoaded', () => {
 				window.localStorage.setItem('parts_hidden_columns', JSON.stringify(hidden_columns));
 			},
 			onCellClick(params) {
-				window.location.pathname = "/ft-article/" + params.row.ftdb30TicketNumber;
+				if (params.column.field !== "articleCounts") {
+					window.location.pathname = "/ft-article/" + params.row.ftdb30TicketNumber;
+				}
 			},
 			downloadCsv() {
 				this.fetchData(-1, (res, err) => {

@@ -3,25 +3,6 @@
 <div class="container-fluid">
 	<div class="row">
 		<div class="col-lg-12 mb-2">
-			<nav class="navbar navbar-light bg-light" style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-				<ol class="breadcrumb">
-					<% category = @category %>
-					<% categories = [] %>
-					<% until category.nil? do %>
-						<% categories.push category %>
-						<% category = category.parent %>
-					<% end %>
-					<li class="breadcrumb-item">
-						<%= link_to t('category.all'), root_path %>
-					</li>
-					<% categories.reverse.each do |category| %>
-						<li class="breadcrumb-item">
-							<%= link_to category.title, {controller: "categories", action: "showsfpartsid", id: category.sfpartsid} %>
-						</li>
-					<% end %>
-				</ol>
-				<%= link_to t(:back), root_path, class: "nav-link float-end me-2", :onclick => "if (history.length > 2) {history.back(); return false;}" %>
-			</nav>
 			<h1>
 				<%= @category.title %>
 			</h1>

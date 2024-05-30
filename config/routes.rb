@@ -11,6 +11,7 @@ Rails.application.routes.draw do
   match 'tickets' => 'parts#index', via: :get
   match 'binary/:id' => 'parts#attachmentFtdb30TicketNumber', via: :get
   match 'categories.php' => 'categories#showsfpartsid', via: :get
+  match 'parts/partlistFtdb30TicketNumber/:id' => 'parts#partlistFtdb30TicketNumber', via: :get
 
   resources :parts do
     get :overlay
@@ -19,6 +20,8 @@ Rails.application.routes.draw do
     get :contained
   end
   resources :categories
+
+  resources :my_parts
 
   root to: 'parts#index'
 

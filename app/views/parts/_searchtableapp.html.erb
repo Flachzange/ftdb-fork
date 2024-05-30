@@ -22,6 +22,9 @@
 		</template>
 		<template #table-row="props">
 			<%= render "parts/image" %>
+			<span v-if="props.column.field == 'articleCounts'">
+				<input type="number" v-bind:id="props.row.ftdb30TicketNumber" v-model="articleCounts[props.row.ftdb30TicketNumber]" min="0" max="999" title="<%=t('part.articleCountsDesc')%>">
+			</span>
 		</template>
 		<template #emptystate>
 			<%= t(:noparts, scope: :category) %>

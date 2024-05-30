@@ -32,6 +32,8 @@ de:
     search:
       title: "Teilesuche"
       description: "Suche in Name, Artikelnummern und Beschreibungen"
+    articleCounts: "Bestand"
+    articleCountsDesc: "Anzahl im Bestand"
   part_group:
     remarks: "Beschreibung (Gruppe)"
   part_list:
@@ -40,7 +42,8 @@ de:
     amount: "Anzahl"
   nav:
     about: "Impressum"
-    home: "Startseite"
+    home: "Einzelteile"
+    myparts: "Meine Teile"
   colors:
     black: "schwarz"
     green: "grün"

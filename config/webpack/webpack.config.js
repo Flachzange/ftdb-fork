@@ -17,6 +17,7 @@ module.exports = {
     application: "./app/javascript/application.js",
     parts_vue: "./app/javascript/parts_vue.js",
     part_show_vue: "./app/javascript/part_show_vue.js",
+    myparts_vue: "./app/javascript/myparts_vue.js",
   },
   output: {
     filename: "[name].js",

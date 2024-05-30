@@ -60,6 +60,7 @@ class PartsController < ApplicationController
 
 	def show
 		@part = Part.find(params[:id])
+		@category = @part.part_group.category
 	end
 
 	def overlay
@@ -73,6 +74,11 @@ class PartsController < ApplicationController
 		@partlist = Part.find(params[:part_id]).part_list
 	end
 
+	def partlistFtdb30TicketNumber
+		@partlist = Part.find_by_ftdb30TicketNumber(params[:id]).part_list
+		render :action => 'partlist'
+	end
+
 	def contained
 		@partlist = Part.find(params[:part_id]).contained
 	end
@@ -83,11 +89,13 @@ class PartsController < ApplicationController
 
 	def showsfpartsid
 		@part = Part.find_by_sfpartsid(params[:id] || params[:ArticleVariantId])
+		@category = @part.part_group.category
 		render :action => 'show'
 	end
 
 	def showFtdb30TicketNumber
 		@part = Part.find_by_ftdb30TicketNumber(params[:id])
+		@category = @part.part_group.category
 		render :action => 'show'
 	end
 

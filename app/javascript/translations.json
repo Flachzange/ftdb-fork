@@ -43,9 +43,12 @@
     },
     "nav": {
       "about": "Impressum",
-      "home": "Startseite"
+      "home": "Einzelteile",
+      "myparts": "Meine Teile"
     },
     "part": {
+      "articleCounts": "Bestand",
+      "articleCountsDesc": "Anzahl im Bestand",
       "color1": "Hauptfarbe",
       "color2": "Zweite Farbe",
       "colors": "Farbe",
