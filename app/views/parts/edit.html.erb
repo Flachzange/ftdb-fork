@@ -1,0 +1,8 @@
+<% provide(:title, t(:edit, title: @part.title)) %>
+<div class="container-fluid">
+	<h1>
+		<%= t :edit, title: @part.title %>
+	</h1>
+
+	<%= render "form", part: @part %>
+</div>

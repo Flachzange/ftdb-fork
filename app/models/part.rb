@@ -30,6 +30,8 @@ class Part < ApplicationRecord
   	accepts_nested_attributes_for :hist_numbers, :allow_destroy => true
 	accepts_nested_attributes_for :attachments, :allow_destroy => true
 
+	validates :year, numericality: { only_integer: true, greater_than_or_equal_to: 1965, allow_nil: true }
+
 	before_save :update_number
 
 	def color1
@@ -37,7 +39,7 @@ class Part < ApplicationRecord
 	end
 
 	def color1= (value)
-		write_attribute(:color1, COLORS.index(value))
+		write_attribute(:color1, COLORS.index(value.to_sym))
 	end
 
 	def color2
@@ -45,7 +47,7 @@ class Part < ApplicationRecord
 	end
 
 	def color2= (value)
-		write_attribute(:color2, COLORS.index(value))
+		write_attribute(:color2, COLORS.index(value.to_sym))
 	end
 
 	def language
@@ -53,7 +55,7 @@ class Part < ApplicationRecord
 	end
 
 	def language= (value)
-		write_attribute(:language, LANGUAGES.index(value))
+		write_attribute(:language, LANGUAGES.index(value.to_sym))
 	end
 
 	def update_number

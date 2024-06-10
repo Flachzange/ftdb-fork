@@ -11,4 +11,6 @@
 #
 class PartHistNumber < ApplicationRecord
 	belongs_to :part
+
+	validates :year, numericality: { only_integer: true, greater_than_or_equal_to: 1965, allow_nil: true }
 end

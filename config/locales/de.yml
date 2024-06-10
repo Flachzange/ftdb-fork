@@ -20,7 +20,7 @@ de:
       one: "Artikelnummer"
       other: "Artikelnummern"
     color1: "Hauptfarbe"
-    color2: "Zweite Farbe"
+    color2: "Zweitfarbe"
     colors: "Farbe"
     language: "Sprache"
     weight: "Gewicht (g)"
@@ -29,6 +29,7 @@ de:
     contained: "Enthalten in"
     part_list: "Stückliste"
     remarks: "Beschreibung"
+    year: "Jahr"
     search:
       title: "Teilesuche"
       description: "Suche in Name, Artikelnummern und Beschreibungen"
@@ -44,6 +45,8 @@ de:
     about: "Impressum"
     home: "Einzelteile"
     myparts: "Meine Teile"
+  delete:
+    confirm: "Wirklich entfernen?"
   colors:
     black: "schwarz"
     green: "grün"
@@ -70,3 +73,8 @@ de:
     "ft": ""
     "ml": "mehrsprachig"
     "it": "italienisch"
+  edit: "%{title} ändern"
+  save: "Speichern"
+  errors:
+    messages:
+      not_a_number: "Ist keine Zahl"

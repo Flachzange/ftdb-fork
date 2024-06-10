@@ -1,10 +1,23 @@
 <% provide(:title, @part.title) %>
 <div class="container-fluid">
 	<div class="row align-items-center">
-		<div class="col-lg-12 mb-2">
+		<div class="col-lg-8 mb-2">
 			<h1>
 				<%= @part.part_group.title %>
 			</h1>
+		</div>
+		<div class="col-lg-4">
+			<div class="btn-group float-end" role="group">
+				<a href="#" class="btn btn-outline-primary" style="pointer-events: none;">
+					<%= t('part.one') %>
+				</a>
+				<%= link_to edit_part_path(@part), class: "btn btn-primary" do %>
+					<i class="bi bi-pencil"></i>
+				<% end %>
+				<%= link_to part_path(@part), method: :delete, data: {confirm: t('delete.confirm')}, class: "btn btn-danger" do %>
+					<i class="bi bi-trash"></i>
+				<% end %>
+			</div>
 		</div>
 	</div>
 	<% if !@part.remarks.blank? %>
@@ -38,6 +51,7 @@
 				<%= render "item", key: t("part.color1"), value: t(@part.color1, scope: "colors") %>
 				<%= render "item", key: t("part.color2"), value: t(@part.color2, scope: "colors") %>
 				<%= render "item", key: t("part.language"), value: t(@part.language, scope: "languages") %>
+				<%= render "item", key: t("part.year"), value: number_to_human(@part.year) %>
 				<%= render "item", key: t("part.weight"), value: number_to_human(@part.part_group.weight) %>
 			</div>
 		</div>

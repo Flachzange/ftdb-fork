@@ -1,0 +1,72 @@
+<%= form_with model: part do |form| %>
+	<div class="row">
+		<div class="col-lg-4">
+			<div class="mb-3">
+				<%= form.label t("part.color1"), class: "form-label" %><br>
+				<%= form.select :color1, Part::COLORS.map {|col| [t(col, scope: :colors), col] }, {selected: part.color1, include_blank: true}, {class: "form-select"} %>
+				<% part.errors.full_messages_for(:color1).each do |message| %>
+					<div class="form-text"><%= message %></div>
+				<% end %>
+			</div>
+
+			<div class="mb-3">
+				<%= form.label t("part.color2"), class: "form-label" %><br>
+				<%= form.select :color2, Part::COLORS.map {|col| [t(col, scope: :colors), col] }, {selected: part.color2, include_blank: true}, {class: "form-select"} %>
+				<% part.errors.full_messages_for(:color2).each do |message| %>
+					<div class="form-text"><%= message %></div>
+				<% end %>
+			</div>
+
+			<div class="mb-3">
+				<%= form.label t("part.language"), class: "form-label" %><br>
+				<%= form.select :language, Part::LANGUAGES.map {|lang| [t(lang, scope: :languages), lang] }, {selected: part.language, include_blank: true}, {class: "form-select"} %>
+				<% part.errors.full_messages_for(:language).each do |message| %>
+					<div class="form-text"><%= message %></div>
+				<% end %>
+			</div>
+
+			<div class="mb-3">
+				<%= form.label t("part.year"), class: "form-label" %><br>
+				<%= form.text_field :year, class: "form-control" %>
+				<% part.errors.full_messages_for(:year).each do |message| %>
+					<div class="form-text"><%= message %></div>
+				<% end %>
+			</div>
+
+			<div class="mb-3">
+				<%= form.label t("part.remarks"), class: "form-label" %><br>
+				<%= form.text_area :remarks, class: "form-control" %><br>
+				<% part.errors.full_messages_for(:body).each do |message| %>
+					<div class="form-text"><%= message %></div>
+				<% end %>
+			</div>
+
+			<div>
+				<%= form.submit t(:save), :class => "btn btn-primary" %>
+			</div>
+		</div>
+		<div class="col-lg-4">
+			<h2>
+				<%= t("part.hist_numbers.other") %>
+			</h2>
+			<%= form.fields_for :hist_numbers do |hist_numbers_form| %>
+				<%= hist_numbers_form.check_box :_destroy %>
+				<div class="mb-3">
+					<%= hist_numbers_form.label t("part.hist_numbers.one"), class: "form-label" %><br>
+					<%= hist_numbers_form.text_field :number, class: "form-control" %>
+					<% part.errors.full_messages_for(:number).each do |message| %>
+						<div class="form-text"><%= message %></div>
+					<% end %>
+				</div>
+
+				<div class="mb-3">
+					<%= hist_numbers_form.label t("part.year"), class: "form-label" %><br>
+					<%= hist_numbers_form.text_field :year, class: "form-control" %>
+					<% part.errors.full_messages_for(:year).each do |message| %>
+						<div class="form-text"><%= message %></div>
+					<% end %>
+				</div>
+			<% end %>
+		</div>
+	</div>
+<% end %>

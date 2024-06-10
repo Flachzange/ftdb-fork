@@ -103,4 +103,44 @@ class PartsController < ApplicationController
 		@attachment = Attachment.find_by_ftdb30TicketNumber(params[:id])
 		redirect_to @attachment.file
 	end
+
+	def new
+		@part = Part.new
+	end
+
+	def create
+		@part = Part.new(part_params)
+
+		if @part.save
+			redirect_to @part
+		else
+			render :new, status: :unprocessable_entity
+		end
+	end
+
+	def edit
+		@part = Part.find(params[:id])
+	end
+
+	def update
+		@part = Part.find(params[:id])
+
+		if @part.update(part_params)
+			redirect_to @part
+		else
+			render :edit, status: :unprocessable_entity
+		end
+	end
+
+	def destroy
+		@part = Part.find(params[:id])
+		@part.destroy
+
+		redirect_to root_path, status: :see_other
+	end
+
+	private
+		def part_params
+			params.require(:part).permit(:year, :color1, :color2, :language, :remarks, hist_numbers_attributes: [:id, :number, :year, :_destroy])
+		end
 end
