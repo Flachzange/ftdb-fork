@@ -10,6 +10,25 @@
 #  updated_at         :datetime         not null
 #
 class Attachment < ApplicationRecord
-  belongs_to :part
-  has_one_attached :file
+	belongs_to :part
+	has_one_attached :file
+
+	validates :title, presence: true
+	validate :file_validation
+
+	private
+		def file_validation
+			if !file.attached?
+				errors.add(:file, I18n.t('errors.messages.blank'))
+				false
+			else
+				if !file.content_type.starts_with?('image/')
+					file.purge
+					errors.add(:file, I18n.t('errors.messages.file_type'))
+					false
+				else
+					true
+				end
+			end
+		end
 end

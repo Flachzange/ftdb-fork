@@ -33,6 +33,10 @@ gem "i18n-js"
 # image preview
 gem 'image_processing'
 
+# replaces nested_form
+gem 'stimulus-rails'
+gem 'rondo_form'
+
 group :development, :test do
   # Call 'byebug' anywhere in the code to stop execution and get a debugger console
   gem 'byebug', platforms: [:mri, :mingw, :x64_mingw]

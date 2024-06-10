@@ -2,9 +2,13 @@ de:
   back: "Zurück"
   csvExport: "CSV Herunterladen"
   columnsDisplay: "Spalten konfigurieren"
+  add: "%{name} hinzufügen"
   attachments:
     one: "%{count} Anhang"
     other: "%{count} Anhänge"
+  attachment:
+    file: "Datei"
+    title: 'Bildmotiv'
   category:
     one: 'Kategorie'
     other: 'Kategorien'
@@ -75,6 +79,14 @@ de:
     "it": "italienisch"
   edit: "%{title} ändern"
   save: "Speichern"
+  cancel: "Abbrechen"
   errors:
+    format: "%{message}"
     messages:
-      not_a_number: "Ist keine Zahl"
+      blank: "muss angegeben werden"
+      greater_than_or_equal_to: "muss größer oder gleich %{count} sein"
+      not_a_number: "ist keine Zahl"
+      file_type: "Kein erlaubtes Dateiformat"
+  flash:
+    update: "%{name} wurde erfolgreich gespeichert."
+    destroy: "%{name} wurde gelöscht."

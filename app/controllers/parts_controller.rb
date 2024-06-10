@@ -112,6 +112,7 @@ class PartsController < ApplicationController
 		@part = Part.new(part_params)
 
 		if @part.save
+			flash[:success] = t('flash.update', name: @part.title)
 			redirect_to @part
 		else
 			render :new, status: :unprocessable_entity
@@ -126,6 +127,7 @@ class PartsController < ApplicationController
 		@part = Part.find(params[:id])
 
 		if @part.update(part_params)
+			flash[:success] = t('flash.update', name: @part.title)
 			redirect_to @part
 		else
 			render :edit, status: :unprocessable_entity
@@ -135,12 +137,13 @@ class PartsController < ApplicationController
 	def destroy
 		@part = Part.find(params[:id])
 		@part.destroy
+		flash[:success] = t('flash.destroy', name: @part.title)
 
 		redirect_to root_path, status: :see_other
 	end
 
 	private
 		def part_params
-			params.require(:part).permit(:year, :color1, :color2, :language, :remarks, hist_numbers_attributes: [:id, :number, :year, :_destroy])
+			params.require(:part).permit(:year, :color1, :color2, :language, :remarks, hist_numbers_attributes: [:id, :number, :year, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy])
 		end
 end

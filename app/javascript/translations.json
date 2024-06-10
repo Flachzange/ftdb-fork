@@ -1,10 +1,16 @@
 {
   "de": {
+    "add": "%{name} hinzufügen",
+    "attachment": {
+      "file": "Datei",
+      "title": "Bildmotiv"
+    },
     "attachments": {
       "one": "%{count} Anhang",
       "other": "%{count} Anhänge"
     },
     "back": "Zurück",
+    "cancel": "Abbrechen",
     "category": {
       "all": "Alle Kategorien",
       "noparts": "Keine Einzelteile",
@@ -28,6 +34,23 @@
     },
     "columnsDisplay": "Spalten konfigurieren",
     "csvExport": "CSV Herunterladen",
+    "delete": {
+      "confirm": "Wirklich entfernen?"
+    },
+    "edit": "%{title} ändern",
+    "errors": {
+      "format": "%{message}",
+      "messages": {
+        "blank": "muss angegeben werden",
+        "file_type": "Kein erlaubtes Dateiformat",
+        "greater_than_or_equal_to": "muss größer oder gleich %{count} sein",
+        "not_a_number": "ist keine Zahl"
+      }
+    },
+    "flash": {
+      "destroy": "%{name} wurde gelöscht.",
+      "update": "%{name} wurde erfolgreich gespeichert."
+    },
     "languages": {
       "de": "deutsch",
       "en": "englisch",
@@ -50,7 +73,7 @@
       "articleCounts": "Bestand",
       "articleCountsDesc": "Anzahl im Bestand",
       "color1": "Hauptfarbe",
-      "color2": "Zweite Farbe",
+      "color2": "Zweitfarbe",
       "colors": "Farbe",
       "contained": "Enthalten in",
       "current_number": "Aktuelle Nummer",
@@ -71,7 +94,8 @@
       "title": "Name",
       "variants": "Varianten",
       "variants_of": "Varianten %{name}",
-      "weight": "Gewicht (g)"
+      "weight": "Gewicht (g)",
+      "year": "Jahr"
     },
     "part_group": {
       "remarks": "Beschreibung (Gruppe)"
@@ -81,6 +105,7 @@
     },
     "part_list_entry": {
       "amount": "Anzahl"
-    }
+    },
+    "save": "Speichern"
   }
 }
