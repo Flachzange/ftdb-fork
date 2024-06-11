@@ -146,6 +146,6 @@ class PartsController < ApplicationController
 
 	private
 		def part_params
-			params.require(:part).permit(:year, :color1, :color2, :language, :remarks, hist_numbers_attributes: [:id, :number, :year, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy])
+			params.require(:part).permit(:year, :color1, :color2, :language, :remarks, :image, hist_numbers_attributes: [:id, :number, :year, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id])
 		end
 end

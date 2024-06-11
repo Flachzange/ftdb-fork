@@ -12,4 +12,6 @@
 class PartListEntry < ApplicationRecord
 	belongs_to :part, :class_name => 'Part'
 	belongs_to :item, :class_name => 'Part'
+
+	validates :amount, numericality: { only_integer: true, greater_than_or_equal_to: 1 }, presence: true
 end

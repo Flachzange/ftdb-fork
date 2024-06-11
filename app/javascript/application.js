@@ -10,6 +10,9 @@ import { Popover } from 'bootstrap';
 import { I18n } from "i18n-js";
 import translations from "./translations.json";
 
+import $ from 'jquery';
+import 'select2';
+
 // https://www.npmjs.com/package/i18n-js
 window.i18n = new I18n(translations);
 window.i18n.locale = document.querySelector("body").dataset.locale;
@@ -73,6 +76,57 @@ window.hidePartsPopover = () => {
 	partsPopover.hide();
 };
 
+window.loadParlistPartsSelect = () => {
+	const urlParts = new URL(window.location.href);
+	urlParts.pathname = "/parts"
+	$('.select2-partlist-part').select2({
+		ajax: {
+			url: urlParts.href,
+			dataType: 'json',
+			data: (params) => {
+				return {
+					searchtext: params.term,
+					searchcolums: JSON.stringify(["part_group.title", "current_number"])
+				};
+			},
+			cache: true,
+			processResults: (data, params) => {
+				return {results: data.content};
+			},
+		},
+		minimumInputLength: 2,
+		templateResult: (repo) => {
+			if (repo.loading) {
+				return repo.text;
+			}
+			var $container = $(
+			  "<div class='select2-result-repository clearfix'>" +
+			    "<div class='select2-result-repository__image'><img src='" + (repo.image || '') + "' style='max-width: 96px; max-height: 96px;'/></div>" +
+			    "<div class='select2-result-repository__meta'>" +
+			      "<div class='select2-result-repository__title'></div>" +
+			      "<div class='select2-result-repository__description'></div>" +
+			      "<div class='select2-result-repository__statistics'>" +
+			        "<div class='select2-result-repository__cat'></div>" +
+			      "</div>" +
+			    "</div>" +
+			  "</div>"
+			);
+			$container.find(".select2-result-repository__title").text(repo.current_number);
+			const color = repo.color1 ? i18n.t(repo.color1, {scope: "colors"}) : '';
+			$container.find(".select2-result-repository__description").text(repo.part_group.title + ' ' + color);
+			$container.find(".select2-result-repository__cat").append(repo.part_group.category.full_title);
+			return $container;
+		},
+		templateSelection: (repo) => {
+			if (repo.text) {
+				return repo.text;
+			}
+			const color = repo.color1 ? i18n.t(repo.color1, {scope: "colors"}) : '';
+			return repo.part_group.title + " " + color + " (" + repo.current_number + ")";
+		},
+	});
+};
+
 document.addEventListener('DOMContentLoaded', () => {
 	const rowpopover = document.querySelector('#rowpopover');
 	partsPopover = new Popover(rowpopover, {
@@ -89,6 +143,11 @@ document.addEventListener('DOMContentLoaded', () => {
 		rowpopover.style.setProperty("left", `${x}px`);
 		rowpopover.style.setProperty("top", `${y}px`);
 		partsPopover.update();
+	});
+
+	loadParlistPartsSelect();
+	$(".add_part_list_item").on("click", function() {
+		loadParlistPartsSelect();
 	});
 });
 import "./controllers"

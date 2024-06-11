@@ -17,18 +17,21 @@
 #  image_id           :integer
 #
 class Part < ApplicationRecord
+	include ApplicationHelper
+
 	COLORS = [:black, :green, :pink, :silver, :white, :red, :purple, :orange, :brown, :transparent, :blue, :grey, :yellow]
 	LANGUAGES = [:de, :ru, :en, :nl, :es, :pt, :fr, :ju, :ml, :it]
 
 	belongs_to :part_group
 	has_many :hist_numbers, -> { order(year: :asc) }, :class_name => 'PartHistNumber', dependent: :destroy, index_errors: :nested_attributes_order
-	has_many :part_list, :class_name => 'PartListEntry'
+	has_many :part_list, :class_name => 'PartListEntry', dependent: :destroy, index_errors: :nested_attributes_order
 	has_many :contained, :class_name => 'PartListEntry', inverse_of: :item
 	has_many :attachments, dependent: :destroy, index_errors: :nested_attributes_order
 	belongs_to :image, :class_name => 'Attachment', optional: true
 
 	accepts_nested_attributes_for :hist_numbers, :allow_destroy => true, reject_if: :all_blank
 	accepts_nested_attributes_for :attachments, :allow_destroy => true, reject_if: :all_blank
+	accepts_nested_attributes_for :part_list, :allow_destroy => true, reject_if: :all_blank
 
 	validates :year, numericality: { only_integer: true, greater_than_or_equal_to: 1965, allow_nil: true }
 
@@ -72,5 +75,12 @@ class Part < ApplicationRecord
 		ret += " #{I18n.t(language, scope: "languages")}" if !language.blank?
 		ret += " (#{current_number})" if !current_number.blank?
 		return ret
+	end
+
+	def image= (value)
+		if is_number? value
+			value = self.attachments[value.to_i]
+		end
+		super(value)
 	end
 end

@@ -9,6 +9,7 @@ de:
   attachment:
     file: "Datei"
     title: 'Bildmotiv'
+    default: "Standardbild"
   category:
     one: 'Kategorie'
     other: 'Kategorien'
@@ -86,7 +87,8 @@ de:
       blank: "muss angegeben werden"
       greater_than_or_equal_to: "muss größer oder gleich %{count} sein"
       not_a_number: "ist keine Zahl"
-      file_type: "Kein erlaubtes Dateiformat"
+      file_type: "kein erlaubtes Dateiformat"
+      required: "erforderlich"
   flash:
     update: "%{name} wurde erfolgreich gespeichert."
     destroy: "%{name} wurde gelöscht."

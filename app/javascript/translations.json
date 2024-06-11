@@ -2,6 +2,7 @@
   "de": {
     "add": "%{name} hinzufügen",
     "attachment": {
+      "default": "Standardbild",
       "file": "Datei",
       "title": "Bildmotiv"
     },
@@ -42,9 +43,10 @@
       "format": "%{message}",
       "messages": {
         "blank": "muss angegeben werden",
-        "file_type": "Kein erlaubtes Dateiformat",
+        "file_type": "kein erlaubtes Dateiformat",
         "greater_than_or_equal_to": "muss größer oder gleich %{count} sein",
-        "not_a_number": "ist keine Zahl"
+        "not_a_number": "ist keine Zahl",
+        "required": "erforderlich"
       }
     },
     "flash": {
