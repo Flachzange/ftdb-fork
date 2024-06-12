@@ -32,3 +32,7 @@
   .select2-results__option--highlighted .select2-result-repository__cat, .select2-results__option--highlighted .select2-result-repository__stargazers, .select2-results__option--highlighted .select2-result-repository__description, .select2-results__option--highlighted .select2-result-repository__watchers {
     color: #c6dcef; }
 
+.select2-selection, .select2-selection--single {
+  height: auto !important;
+  min-height: 87px;
+}

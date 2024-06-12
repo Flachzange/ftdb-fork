@@ -8,13 +8,13 @@
 		</div>
 		<div class="col-lg-4">
 			<div class="btn-group float-end" role="group">
-				<%= link_to({controller: "parts", action: "new", id: @part.id}, class: "btn btn-success") do %>
+				<%= link_to({controller: "parts", action: "new", id: @part.id}, class: "btn btn-success", title: t(:new_variant)) do %>
 					<i class="bi bi-file-earmark-plus"></i>
 				<% end %>
-				<%= link_to edit_part_path(@part), class: "btn btn-primary" do %>
+				<%= link_to edit_part_path(@part), class: "btn btn-primary", title: t(:edit, title: @part.title) do %>
 					<i class="bi bi-pencil"></i>
 				<% end %>
-				<%= link_to part_path(@part), method: :delete, data: {confirm: t('delete.confirm')}, class: "btn btn-danger" do %>
+				<%= link_to part_path(@part), method: :delete, data: {confirm: t('delete.confirm')}, class: "btn btn-danger", title: t('delete.name', title: @part.title) do %>
 					<i class="bi bi-trash"></i>
 				<% end %>
 			</div>

@@ -1,5 +1,7 @@
 // Entry point for the build script in your package.json
 
+window.$ = window.jQuery = require('jquery');
+
 import Rails from "@rails/ujs"
 import * as ActiveStorage from "@rails/activestorage"
 import "./channels"
@@ -10,7 +12,6 @@ import { Popover } from 'bootstrap';
 import { I18n } from "i18n-js";
 import translations from "./translations.json";
 
-import $ from 'jquery';
 import 'select2';
 
 // https://www.npmjs.com/package/i18n-js
@@ -76,6 +77,26 @@ window.hidePartsPopover = () => {
 	partsPopover.hide();
 };
 
+const partlistPartsTemplate = (repo) => {
+	var $container = $(
+	  "<div class='select2-result-repository clearfix'>" +
+	    "<div class='select2-result-repository__image'><img src='" + (repo.image || '') + "' style='max-width: 96px; max-height: 96px;'/></div>" +
+	    "<div class='select2-result-repository__meta'>" +
+	      "<div class='select2-result-repository__title'></div>" +
+	      "<div class='select2-result-repository__description'></div>" +
+	      "<div class='select2-result-repository__statistics'>" +
+		"<div class='select2-result-repository__cat'></div>" +
+	      "</div>" +
+	    "</div>" +
+	  "</div>"
+	);
+	$container.find(".select2-result-repository__title").text(repo.current_number);
+	const color = repo.color1 ? i18n.t(repo.color1, {scope: "colors"}) : '';
+	$container.find(".select2-result-repository__description").text(repo.part_group.title + ' ' + color);
+	$container.find(".select2-result-repository__cat").append(repo.part_group.category.full_title);
+	return $container;
+};
+
 window.loadParlistPartsSelect = () => {
 	const urlParts = new URL(window.location.href);
 	urlParts.pathname = "/parts"
@@ -99,30 +120,16 @@ window.loadParlistPartsSelect = () => {
 			if (repo.loading) {
 				return repo.text;
 			}
-			var $container = $(
-			  "<div class='select2-result-repository clearfix'>" +
-			    "<div class='select2-result-repository__image'><img src='" + (repo.image || '') + "' style='max-width: 96px; max-height: 96px;'/></div>" +
-			    "<div class='select2-result-repository__meta'>" +
-			      "<div class='select2-result-repository__title'></div>" +
-			      "<div class='select2-result-repository__description'></div>" +
-			      "<div class='select2-result-repository__statistics'>" +
-			        "<div class='select2-result-repository__cat'></div>" +
-			      "</div>" +
-			    "</div>" +
-			  "</div>"
-			);
-			$container.find(".select2-result-repository__title").text(repo.current_number);
-			const color = repo.color1 ? i18n.t(repo.color1, {scope: "colors"}) : '';
-			$container.find(".select2-result-repository__description").text(repo.part_group.title + ' ' + color);
-			$container.find(".select2-result-repository__cat").append(repo.part_group.category.full_title);
-			return $container;
+			return partlistPartsTemplate(repo);
 		},
 		templateSelection: (repo) => {
-			if (repo.text) {
-				return repo.text;
+			try {
+				repo = JSON.parse(repo.text);
+			} catch (e) {}
+			if (repo.part_group) {
+				return partlistPartsTemplate(repo);
 			}
-			const color = repo.color1 ? i18n.t(repo.color1, {scope: "colors"}) : '';
-			return repo.part_group.title + " " + color + " (" + repo.current_number + ")";
+			return repo.text;
 		},
 	});
 };
@@ -148,6 +155,18 @@ document.addEventListener('DOMContentLoaded', () => {
 	loadParlistPartsSelect();
 	$(".add_part_list_item").on("click", function() {
 		loadParlistPartsSelect();
+	});
+	document.querySelectorAll('.select2-partlist-part').forEach(el => {
+		const id = el.options[el.options.selectedIndex].value;
+
+		const url = new URL(window.location.href);
+		url.pathname = `/parts/${id}`
+		fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
+			const select2 = $(el);
+			// Workaround: pass the data as json in the text attribute to be able to render the template with it
+			const option = new Option(JSON.stringify(data), id, true, true);
+			select2.empty().append(option).trigger('change');
+		});
 	});
 });
 import "./controllers"

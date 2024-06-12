@@ -36,7 +36,8 @@
     "columnsDisplay": "Spalten konfigurieren",
     "csvExport": "CSV Herunterladen",
     "delete": {
-      "confirm": "Wirklich entfernen?"
+      "confirm": "Wirklich entfernen?",
+      "name": "%{title} löschen"
     },
     "edit": "%{title} ändern",
     "errors": {
@@ -72,6 +73,7 @@
       "myparts": "Meine Teile"
     },
     "new": "Neuer Artikel",
+    "new_variant": "Neue Artikelvariante",
     "part": {
       "articleCounts": "Bestand",
       "articleCountsDesc": "Anzahl im Bestand",

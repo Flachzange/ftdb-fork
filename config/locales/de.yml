@@ -52,6 +52,7 @@ de:
     home: "Einzelteile"
     myparts: "Meine Teile"
   delete:
+    name: "%{title} löschen"
     confirm: "Wirklich entfernen?"
   colors:
     black: "schwarz"
@@ -81,6 +82,7 @@ de:
     "it": "italienisch"
   edit: "%{title} ändern"
   new: "Neuer Artikel"
+  new_variant: "Neue Artikelvariante"
   save: "Speichern"
   cancel: "Abbrechen"
   errors:
