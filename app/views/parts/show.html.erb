@@ -8,6 +8,9 @@
 		</div>
 		<div class="col-lg-4">
 			<div class="btn-group float-end" role="group">
+				<%= link_to({controller: "parts", action: "new", id: @part.id}, class: "btn btn-success") do %>
+					<i class="bi bi-file-earmark-plus"></i>
+				<% end %>
 				<%= link_to edit_part_path(@part), class: "btn btn-primary" do %>
 					<i class="bi bi-pencil"></i>
 				<% end %>
@@ -48,8 +51,8 @@
 				<%= render "item", key: t("part.color1"), value: t(@part.color1, scope: "colors") %>
 				<%= render "item", key: t("part.color2"), value: t(@part.color2, scope: "colors") %>
 				<%= render "item", key: t("part.language"), value: t(@part.language, scope: "languages") %>
-				<%= render "item", key: t("part.year"), value: number_to_human(@part.year) %>
-				<%= render "item", key: t("part.weight"), value: number_to_human(@part.part_group.weight) %>
+				<%= render "item", key: t("part.year"), value: @part.year.to_s %>
+				<%= render "item", key: t("part.weight"), value: number_to_human(@part.part_group.weight, units: { unit: "g", thousand: "kg" }) %>
 			</div>
 		</div>
 		<div class="col-lg-4">

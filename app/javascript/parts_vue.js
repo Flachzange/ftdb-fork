@@ -141,7 +141,11 @@ document.addEventListener('DOMContentLoaded', () => {
 			},
 			onCellClick(params) {
 				if (params.column.field !== "articleCounts") {
-					window.location.pathname = "/ft-article/" + params.row.ftdb30TicketNumber;
+					if (params.row.ftdb30TicketNumber) {
+						window.location.pathname = "/ft-article/" + params.row.ftdb30TicketNumber;
+					} else {
+						window.location.pathname = "/parts/" + params.row.id;
+					}
 				}
 			},
 			downloadCsv() {

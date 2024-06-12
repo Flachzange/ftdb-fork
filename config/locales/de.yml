@@ -40,6 +40,7 @@ de:
       description: "Suche in Name, Artikelnummern und Beschreibungen"
     articleCounts: "Bestand"
     articleCountsDesc: "Anzahl im Bestand"
+    sharedGroup: "%{name} (Geteilt für alle varianten)"
   part_group:
     remarks: "Beschreibung (Gruppe)"
   part_list:
@@ -79,6 +80,7 @@ de:
     "ml": "mehrsprachig"
     "it": "italienisch"
   edit: "%{title} ändern"
+  new: "Neuer Artikel"
   save: "Speichern"
   cancel: "Abbrechen"
   errors:

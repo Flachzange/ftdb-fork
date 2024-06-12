@@ -18,6 +18,7 @@ Rails.application.routes.draw do
     get :partlist
     get :variants
     get :contained
+    get :newpartgroup
   end
   resources :categories
 

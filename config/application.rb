@@ -25,5 +25,8 @@ module Ftdb
     # config.eager_load_paths << Rails.root.join("extras")
     config.i18n.available_locales = [:de]
     config.i18n.default_locale = :de
+
+    # compress json
+    config.middleware.use Rack::Deflater
   end
 end

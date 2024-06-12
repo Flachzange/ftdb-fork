@@ -107,13 +107,23 @@ class PartsController < ApplicationController
 	end
 
 	def new
-		@part = Part.new
+		@part = Part.find(params[:id]).part_group.variants.build
+	end
+
+	def newpartgroup
+		category = Category.find(params[:part_id])
+		part_group = category.part_groups.build
+		@part = part_group.variants.build
+		render :new
 	end
 
 	def create
-		@part = Part.new(part_params)
+		params = part_params
+		group_params = params.delete(:part_group_attributes)
+		part_group = !group_params[:id].nil? ? PartGroup.find(group_params[:id]) : Category.find(group_params[:category_id]).part_groups.build(group_params)
+		@part = part_group.variants.build(params)
 
-		if @part.save
+		if @part.save and @part.update({part_group_attributes: group_params})
 			flash[:success] = t('flash.update', name: @part.title)
 			redirect_to @part
 		else
@@ -138,14 +148,19 @@ class PartsController < ApplicationController
 
 	def destroy
 		@part = Part.find(params[:id])
+		part_group = @part.part_group
+		category = part_group.category
 		@part.destroy
+		if part_group.variants.count == 0
+			part_group.destroy
+		end
 		flash[:success] = t('flash.destroy', name: @part.title)
 
-		redirect_to root_path, status: :see_other
+		redirect_to category_path(category), status: :see_other
 	end
 
 	private
 		def part_params
-			params.require(:part).permit(:year, :color1, :color2, :language, :remarks, :image, hist_numbers_attributes: [:id, :number, :year, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id])
+			params.require(:part).permit(:year, :color1, :color2, :language, :remarks, :image, hist_numbers_attributes: [:id, :number, :year, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id], part_group_attributes: [:id, :title, :weight, :remarks, :category_id])
 		end
 end

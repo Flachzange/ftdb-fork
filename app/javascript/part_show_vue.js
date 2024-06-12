@@ -68,7 +68,11 @@ document.addEventListener('DOMContentLoaded', () => {
 				});
 			},
 			onCellClick(params) {
-				window.location.pathname = "/ft-article/" + params.row.ftdb30TicketNumber;
+				if (params.row.ftdb30TicketNumber) {
+					window.location.pathname = "/ft-article/" + params.row.ftdb30TicketNumber;
+				} else {
+					window.location.pathname = "/parts/" + params.row.id;
+				}
 			},
 			downloadCsv(rows, filename) {
 				csvConverter.json2csv(rows, (err, csv) => {

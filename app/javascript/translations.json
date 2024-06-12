@@ -71,6 +71,7 @@
       "home": "Einzelteile",
       "myparts": "Meine Teile"
     },
+    "new": "Neuer Artikel",
     "part": {
       "articleCounts": "Bestand",
       "articleCountsDesc": "Anzahl im Bestand",
@@ -93,6 +94,7 @@
         "description": "Suche in Name, Artikelnummern und Beschreibungen",
         "title": "Teilesuche"
       },
+      "sharedGroup": "%{name} (Geteilt für alle varianten)",
       "title": "Name",
       "variants": "Varianten",
       "variants_of": "Varianten %{name}",

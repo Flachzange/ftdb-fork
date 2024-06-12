@@ -39,10 +39,37 @@
 			<div class="mb-3">
 				<%= form.label t("part.remarks"), class: "form-label" %><br>
 				<%= form.text_area :remarks, class: "form-control" %><br>
-				<% part.errors.full_messages_for(:body).each do |message| %>
+				<% part.errors.full_messages_for(:remarks).each do |message| %>
 					<div class="text-danger"><%= message %></div>
 				<% end %>
 			</div>
+
+			<%= form.fields_for :part_group do |grpform| %>
+				<div class="mb-3">
+					<%= grpform.label t('part.sharedGroup', name: t('part.title')), class: "form-label" %><br>
+					<%= grpform.text_field :title, class: "form-control" %>
+					<% part.errors.full_messages_for('part_group.title').each do |message| %>
+						<div class="text-danger"><%= message %></div>
+					<% end %>
+				</div>
+
+				<div class="mb-3">
+					<%= grpform.label t('part.sharedGroup', name: t('part.weight')), class: "form-label" %><br>
+					<%= grpform.text_field :weight, class: "form-control" %>
+					<% part.errors.full_messages_for('part_group.weight').each do |message| %>
+						<div class="text-danger"><%= message %></div>
+					<% end %>
+				</div>
+
+				<div class="mb-3">
+					<%= grpform.label t('part.sharedGroup', name: t('part.remarks')), class: "form-label" %><br>
+					<%= grpform.text_area :remarks, class: "form-control" %>
+					<% part.errors.full_messages_for('part_group.remarks').each do |message| %>
+						<div class="text-danger"><%= message %></div>
+					<% end %>
+				</div>
+				<%= grpform.hidden_field :category_id %>
+			<% end %>
 		</div>
 		<div class="col-lg-4" data-controller="nested-rondo" data-nested-rondo-field-class-value="hist_number-field">
 			<h2>
@@ -89,7 +116,7 @@
 		<div class="col-lg-12">
 			<div class="mt-2">
 				<%= form.submit t(:save), :class => "btn btn-primary" %>
-				<%= link_to t(:cancel), part_path(@part), class: "btn btn-secondary" %>
+				<%= link_to t(:cancel), @part.new_record? ? category_path(@part.part_group.category) : part_path(@part), class: "btn btn-secondary" %>
 			</div>
 		</div>
 	</div>
