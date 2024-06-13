@@ -36,7 +36,7 @@ class Part < ApplicationRecord
 
 	validates :year, numericality: { only_integer: true, greater_than_or_equal_to: 1965, allow_nil: true }
 
-	before_save :update_number
+	before_save :before_save
 
 	def color1
 		COLORS[read_attribute(:color1)] if !read_attribute(:color1).nil?
@@ -84,4 +84,16 @@ class Part < ApplicationRecord
 		end
 		super(value)
 	end
+
+	private
+		def before_save
+			update_number
+			if self.image.nil?
+				# if only one image attached set this as default
+				images = self.attachments.filter { |att| att.file.content_type.starts_with?('image/')}
+				if images.length == 1
+					self.image = images[0]
+				end
+			end
+		end
 end

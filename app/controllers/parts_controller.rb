@@ -127,6 +127,7 @@ class PartsController < ApplicationController
 			flash[:success] = t('flash.update', name: @part.title)
 			redirect_to @part
 		else
+			flash[:danger] = t('flash.error')
 			render :new, status: :unprocessable_entity
 		end
 	end
@@ -142,6 +143,7 @@ class PartsController < ApplicationController
 			flash[:success] = t('flash.update', name: @part.title)
 			redirect_to @part
 		else
+			flash[:danger] = t('flash.error')
 			render :edit, status: :unprocessable_entity
 		end
 	end

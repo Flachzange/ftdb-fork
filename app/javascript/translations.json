@@ -52,6 +52,7 @@
     },
     "flash": {
       "destroy": "%{name} wurde gelöscht.",
+      "error": "Es sind Validierungsfehler aufgetreten.",
       "update": "%{name} wurde erfolgreich gespeichert."
     },
     "languages": {

@@ -96,3 +96,4 @@ de:
   flash:
     update: "%{name} wurde erfolgreich gespeichert."
     destroy: "%{name} wurde gelöscht."
+    error: "Es sind Validierungsfehler aufgetreten."

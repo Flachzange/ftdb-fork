@@ -1,7 +1,10 @@
 <% errors = nil if !local_assigns[:errors] %>
 <div class="attachment-field row mb-3">
 	<div class="col-lg-5">
-		<input type="radio" name="part[image]" value="<%=f.index%>" title="<%=t('attachment.default')%>" class="form-check-input" <%= "checked" if f.object&.part&.image == f.object  %> <%= "disabled" if !is_number? f.index %>>
+		<% if f.object.file.content_type&.starts_with?('image/') %>
+			<input type="radio" name="part[image]" value="<%=f.index%>" title="<%=t('attachment.default')%>" class="form-check-input" <%= "checked" if f.object&.part&.image == f.object  %> <%= "disabled" if !is_number? f.index %>>
+		<% end %>
+
 		<%= f.label t("attachment.title"), class: "form-label" %>
 		<br>
 		<%= f.text_field :title, class: "form-control", list: "titleOptions" %>
