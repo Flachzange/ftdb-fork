@@ -108,12 +108,16 @@ class PartsController < ApplicationController
 
 	def new
 		@part = Part.find(params[:id]).part_group.variants.build
+		@part.hist_numbers.build
+		@part.attachments.build
 	end
 
 	def newpartgroup
 		category = Category.find(params[:part_id])
 		part_group = category.part_groups.build
 		@part = part_group.variants.build
+		@part.hist_numbers.build
+		@part.attachments.build
 		render :new
 	end
 
@@ -134,6 +138,12 @@ class PartsController < ApplicationController
 
 	def edit
 		@part = Part.find(params[:id])
+		if @part.hist_numbers.size == 0
+			@part.hist_numbers.build
+		end
+		if @part.attachments.size == 0
+			@part.attachments.build
+		end
 	end
 
 	def update
