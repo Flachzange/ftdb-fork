@@ -104,6 +104,22 @@
 						</div>
 						<div class="row">
 							<dt class="col-2 offset-9 text-start">
+								<%= t("part_list.total_amount") %>
+							</dt>
+							<dd class="col-1 text-end">
+								{{(part_list_rows.length || 0).toLocaleString()}}
+							</dd>
+						</div>
+						<div class="row">
+							<dt class="col-2 offset-9 text-start">
+								<%= t("part_list.total_size") %>
+							</dt>
+							<dd class="col-1 text-end">
+								{{part_list_rows.reduce((sum, part) => sum + part.amount, 0).toLocaleString()}}
+							</dd>
+						</div>
+						<div class="row">
+							<dt class="col-2 offset-9 text-start">
 								<%= t("part_list.total_weight") %>
 							</dt>
 							<dd class="col-1 text-end">

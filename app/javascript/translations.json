@@ -108,6 +108,8 @@
       "remarks": "Beschreibung (Gruppe)"
     },
     "part_list": {
+      "total_amount": "Anzahl unterschiedlicher Teile:",
+      "total_size": "Gesamtzahl Teile:",
       "total_weight": "Gesamtgewicht aller Artikel:"
     },
     "part_list_entry": {
