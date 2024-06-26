@@ -15,11 +15,8 @@
 	<body data-locale="<%= I18n.locale %>">
 		<nav class="navbar navbar-expand-lg navbar-light bg-light" style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
 			<div class="container-fluid">
-				<a class="navbar-brand" href="#">ft-Datenbank</a>
+				<%= link_to "ft-Datenbank", root_path, class: "navbar-brand" %>
 				<ul class="navbar-nav mb-2 mb-lg-0">
-					<li class="nav-item">
-						<%= link_to t("nav.home"), root_path, class: "nav-link" + (params[:controller] == "parts" && params[:action] == "index" ? ' active' : '') %>
-					</li>
 					<li class="nav-item">
 						<%= link_to t('nav.myparts'), my_parts_path, class: "nav-link" + (params[:controller] == "my_parts" ? ' active' : '')  %>
 					</li>
