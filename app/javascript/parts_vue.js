@@ -10,26 +10,27 @@ import FileSaver from 'file-saver';
 document.addEventListener('DOMContentLoaded', () => {
 	const app = createApp({
 		data() {
-			const colors = JSON.parse(document.getElementById('app').dataset.colors);
-			const languages = JSON.parse(document.getElementById('app').dataset.languages);
-			const hidden_columns = getPartListHiddenColums();
 			const url = new URL(window.location);
 			const rowsPerPage = parseInt(getLocalStorage('parts_row_num', '20'));
 			const initialSort = JSON.parse(getLocalStorage("parts_sort", '{"field": "current_number", "type": "asc"}'));
+			const initialFiltersEnabled = getLocalStorage('parts_filters_enabled', 'false') === 'true';
+			const hidden_columns = getPartListHiddenColums();
+			const colors = JSON.parse(document.getElementById('app').dataset.colors);
+			const languages = JSON.parse(document.getElementById('app').dataset.languages);
 			return {
+				data: {content: [], totalElements: 0},
 				columns: [
 					{ label: i18n.t('part.image'), field: 'image', sortable: false, hidden: hidden_columns['image'], width: '100px' },
-					{ label: i18n.t('part.title'), field: 'part_group.title', filterOptions: {enabled: true}, hidden: hidden_columns['part_group.title'] },
-					{ label: i18n.t('part.current_number'), field: 'current_number', filterOptions: {enabled: true}, type: 'number', hidden: hidden_columns['current_number'] },
+					{ label: i18n.t('part.title'), field: 'part_group.title', filterOptions: {enabled: initialFiltersEnabled}, hidden: hidden_columns['part_group.title'] },
+					{ label: i18n.t('part.current_number'), field: 'current_number', filterOptions: {enabled: initialFiltersEnabled}, type: 'number', hidden: hidden_columns['current_number'] },
 					{ label: i18n.t('part.hist_numbers', { count: 2 }), field: 'hist_numbers', sortable: false, hidden: hidden_columns['hist_numbers'], formatFn: (artvar) => artvar.filter(el => el.number).map(el => `${el.number} (${el.year})`).join(", ") },
-					{ label: i18n.t('part.remarks'), field: 'remarks', width: '50ch', filterOptions: {enabled: true}, hidden: hidden_columns['remarks']},
-					{ label: i18n.t('part_group.remarks'), field: 'part_group.remarks', width: '50ch', filterOptions: {enabled: true}, hidden: hidden_columns['part_group.remarks']},
+					{ label: i18n.t('part.remarks'), field: 'remarks', width: '50ch', filterOptions: {enabled: initialFiltersEnabled}, hidden: hidden_columns['remarks']},
+					{ label: i18n.t('part_group.remarks'), field: 'part_group.remarks', width: '50ch', filterOptions: {enabled: initialFiltersEnabled}, hidden: hidden_columns['part_group.remarks']},
 					{ label: i18n.t('part.weight'), field: 'part_group.weight', type: 'number', hidden: hidden_columns['part_group.weight'], formatFn: weight => weight?.toLocaleString() },
-					{ label: i18n.t('part.colors'), field: 'colors', sortable: false, formatFn: (colors => colors.map(c => i18n.t(c, {scope: "colors"})).join("/")), hidden: hidden_columns['colors'], filterOptions: {enabled: true, filterDropdownItems: colors.map(color => ({value: color, text: i18n.t(color, {scope: "colors"})})).sort((a, b) => {return a.text.localeCompare(b.text)})} },
-					{ label: i18n.t('part.language'), field: 'language', hidden: hidden_columns['language'], formatFn: lang => lang != null ? i18n.t(lang, {scope: "languages"}) : null, filterOptions: {enabled: true, filterDropdownItems: languages.map(lang => ({value: lang, text: i18n.t(lang, {scope: "languages"})})).sort((a, b) => {return a.text.localeCompare(b.text)})} },
+					{ label: i18n.t('part.colors'), field: 'colors', sortable: false, formatFn: (colors => colors.map(c => i18n.t(c, {scope: "colors"})).join("/")), hidden: hidden_columns['colors'], filterOptions: {enabled: initialFiltersEnabled, filterDropdownItems: colors.map(color => ({value: color, text: i18n.t(color, {scope: "colors"})})).sort((a, b) => {return a.text.localeCompare(b.text)})} },
+					{ label: i18n.t('part.language'), field: 'language', hidden: hidden_columns['language'], formatFn: lang => lang != null ? i18n.t(lang, {scope: "languages"}) : null, filterOptions: {enabled: initialFiltersEnabled, filterDropdownItems: languages.map(lang => ({value: lang, text: i18n.t(lang, {scope: "languages"})})).sort((a, b) => {return a.text.localeCompare(b.text)})} },
 					{ label: i18n.t('part.articleCounts'), field: 'articleCounts', sortable: false },
 				],
-				data: {content: [], totalElements: 0},
 				searchOptions: {
 					enabled: true,
 					placeholder: i18n.t('part.search.description'),
@@ -49,11 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				lastSearchTerm: url.searchParams.get("keyword") || url.searchParams.get("fulltext")?.replace(/["]+/g, '') || "",
 				category: parseInt(document.getElementById('app').dataset.category) || undefined,
 				articleCounts: JSON.parse(getLocalStorage('articleCounts', "{}")),
-			}
-		},
-		computed: {
-			columns_filterable() {
-				return this.columns.filter(col => !["image", "part_group.title"].includes(col.field));
+				filtersEnabled: initialFiltersEnabled,
 			}
 		},
 		watch: {
@@ -157,6 +154,15 @@ document.addEventListener('DOMContentLoaded', () => {
 						}
 					}, {expandArrayObjects: true, emptyFieldValue: '', keys: ['id', {field: 'current_number', title: 'number'}, {field: 'part_group.title', title: 'title'}, {field: 'part_group.category.full_title', title: 'category'}, 'year', 'color1', 'color2', 'language', 'remarks', {field: 'part_group.weight', title: 'weight'}, {field: 'part_group.remarks', title: 'remarks (Group)'}]});
 				});
+			},
+			toggleFilters() {
+				this.filtersEnabled = !this.filtersEnabled;
+				this.columns.forEach(col => {
+					if (col.filterOptions) {
+						col.filterOptions.enabled = this.filtersEnabled;
+					}
+				});
+				window.localStorage.setItem('parts_filters_enabled', this.filtersEnabled);
 			},
 			onRowMouseover(params) {
 				showPartsPopover(params.row.id);

@@ -50,6 +50,7 @@
         "required": "erforderlich"
       }
     },
+    "filter": "Filter",
     "flash": {
       "destroy": "%{name} wurde gelöscht.",
       "error": "Es sind Validierungsfehler aufgetreten.",

@@ -2,6 +2,7 @@ de:
   back: "Zurück"
   csvExport: "CSV Herunterladen"
   columnsDisplay: "Spalten konfigurieren"
+  filter: "Filter"
   add: "%{name} hinzufügen"
   attachments:
     one: "%{count} Anhang"
