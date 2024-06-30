@@ -54,10 +54,7 @@
 		<%- end %>
 	</body>
 	<hr>
-	<ul class="nav nav-pills">
-		<li class="nav-item">
-			<%= link_to t("nav.home"), root_path, class: "nav-link" + (params[:controller] == "parts" && params[:action] == "index" ? ' active' : '') %>
-		</li>
+	<ul class="nav">
 		<li class="nav-item">
 			<%= link_to t("nav.about"), about_path, class: "nav-link" + (params[:controller] == "application" && params[:action] == "about" ? ' active' : '') %>
 		</li>

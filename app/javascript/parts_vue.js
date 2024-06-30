@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			const hidden_columns = getPartListHiddenColums();
 			const url = new URL(window.location);
 			const rowsPerPage = parseInt(getLocalStorage('parts_row_num', '20'));
+			const initialSort = JSON.parse(getLocalStorage("parts_sort", "{field: 'current_number', type: 'asc'}"));
 			return {
 				columns: [
 					{ label: i18n.t('part.image'), field: 'image', sortable: false, hidden: hidden_columns['image'], width: '100px' },
@@ -42,12 +43,17 @@ document.addEventListener('DOMContentLoaded', () => {
 					perPageDropdown: [10, 20, 50, 100],
 				},
 				pageOptions: {currentPage: 1, currentPerPage: rowsPerPage},
-				sortOptions: {field: 'current_number', type: 'asc'},
+				sortOptions: initialSort,
 				filters: [],
 				isLoading: true,
 				lastSearchTerm: url.searchParams.get("keyword") || url.searchParams.get("fulltext")?.replace(/["]+/g, '') || "",
 				category: parseInt(document.getElementById('app').dataset.category) || undefined,
 				articleCounts: JSON.parse(getLocalStorage('articleCounts', "{}")),
+			}
+		},
+		computed: {
+			columns_filterable() {
+				return this.columns.filter(col => !["image", "part_group.title"].includes(col.field));
 			}
 		},
 		watch: {
@@ -128,6 +134,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			onSortChange(params) {
 				this.sortOptions = params[0];
 				this.fetchDataTable();
+				window.localStorage.setItem('parts_sort', JSON.stringify(this.sortOptions));
 			},
 			onColumnFilter(params) {
 				this.filters = params.columnFilters;
@@ -138,15 +145,6 @@ document.addEventListener('DOMContentLoaded', () => {
 				this.fetchDataTable(); // we search on all visible fields, so update results if visible fields change
 				const hidden_columns = this.columns.reduce((acc, col) => {acc[col.field] = !!col.hidden; return acc;}, {});
 				window.localStorage.setItem('parts_hidden_columns', JSON.stringify(hidden_columns));
-			},
-			onCellClick(params) {
-				if (params.column.field !== "articleCounts") {
-					if (params.row.ftdb30TicketNumber) {
-						window.location.pathname = "/ft-article/" + params.row.ftdb30TicketNumber;
-					} else {
-						window.location.pathname = "/parts/" + params.row.id;
-					}
-				}
 			},
 			downloadCsv() {
 				this.fetchData(-1, (res, err) => {

@@ -140,16 +140,24 @@ document.addEventListener('DOMContentLoaded', () => {
 		container: 'body',
 		trigger: 'manual',
 		html: true,
-		offset: [0, 20],
+		offset: [0, 0],
 		animation: false,
 		title: () => partsPopoverTitle,
 		content: () => partsPopoverContent,
+		placement: 'bottom',
+		fallbackPlacements: ['bottom'],
 	});
 
-	document.addEventListener('mousemove', ({ pageX: x, pageY: y }) => {
-		rowpopover.style.setProperty("left", `${x}px`);
-		rowpopover.style.setProperty("top", `${y}px`);
-		partsPopover.update();
+	document.addEventListener('mousemove', ({ pageX, pageY, clientX, clientY }) => {
+		const tr = document.querySelector("tr > :hover");
+		if (tr) {
+			const x = pageX;
+			const y = window.pageYOffset + tr.getBoundingClientRect().bottom; // position on lower edge of current row
+			rowpopover.style.setProperty("left", `${x}px`);
+			rowpopover.style.setProperty("top", `${y}px`);
+
+			partsPopover.update();
+		}
 	});
 
 	loadParlistPartsSelect();

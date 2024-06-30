@@ -1,5 +1,5 @@
 <div id="app" data-category="<%= category&.id %>" data-colors="<%=Part::COLORS.to_json%>" data-languages="<%=Part::LANGUAGES.to_json%>">
-	<vue-good-table ref="part-table" :columns="columns" :rows="data.content" :total-rows="data.totalElements" mode="remote" :search-options="searchOptions" :sort-options="{initialSortBy: sortOptions}" v-on:search="search" :pagination-options="paginationOptions" v-on:page-change="onPageChange" :is-loading="isLoading" v-on:per-page-change="onPerPageChange" v-on:sort-change="onSortChange" v-on:column-filter="onColumnFilter" :group-options="{enabled: !category}" v-on:cell-click="onCellClick" v-on:row-mouseenter="onRowMouseover" v-on:row-mouseleave="onRowMouseleave">
+	<vue-good-table ref="part-table" :columns="columns" :rows="data.content" :total-rows="data.totalElements" mode="remote" :search-options="searchOptions" :sort-options="{initialSortBy: sortOptions}" v-on:search="search" :pagination-options="paginationOptions" v-on:page-change="onPageChange" :is-loading="isLoading" v-on:per-page-change="onPerPageChange" v-on:sort-change="onSortChange" v-on:column-filter="onColumnFilter" :group-options="{enabled: !category}" v-on:row-mouseenter="onRowMouseover" v-on:row-mouseleave="onRowMouseleave">
 		<template #table-actions>
 			<div class="btn-group" role="group">
 				<div class="dropdown">
@@ -8,7 +8,7 @@
 						<span class="caret"></span>
 					</button>
 					<ul class="dropdown-menu" style="top: auto; left: auto;" aria-labelledby="selectColumsDropdown">
-						<li v-for="(column, index) in columns" :key="index">
+						<li v-for="(column, index) in columns_filterable" :key="index">
 							<a href="#" class="dropdown-item small" tabIndex="-1" @click.prevent="toggleColumn(index, $event)">
 								<input :checked="!column.hidden" type="checkbox" style="pointer-events: none;"/>&nbsp;{{column.label}}
 							</a>
@@ -22,6 +22,7 @@
 		</template>
 		<template #table-row="props">
 			<%= render "parts/image" %>
+			<%= render "parts/title" %>
 			<span v-if="props.column.field == 'articleCounts'">
 				<input type="number" v-bind:id="props.row.ftdb30TicketNumber" v-model="articleCounts[props.row.ftdb30TicketNumber]" min="0" max="999" title="<%=t('part.articleCountsDesc')%>">
 			</span>
