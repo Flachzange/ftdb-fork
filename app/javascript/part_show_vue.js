@@ -19,6 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				{ label: i18n.t('part.colors'), field: 'colors', formatFn: (colors => colors.map(c => i18n.t(c, {scope: "colors"})).join("/")) },
 				{ label: i18n.t('part.language'), field: 'language', hidden: hidden_columns['language'], formatFn: lang => lang != null ? i18n.t(lang, {scope: "languages"}) : null  },
 			];
+			const initialSort = JSON.parse(getLocalStorage("parts_sort", '{"field": "current_number", "type": "asc"}'));
 			return {
 				part_list_columns: [
 					...common_colums,
@@ -36,7 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
 					enabled: true,
 					placeholder: i18n.t('part.search.description'),
 				},
-				sortOptions: {field: 'current_number', type: 'asc'},
+				sortOptions: initialSort,
 				contained_sortOptions: {field: 'amount', type: 'desc'},
 			}
 		},

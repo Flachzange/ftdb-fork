@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			const hidden_columns = getPartListHiddenColums();
 			const url = new URL(window.location);
 			const rowsPerPage = parseInt(getLocalStorage('parts_row_num', '20'));
-			const initialSort = JSON.parse(getLocalStorage("parts_sort", "{field: 'current_number', type: 'asc'}"));
+			const initialSort = JSON.parse(getLocalStorage("parts_sort", '{"field": "current_number", "type": "asc"}'));
 			return {
 				columns: [
 					{ label: i18n.t('part.image'), field: 'image', sortable: false, hidden: hidden_columns['image'], width: '100px' },
