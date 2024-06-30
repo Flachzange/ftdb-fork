@@ -21,6 +21,14 @@
 			</div>
 
 			<div class="mb-3">
+				<%= form.label t("part.color3"), class: "form-label" %><br>
+				<%= form.select :color3, Part::COLORS.map {|col| [t(col, scope: :colors), col] }, {selected: part.color3, include_blank: true}, {class: "form-select"} %>
+				<% part.errors.full_messages_for(:color3).each do |message| %>
+					<div class="text-danger"><%= message %></div>
+				<% end %>
+			</div>
+
+			<div class="mb-3">
 				<%= form.label t("part.language"), class: "form-label" %><br>
 				<%= form.select :language, Part::LANGUAGES.map {|lang| [t(lang, scope: :languages), lang] }, {selected: part.language, include_blank: true}, {class: "form-select"} %>
 				<% part.errors.full_messages_for(:language).each do |message| %>

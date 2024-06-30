@@ -2,6 +2,7 @@ json.id part.id
 json.current_number part.current_number
 json.color1 part.color1
 json.color2 part.color2
+json.color3 part.color3
 json.colors part.colors
 json.language part.language
 json.sfpartsid part.sfpartsid
@@ -17,7 +18,7 @@ json.part_group do
 	json.remarks part.part_group.remarks
 	json.weight part.part_group.weight
 	json.category do
-		json.full_title part.part_group.category.full_title
+		json.full_title part.part_group.category&.full_title
 	end
 end
 json.ftdb30TicketNumber part.ftdb30TicketNumber

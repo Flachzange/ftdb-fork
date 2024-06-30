@@ -8,6 +8,7 @@ RSpec.describe 'api/parts', type: :request do
 			current_number: { type: :string },
 			color1: { type: :string },
 			color2: { type: :string },
+			color3: { type: :string },
 			colors: { type: :array, items: { type: 'string' } },
 			language: { type: :string },
 			sfpartsid: { type: :string },

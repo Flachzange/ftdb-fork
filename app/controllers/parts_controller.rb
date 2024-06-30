@@ -23,7 +23,7 @@ class PartsController < ApplicationController
 							parts = parts.where("lower(part_groups.remarks) LIKE ?", "%#{value}%")
 						when "colors"
 							color = Part::COLORS.index(value.to_sym)
-							parts = parts.where("color1 = ? or color2 = ?", color, color)
+							parts = parts.where("color1 = ? or color2 = ? or color3 = ?", color, color, color)
 						when "language"
 							lang = Part::LANGUAGES.index(value.to_sym)
 							parts = parts.where(:language => lang)
@@ -173,6 +173,6 @@ class PartsController < ApplicationController
 
 	private
 		def part_params
-			params.require(:part).permit(:year, :color1, :color2, :language, :remarks, :image, hist_numbers_attributes: [:id, :number, :year, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id], part_group_attributes: [:id, :title, :weight, :remarks, :category_id])
+			params.require(:part).permit(:year, :color1, :color2, :color3, :language, :remarks, :image, hist_numbers_attributes: [:id, :number, :year, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id], part_group_attributes: [:id, :title, :weight, :remarks, :category_id])
 		end
 end

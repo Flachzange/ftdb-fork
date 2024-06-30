@@ -152,7 +152,7 @@ document.addEventListener('DOMContentLoaded', () => {
 							const blob = new Blob([csv], {type: "text/plain;charset=utf-8"});
 							saveAs(blob, "parts_export.csv");
 						}
-					}, {expandArrayObjects: true, emptyFieldValue: '', keys: ['id', {field: 'current_number', title: 'number'}, {field: 'part_group.title', title: 'title'}, {field: 'part_group.category.full_title', title: 'category'}, 'year', 'color1', 'color2', 'language', 'remarks', {field: 'part_group.weight', title: 'weight'}, {field: 'part_group.remarks', title: 'remarks (Group)'}]});
+					}, {expandArrayObjects: true, emptyFieldValue: '', keys: ['id', {field: 'current_number', title: 'number'}, {field: 'part_group.title', title: 'title'}, {field: 'part_group.category.full_title', title: 'category'}, 'year', 'color1', 'color2', 'color3', 'language', 'remarks', {field: 'part_group.weight', title: 'weight'}, {field: 'part_group.remarks', title: 'remarks (Group)'}]});
 				});
 			},
 			toggleFilters() {

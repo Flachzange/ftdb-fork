@@ -19,7 +19,7 @@
 class Part < ApplicationRecord
 	include ApplicationHelper
 
-	COLORS = [:black, :green, :pink, :silver, :white, :red, :purple, :orange, :brown, :transparent, :blue, :grey, :yellow]
+	COLORS = [:black, :green, :pink, :silver, :white, :red, :purple, :orange, :brown, :transparent, :blue, :grey, :yellow, :metallic, :chrome]
 	LANGUAGES = [:de, :ru, :en, :nl, :es, :pt, :fr, :ju, :ml, :it]
 
 	belongs_to :part_group
@@ -35,6 +35,7 @@ class Part < ApplicationRecord
 	accepts_nested_attributes_for :part_group
 
 	validates :year, numericality: { only_integer: true, greater_than_or_equal_to: 1965, allow_nil: true }
+	validate :color_validation
 
 	before_save :before_save
 
@@ -54,6 +55,14 @@ class Part < ApplicationRecord
 		write_attribute(:color2, COLORS.index(value.to_sym))
 	end
 
+	def color3
+		COLORS[read_attribute(:color3)] if !read_attribute(:color3).nil?
+	end
+
+	def color3= (value)
+		write_attribute(:color3, COLORS.index(value.to_sym))
+	end
+
 	def language
 		LANGUAGES[read_attribute(:language)] if !read_attribute(:language).nil?
 	end
@@ -67,7 +76,7 @@ class Part < ApplicationRecord
 	end
 
 	def colors
-		[color1, color2].compact.uniq
+		[color1, color2, color3].compact.uniq
 	end
 
 	def title
@@ -94,6 +103,21 @@ class Part < ApplicationRecord
 				if images.length == 1
 					self.image = images[0]
 				end
+			end
+		end
+
+		def color_validation
+			if color1.nil? && !color2.nil?
+				errors.add(:color2, I18n.t('errors.messages.color_gap1'))
+			end
+			if color2.nil? && !color3.nil?
+				errors.add(:color3, I18n.t('errors.messages.color_gap2'))
+			end
+			if !color2.nil? && color2 == color1
+				errors.add(:color2, I18n.t('errors.messages.color_uniq'))
+			end
+			if !color3.nil? && (color3 == color1 || color3 == color2)
+				errors.add(:color3, I18n.t('errors.messages.color_uniq'))
 			end
 		end
 end
