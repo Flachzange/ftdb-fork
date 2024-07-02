@@ -1,4 +1,4 @@
-<div id="app" data-category="<%= category&.id %>" data-colors="<%=Part::COLORS.to_json%>" data-languages="<%=Part::LANGUAGES.to_json%>">
+<div id="app" data-category="<%= category&.id %>" data-colors="<%=Part::COLORS.to_json%>" data-languages="<%=Part::LANGUAGES.to_json%>" data-user="<%= get_user&.username %>">
 	<vue-good-table ref="part-table" :columns="columns" :rows="data.content" :total-rows="data.totalElements" mode="remote" :search-options="searchOptions" :sort-options="{initialSortBy: sortOptions}" v-on:search="search" :pagination-options="paginationOptions" v-on:page-change="onPageChange" :is-loading="isLoading" v-on:per-page-change="onPerPageChange" v-on:sort-change="onSortChange" v-on:column-filter="onColumnFilter" :group-options="{enabled: !category}" v-on:row-mouseenter="onRowMouseover" v-on:row-mouseleave="onRowMouseleave">
 		<template #table-actions>
 			<div class="btn-group" role="group">
@@ -14,7 +14,7 @@
 					</button>
 					<ul class="dropdown-menu" style="top: auto; left: auto;" aria-labelledby="selectColumsDropdown">
 						<li v-for="(column, index) in columns" :key="index">
-							<div v-if='!["image", "part_group.title"].includes(column)'>
+							<div v-if='column.hidden !== undefined'>
 								<a href="#" class="dropdown-item small" tabIndex="-1" @click.prevent="toggleColumn(index, $event)">
 									<input :checked="!column.hidden" type="checkbox" style="pointer-events: none;"/>&nbsp;{{column.label}}
 								</a>

@@ -1,5 +1,6 @@
 class PartsController < ApplicationController
-	http_basic_authenticate_with name: "admin", password: Rails.configuration.admin_password, only: [:create, :update, :destroy]
+	include ApplicationHelper
+	before_action :signed_in_editor?,  only: [:create, :update, :destroy]
 
 	def index
 		respond_to do |format|

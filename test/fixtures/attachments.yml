@@ -1,3 +1,14 @@
+# == Schema Information
+#
+# Table name: attachments
+#
+#  id                 :integer          not null, primary key
+#  part_id            :integer
+#  ftdb30TicketNumber :string
+#  title              :string
+#  created_at         :datetime         not null
+#  updated_at         :datetime         not null
+#
 ---
 Attachment_1:
   id: 14

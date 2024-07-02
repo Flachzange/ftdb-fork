@@ -15,6 +15,7 @@
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
 #  image_id           :integer
+#  color3             :integer
 #
 class Part < ApplicationRecord
 	include ApplicationHelper

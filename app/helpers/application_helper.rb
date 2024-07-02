@@ -12,4 +12,26 @@ module ApplicationHelper
 	def is_number?(s)
 		true if Float(s) rescue false
 	end
+
+	def edit_allowed?
+		get_user&.group == :editor || get_user&.group == :admin
+	end
+
+	def get_user
+		if request.headers["token"] == Rails.configuration.admin_password
+			request.headers["X-Webauth-User"].blank? ? nil : User.find_by_username(request.headers["X-Webauth-User"])
+		end
+	end
+
+	def signed_in_editor?
+		if !edit_allowed
+			head :unauthorized
+		end
+	end
+
+	def signed_in_user?
+		if get_user.nil?
+			head :unauthorized
+		end
+	end
 end

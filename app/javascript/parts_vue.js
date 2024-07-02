@@ -17,11 +17,12 @@ document.addEventListener('DOMContentLoaded', () => {
 			const hidden_columns = getPartListHiddenColums();
 			const colors = JSON.parse(document.getElementById('app').dataset.colors);
 			const languages = JSON.parse(document.getElementById('app').dataset.languages);
+			const username = document.getElementById('app').dataset.user;
 			return {
 				data: {content: [], totalElements: 0},
 				columns: [
-					{ label: i18n.t('part.image'), field: 'image', sortable: false, hidden: hidden_columns['image'], width: '100px' },
-					{ label: i18n.t('part.title'), field: 'part_group.title', filterOptions: {enabled: initialFiltersEnabled}, hidden: hidden_columns['part_group.title'] },
+					{ label: i18n.t('part.image'), field: 'image', sortable: false, width: '100px' },
+					{ label: i18n.t('part.title'), field: 'part_group.title', filterOptions: {enabled: initialFiltersEnabled} },
 					{ label: i18n.t('part.current_number'), field: 'current_number', filterOptions: {enabled: initialFiltersEnabled}, type: 'number', hidden: hidden_columns['current_number'] },
 					{ label: i18n.t('part.hist_numbers', { count: 2 }), field: 'hist_numbers', sortable: false, hidden: hidden_columns['hist_numbers'], formatFn: (artvar) => artvar.filter(el => el.number).map(el => `${el.number} (${el.year})`).join(", ") },
 					{ label: i18n.t('part.remarks'), field: 'remarks', width: '50ch', filterOptions: {enabled: initialFiltersEnabled}, hidden: hidden_columns['remarks']},
@@ -29,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
 					{ label: i18n.t('part.weight'), field: 'part_group.weight', type: 'number', hidden: hidden_columns['part_group.weight'], formatFn: weight => weight?.toLocaleString() },
 					{ label: i18n.t('part.colors'), field: 'colors', sortable: false, formatFn: (colors => colors.map(c => i18n.t(c, {scope: "colors"})).join("/")), hidden: hidden_columns['colors'], filterOptions: {enabled: initialFiltersEnabled, filterDropdownItems: colors.map(color => ({value: color, text: i18n.t(color, {scope: "colors"})})).sort((a, b) => {return a.text.localeCompare(b.text)})} },
 					{ label: i18n.t('part.language'), field: 'language', hidden: hidden_columns['language'], formatFn: lang => lang != null ? i18n.t(lang, {scope: "languages"}) : null, filterOptions: {enabled: initialFiltersEnabled, filterDropdownItems: languages.map(lang => ({value: lang, text: i18n.t(lang, {scope: "languages"})})).sort((a, b) => {return a.text.localeCompare(b.text)})} },
-					{ label: i18n.t('part.articleCounts'), field: 'articleCounts', sortable: false },
+					... username ? [{ label: i18n.t('part.articleCounts'), field: 'articleCounts', sortable: false, hidden: hidden_columns['articleCounts'] }] : [],
 				],
 				searchOptions: {
 					enabled: true,
