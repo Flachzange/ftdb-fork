@@ -149,10 +149,10 @@ document.addEventListener('DOMContentLoaded', () => {
 	});
 
 	document.addEventListener('mousemove', ({ pageX, pageY, clientX, clientY }) => {
-		const tr = document.querySelector("tr > :hover");
-		if (tr) {
+		const img = document.querySelector(".imgpopover:hover");
+		if (img) {
 			const x = pageX;
-			const y = window.pageYOffset + tr.getBoundingClientRect().bottom; // position on lower edge of current row
+			const y = window.pageYOffset + img.getBoundingClientRect().bottom; // position on lower edge of current row
 			rowpopover.style.setProperty("left", `${x}px`);
 			rowpopover.style.setProperty("top", `${y}px`);
 
