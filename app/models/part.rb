@@ -35,7 +35,7 @@ class Part < ApplicationRecord
 	accepts_nested_attributes_for :part_list, :allow_destroy => true, reject_if: :all_blank
 	accepts_nested_attributes_for :part_group
 
-	validates :year, numericality: { only_integer: true, greater_than_or_equal_to: 1965, allow_nil: true }
+	validates :year, numericality: { only_integer: true, greater_than_or_equal_to: 1960, allow_nil: true }
 	validate :color_validation
 
 	before_save :before_save
@@ -45,7 +45,7 @@ class Part < ApplicationRecord
 	end
 
 	def color1= (value)
-		write_attribute(:color1, COLORS.index(value.to_sym))
+		write_attribute(:color1, COLORS.index(value&.to_sym))
 	end
 
 	def color2
@@ -53,7 +53,7 @@ class Part < ApplicationRecord
 	end
 
 	def color2= (value)
-		write_attribute(:color2, COLORS.index(value.to_sym))
+		write_attribute(:color2, COLORS.index(value&.to_sym))
 	end
 
 	def color3
@@ -61,7 +61,7 @@ class Part < ApplicationRecord
 	end
 
 	def color3= (value)
-		write_attribute(:color3, COLORS.index(value.to_sym))
+		write_attribute(:color3, COLORS.index(value&.to_sym))
 	end
 
 	def language
@@ -69,7 +69,7 @@ class Part < ApplicationRecord
 	end
 
 	def language= (value)
-		write_attribute(:language, LANGUAGES.index(value.to_sym))
+		write_attribute(:language, LANGUAGES.index(value&.to_sym))
 	end
 
 	def update_number

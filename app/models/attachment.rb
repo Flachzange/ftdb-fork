@@ -22,7 +22,7 @@ class Attachment < ApplicationRecord
 				errors.add(:file, I18n.t('errors.messages.blank'))
 				false
 			else
-				if !file.content_type.starts_with?('image/') && file.content_type != 'application/pdf'
+				if !file.content_type.starts_with?('image/') && !['application/pdf', 'video/mp4'].include?(file.content_type)
 					file.purge
 					errors.add(:file, I18n.t('errors.messages.file_type'))
 					false
