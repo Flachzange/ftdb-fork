@@ -63,8 +63,8 @@ namespace :db do
 			color2 = colors[row[4]]
 			color3 = colors[row[5]]
 			Part.create!({part_group: PartGroup.find_by_sfpartsid(row[1]), year: row[2], color1: colorKeyByTrans[color1], color2: colorKeyByTrans[color2], color3: colorKeyByTrans[color3], remarks: row[7], sfpartsid: row[0], ftdb30TicketNumber: row[8], language: languages[row[6]]})
-			images[row[0]] = row[11] if !row[11].blank?
-			ignoreimages.push(row[9])
+			images[row[0]] = row[13] if !row[13].blank?
+			ignoreimages.push(row[11])
 		end
 
 		p "PartHistNumber.."
