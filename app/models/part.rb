@@ -82,7 +82,7 @@ class Part < ApplicationRecord
 
 	def title
 		ret = part_group.title
-		ret += " #{I18n.t(color1, scope: "colors")}" if !color1.blank?
+		ret += " #{colors.map { |color| I18n.t(color, scope: "colors")}.join('/') }" if !colors.blank?
 		ret += " #{I18n.t(language, scope: "languages")}" if !language.blank?
 		ret += " (#{current_number})" if !current_number.blank?
 		return ret
