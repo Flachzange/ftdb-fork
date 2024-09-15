@@ -24,7 +24,7 @@ module ApplicationHelper
 	end
 
 	def signed_in_editor?
-		if !edit_allowed
+		if !edit_allowed?
 			head :unauthorized
 		end
 	end
