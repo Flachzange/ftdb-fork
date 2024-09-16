@@ -19,7 +19,7 @@ module ApplicationHelper
 
 	def get_user
 		if request.headers["token"] == Rails.configuration.admin_password
-			request.headers["X-Webauth-User"].blank? ? nil : User.find_by_username(request.headers["X-Webauth-User"])
+			request.headers["X-Webauth-User"].blank? ? nil : User.create_with(group: :user).find_or_create_by(username: request.headers["X-Webauth-User"])
 		end
 	end
 
