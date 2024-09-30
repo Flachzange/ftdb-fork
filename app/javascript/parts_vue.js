@@ -69,6 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		},
 		mounted() {
 			this.$refs["part-table"].globalSearchTerm = this.lastSearchTerm;
+			this.updateCatLinks();
 		},
 		methods: {
 			fetchData(size, cb) {
@@ -115,10 +116,16 @@ document.addEventListener('DOMContentLoaded', () => {
 					}
 				});
 			},
+			updateCatLinks() {
+				document.querySelectorAll(".catlink").forEach(catlink => {
+					catlink.href = catlink.dataset.orighref + (this.lastSearchTerm ? ('&keyword=' + this.lastSearchTerm) : '');
+				});
+			},
 			search({searchTerm}) {
 				this.pageOptions.currentPage = 1; // page to page 1 of search changed
 				this.lastSearchTerm = searchTerm;
 				this.fetchDataTable();
+				this.updateCatLinks();
 			},
 			onPageChange(params) {
 				this.pageOptions = params;

@@ -14,7 +14,8 @@
 						<div class="accordion-body">
 							<div class="list-group list-group-horizontal">
 								<% @categories.each do |category| %>
-									<%= link_to category.title, {controller: "categories", action: "showsfpartsid", id: category.sfpartsid}, class: "list-group-item list-group-item-action" %>
+									<% url = {controller: "categories", action: "showsfpartsid", id: category.sfpartsid} %>
+									<%= link_to category.title, url, class: "list-group-item list-group-item-action catlink", data: {orighref: url_for(url)} %>
 								<% end %>
 							</div>
 						</div>
