@@ -11,21 +11,21 @@ document.addEventListener('DOMContentLoaded', () => {
 			return {
 				columns: [
 					{ label: i18n.t('part.image'), field: 'image', sortable: false, hidden: hidden_columns['image'], width: '100px' },
-					{ label: i18n.t('part.title'), field: 'data.part_group.title', hidden: hidden_columns['part_group.title'] },
-					{ label: i18n.t('part.current_number'), field: 'data.current_number', type: 'number', hidden: hidden_columns['current_number'] },
-					{ label: i18n.t('part.hist_numbers', { count: 2 }), field: 'data.hist_numbers', sortable: false, hidden: hidden_columns['hist_numbers'], formatFn: (artvar) => artvar.filter(el => el.number).map(el => `${el.number} (${el.year})`).join(", ") },
-					{ label: i18n.t('part.remarks'), field: 'data.remarks', width: '50ch', hidden: hidden_columns['remarks']},
-					{ label: i18n.t('part_group.remarks'), field: 'data.part_group.remarks', width: '50ch', hidden: hidden_columns['part_group.remarks']},
-					{ label: i18n.t('part.weight'), field: 'data.part_group.weight', type: 'number', hidden: hidden_columns['part_group.weight'], formatFn: weight => weight?.toLocaleString() },
-					{ label: i18n.t('part.colors'), field: 'data.colors', formatFn: (colors => colors.map(c => i18n.t(c, {scope: "colors"})).join("/")) },
-					{ label: i18n.t('part.language'), field: 'data.language', hidden: hidden_columns['language'], formatFn: lang => lang != null ? i18n.t(lang, {scope: "languages"}) : null  },
+					{ label: i18n.t('part.title'), field: 'part.part_group.title', hidden: hidden_columns['part_group.title'] },
+					{ label: i18n.t('part.current_number'), field: 'part.current_number', type: 'number', hidden: hidden_columns['current_number'] },
+					{ label: i18n.t('part.hist_numbers', { count: 2 }), field: 'part.hist_numbers', sortable: false, hidden: hidden_columns['hist_numbers'], formatFn: (artvar) => artvar.filter(el => el.number).map(el => `${el.number} (${el.year})`).join(", ") },
+					{ label: i18n.t('part.remarks'), field: 'part.remarks', width: '50ch', hidden: hidden_columns['remarks']},
+					{ label: i18n.t('part_group.remarks'), field: 'part.part_group.remarks', width: '50ch', hidden: hidden_columns['part_group.remarks']},
+					{ label: i18n.t('part.weight'), field: 'part.part_group.weight', type: 'number', hidden: hidden_columns['part_group.weight'], formatFn: weight => weight?.toLocaleString() },
+					{ label: i18n.t('part.colors'), field: 'part.colors', formatFn: (colors => colors.map(c => i18n.t(c, {scope: "colors"})).join("/")) },
+					{ label: i18n.t('part.language'), field: 'part.language', hidden: hidden_columns['language'], formatFn: lang => lang != null ? i18n.t(lang, {scope: "languages"}) : null  },
 					{ label: i18n.t('part.articleCounts'), field: 'count', type: 'number' },
 				],
 				searchOptions: {
 					enabled: true,
 					placeholder: i18n.t('part.search.description'),
 				},
-				sortOptions: {field: 'data.current_number', type: 'asc'},
+				sortOptions: {field: 'part.current_number', type: 'asc'},
 				myparts: {},
 				articleCounts: JSON.parse(getLocalStorage('articleCounts', "{}")),
 				fetchCount: 0,
@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		},
 		computed: {
 			rows() {
-				return Object.values(this.myparts).filter(part => part.data);
+				return Object.values(this.myparts).filter(mypart => mypart.part);
 			},
 			isLoading() {
 				return this.fetchCount > 0
@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		},
 		methods: {
 			onCellClick(params) {
-				window.location.pathname = "/ft-article/" + params.row.data.ftdb30TicketNumber;
+				window.location.pathname = "/ft-article/" + params.row.part.ftdb30TicketNumber;
 			},
 			downloadCsv() {
 				csvConverter.json2csv(this.rows, (err, csv) => {
@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				}, {expandArrayObjects: true, emptyFieldValue: ''});
 			},
 			onRowMouseover(params) {
-				showPartsPopover(params.row.id);
+				showPartsPopover(params.row.part.id);
 			},
 			onRowMouseleave(row, pageIndex) {
 				hidePartsPopover();
@@ -83,7 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
 						// Baukasten
 						data.forEach(part => {
 							if (!myparts[part.ftdb30TicketNumber]) {
-								myparts[part.ftdb30TicketNumber] = {data: part, count: count*part.amount};
+								myparts[part.ftdb30TicketNumber] = {part: part, count: count*part.amount};
 							} else {
 								myparts[part.ftdb30TicketNumber].count += count*part.amount;
 							}
@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				url.pathname = "ft-article/" + id;
 				fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
 					incFetchCount(-1);
-					myparts[id].data = data;
+					myparts[id].part = data;
 				});
 			},
 		},

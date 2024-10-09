@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2024_07_02_180904) do
+ActiveRecord::Schema[7.1].define(version: 2024_09_16_184501) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -51,6 +51,14 @@ ActiveRecord::Schema[7.1].define(version: 2024_07_02_180904) do
     t.string "title"
     t.integer "parent_id"
     t.string "sfpartsid"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "my_parts", force: :cascade do |t|
+    t.integer "user_id"
+    t.integer "part_id"
+    t.integer "count"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end

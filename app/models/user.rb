@@ -11,6 +11,9 @@
 class User < ApplicationRecord
 	GROUPS = [:user, :editor, :admin]
 
+	has_many :my_parts
+	has_many :parts, through: :my_parts
+
 	validates :username, presence: true
 	validates :group, presence: true
 
