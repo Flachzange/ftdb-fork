@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
 					{ label: i18n.t('part.remarks'), field: 'part.remarks', width: '50ch', hidden: hidden_columns['remarks']},
 					{ label: i18n.t('part_group.remarks'), field: 'part.part_group.remarks', width: '50ch', hidden: hidden_columns['part_group.remarks']},
 					{ label: i18n.t('part.weight'), field: 'part.part_group.weight', type: 'number', hidden: hidden_columns['part_group.weight'], formatFn: weight => weight?.toLocaleString() },
-					{ label: i18n.t('part.colors'), field: 'part.colors', formatFn: (colors => colors.map(c => i18n.t(c, {scope: "colors"})).join("/")) },
+					{ label: i18n.t('part.colors'), field: 'colors' },
 					{ label: i18n.t('part.language'), field: 'part.language', hidden: hidden_columns['language'], formatFn: lang => lang != null ? i18n.t(lang, {scope: "languages"}) : null  },
 					{ label: i18n.t('part.articleCounts'), field: 'count', type: 'number' },
 				],
@@ -83,7 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
 						// Baukasten
 						data.forEach(part => {
 							if (!myparts[part.ftdb30TicketNumber]) {
-								myparts[part.ftdb30TicketNumber] = {part: part, count: count*part.amount, image: part.image};
+								myparts[part.ftdb30TicketNumber] = {part: part, count: count*part.amount, image: part.image, colors: part.colors};
 							} else {
 								myparts[part.ftdb30TicketNumber].count += count*part.amount;
 							}
@@ -99,6 +99,15 @@ document.addEventListener('DOMContentLoaded', () => {
 					incFetchCount(-1);
 					myparts[id].part = data;
 				});
+			},
+			t(scope, options) {
+				return i18n.t(scope, options);
+			},
+			getColorBg(color) {
+				return COLOR_MAP[color]?.bg || color;
+			},
+			getColorFg(color) {
+				return COLOR_MAP[color]?.fg || "#fff";
 			},
 		},
 	});

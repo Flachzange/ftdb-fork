@@ -49,6 +49,16 @@ let partsPopoverShow = false;
 let partsPopoverContent;
 let partsPopoverTitle;
 let partsPopover;
+window.COLOR_MAP = {
+	'pink': {fg: "black"},
+	'silver': {fg: "black"},
+	'white': {fg: "black"},
+	'orange': {fg: "black"},
+	'transparent': {fg: "black", bg: "#f0f0f0"},
+	'yellow': {fg: "#000"},
+	'metallic': {fg: "black", bg: "#b6b6b6"},
+	'chrome': {fg: "black", bg: "#d8dbde"},
+};
 
 window.showPartsPopover = (id) => {
 	partsPopoverShow = true;
