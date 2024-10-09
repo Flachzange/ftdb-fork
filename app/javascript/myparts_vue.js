@@ -83,7 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
 						// Baukasten
 						data.forEach(part => {
 							if (!myparts[part.ftdb30TicketNumber]) {
-								myparts[part.ftdb30TicketNumber] = {part: part, count: count*part.amount};
+								myparts[part.ftdb30TicketNumber] = {part: part, count: count*part.amount, image: part.image};
 							} else {
 								myparts[part.ftdb30TicketNumber].count += count*part.amount;
 							}
