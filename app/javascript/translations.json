@@ -96,6 +96,7 @@
       },
       "image": "Bild",
       "language": "Sprache",
+      "links": "Links",
       "one": "Einzelteil",
       "other": "Einzelteile",
       "part_list": "Stückliste",
@@ -122,6 +123,7 @@
     "part_list_entry": {
       "amount": "Anzahl"
     },
+    "provider_search_link": "%{name} bei %{provider}",
     "save": "Speichern"
   }
 }

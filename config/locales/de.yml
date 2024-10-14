@@ -43,6 +43,7 @@ de:
     articleCounts: "Bestand"
     articleCountsDesc: "Anzahl im Bestand"
     sharedGroup: "%{name} (Geteilt für alle varianten)"
+    links: "Links"
   part_group:
     remarks: "Beschreibung (Gruppe)"
   part_list:
@@ -89,6 +90,7 @@ de:
   edit: "%{title} ändern"
   new: "Neuer Artikel"
   new_variant: "Neue Artikelvariante"
+  provider_search_link: "%{name} bei %{provider}"
   save: "Speichern"
   cancel: "Abbrechen"
   errors:
