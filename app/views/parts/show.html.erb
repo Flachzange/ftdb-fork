@@ -190,7 +190,7 @@
 						</h2>
 						<div id="collapseLinks" class="accordion-collapse collapse" aria-labelledby="headingContained" data-bs-parent="#accordionPartsShow">
 							<ul class="list-group">
-								<% num = @part&.current_number.scan(/\d/)&.join("") %>
+								<% num = @part&.current_number&.scan(/\d/)&.join("") %>
 								<% searchstr = !num.blank? ? num : ERB::Util.u(@part.title) %>
 								<a href="https://santjohanser.de/search?sSearch=<%=searchstr%>" target="_blank" class="list-group-item"><%=t(:provider_search_link, name: @part.title, provider: "santjohanser")%></a>
 								<a href="https://www.fischerfriendswoman.de/index.php?p=flexsuche&s=<%=searchstr%>" target="_blank" class="list-group-item"><%=t(:provider_search_link, name: @part.title, provider: "fischer friends man")%></a>
