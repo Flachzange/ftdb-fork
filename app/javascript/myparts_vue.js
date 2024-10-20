@@ -59,10 +59,10 @@ document.addEventListener('DOMContentLoaded', () => {
 					}
 				}, {expandArrayObjects: true, emptyFieldValue: ''});
 			},
-			onRowMouseover(params) {
-				showPartsPopover(params.row.part.id);
+			showPartsPopover(id) {
+				showPartsPopover(id);
 			},
-			onRowMouseleave(row, pageIndex) {
+			hidePartsPopover() {
 				hidePartsPopover();
 			},
 			fetchPartslist(id, count, myparts, incFetchCount) {

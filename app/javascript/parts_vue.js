@@ -172,10 +172,10 @@ document.addEventListener('DOMContentLoaded', () => {
 				});
 				window.localStorage.setItem('parts_filters_enabled', this.filtersEnabled);
 			},
-			onRowMouseover(params) {
-				showPartsPopover(params.row.id);
+			showPartsPopover(id) {
+				showPartsPopover(id);
 			},
-			onRowMouseleave(row, pageIndex) {
+			hidePartsPopover() {
 				hidePartsPopover();
 			},
 			t(scope, options) {

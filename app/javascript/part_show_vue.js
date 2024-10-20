@@ -87,10 +87,10 @@ document.addEventListener('DOMContentLoaded', () => {
 			downloadContainedCsv() {
 				this.downloadCsv(this.contained_rows, `contained_${document.getElementById('app').dataset.parttitle}_export.csv`);
 			},
-			onRowMouseover(params) {
-				showPartsPopover(params.row.id);
+			showPartsPopover(id) {
+				showPartsPopover(id);
 			},
-			onRowMouseleave(row, pageIndex) {
+			hidePartsPopover() {
 				hidePartsPopover();
 			},
 			t(scope, options) {

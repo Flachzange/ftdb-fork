@@ -49,6 +49,7 @@ let partsPopoverShow = false;
 let partsPopoverContent;
 let partsPopoverTitle;
 let partsPopover;
+let mouse_x,mouse_y;
 window.COLOR_MAP = {
 	'pink': {fg: "black"},
 	'silver': {fg: "black"},
@@ -69,7 +70,12 @@ window.showPartsPopover = (id) => {
 	fetch(url.href, {cache: "force-cache"}).then(response => response.text()).then(data => {
 		const parser = new DOMParser();
 		const overlay = parser.parseFromString(data, "text/html");
-		if (partsPopoverShow && overlay.querySelector("#body")) {
+		const a = document.querySelector("tr > :hover a");
+		const rowpopover = document.querySelector('#rowpopover');
+		if (partsPopoverShow && overlay.querySelector("#body") && a) {
+			const y = window.pageYOffset + a.getBoundingClientRect().bottom; // position on lower edge of current row
+			rowpopover.style.setProperty("left", `${mouse_x}px`);
+			rowpopover.style.setProperty("top", `${y}px`);
 			partsPopoverTitle = overlay.querySelector("#title").innerHTML;
 			partsPopoverContent = overlay.querySelector("#body").innerHTML;
 			partsPopover.show();
@@ -150,7 +156,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		container: 'body',
 		trigger: 'manual',
 		html: true,
-		offset: [0, 0],
+		offset: [0, 10],
 		animation: false,
 		title: () => partsPopoverTitle,
 		content: () => partsPopoverContent,
@@ -159,15 +165,8 @@ document.addEventListener('DOMContentLoaded', () => {
 	});
 
 	document.addEventListener('mousemove', ({ pageX, pageY, clientX, clientY }) => {
-		const tr = document.querySelector("tr > :hover");
-		if (tr) {
-			const x = pageX;
-			const y = window.pageYOffset + tr.getBoundingClientRect().bottom; // position on lower edge of current row
-			rowpopover.style.setProperty("left", `${x}px`);
-			rowpopover.style.setProperty("top", `${y}px`);
-
-			partsPopover.update();
-		}
+		mouse_x = pageX;
+		mouse_y = pageY;
 	});
 
 	loadParlistPartsSelect();

@@ -7,7 +7,7 @@
 				<%= t('nav.myparts') %>
 			</h1>
 			<div id="app">
-				<vue-good-table styleClass="accordion-body" :columns="columns" :rows="rows" :search-options="searchOptions" :is-loading="isLoading" v-on:cell-click="onCellClick" :sort-options="{initialSortBy: sortOptions}" v-on:row-mouseenter="onRowMouseover" v-on:row-mouseleave="onRowMouseleave">
+				<vue-good-table styleClass="accordion-body" :columns="columns" :rows="rows" :search-options="searchOptions" :is-loading="isLoading" v-on:cell-click="onCellClick" :sort-options="{initialSortBy: sortOptions}">
 					<template #table-actions>
 						<div class="btn-group" role="group">
 							<button type="button" class="btn btn-default btn-sm" @click="downloadCsv" title="<%= t(:csvExport) %>">
