@@ -156,12 +156,11 @@ document.addEventListener('DOMContentLoaded', () => {
 		container: 'body',
 		trigger: 'manual',
 		html: true,
-		offset: [0, 10],
+		offset: [0, 30],
 		animation: false,
 		title: () => partsPopoverTitle,
 		content: () => partsPopoverContent,
 		placement: 'bottom',
-		fallbackPlacements: ['bottom'],
 	});
 
 	document.addEventListener('mousemove', ({ pageX, pageY, clientX, clientY }) => {
