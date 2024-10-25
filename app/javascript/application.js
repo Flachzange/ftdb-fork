@@ -50,6 +50,7 @@ let partsPopoverContent;
 let partsPopoverTitle;
 let partsPopover;
 let mouse_x,mouse_y;
+// https://webaim.org/resources/contrastchecker/
 window.COLOR_MAP = {
 	'pink': {fg: "black"},
 	'silver': {fg: "black"},
