@@ -40,6 +40,14 @@
 						</li>
 					<% end %>
 				</ol>
+				<% if get_user %>
+					<a class="navbar-brand" href="#">
+						<small>
+							<i class="bi bi-person-circle"></i>
+							<%= get_user.username %>
+						</small>
+					</a>
+				<% end %>
 				<% if params[:controller] != "parts" and params[:action] != "index" %>
 					<%= link_to t(:back), root_path, class: "nav-link float-end me-2", :onclick => "if (history.length > 2) {history.back(); return false;}" %>
 				<% end %>

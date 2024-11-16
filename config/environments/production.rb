@@ -87,7 +87,7 @@ Rails.application.configure do
   # Do not dump schema after migrations.
   config.active_record.dump_schema_after_migration = false
 
-  config.admin_password = ENV.fetch("ADMIN_PASSWORD")
+  config.jwt_public_key = OpenSSL::PKey.read(Base64.decode64(ENV.fetch("JWT_PUBLIC_KEY")))
   # Enable DNS rebinding protection and other `Host` header attacks.
   # config.hosts = [
   #   "example.com",     # Allow requests from example.com
