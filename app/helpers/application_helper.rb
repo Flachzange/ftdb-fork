@@ -37,6 +37,9 @@ module ApplicationHelper
 			end
 			return user
 		end
+	rescue JWT::ExpiredSignature
+		logger.error("JWT Signature expired");
+		return nil
 	end
 
 	def signed_in_editor?

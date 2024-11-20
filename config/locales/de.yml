@@ -4,6 +4,7 @@ de:
   columnsDisplay: "Spalten konfigurieren"
   filter: "Filter"
   add: "%{name} hinzufügen"
+  login: "Anmelden"
   attachments:
     one: "%{count} Anhang"
     other: "%{count} Anhänge"
