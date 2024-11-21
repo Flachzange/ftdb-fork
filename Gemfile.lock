@@ -315,7 +315,7 @@ DEPENDENCIES
   pg
   puma
   rack-mini-profiler
-  rails (~> 7.1)
+  rails (~> 7.2)
   rondo_form
   rspec-rails
   rswag-api
