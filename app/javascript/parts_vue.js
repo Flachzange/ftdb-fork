@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
 					{ label: i18n.t('part.weight'), field: 'part_group.weight', type: 'number', hidden: hidden_columns['part_group.weight'], formatFn: weight => weight?.toLocaleString() },
 					{ label: i18n.t('part.colors'), field: 'colors', sortable: false, hidden: hidden_columns['colors'], filterOptions: {enabled: initialFiltersEnabled, filterDropdownItems: colors.map(color => ({value: color, text: i18n.t(color, {scope: "colors"})})).sort((a, b) => {return a.text.localeCompare(b.text)})} },
 					{ label: i18n.t('part.language'), field: 'language', hidden: hidden_columns['language'], formatFn: lang => lang != null ? i18n.t(lang, {scope: "languages"}) : null, filterOptions: {enabled: initialFiltersEnabled, filterDropdownItems: languages.map(lang => ({value: lang, text: i18n.t(lang, {scope: "languages"})})).sort((a, b) => {return a.text.localeCompare(b.text)})} },
-					... username || true ? [{ label: i18n.t('part.articleCounts'), field: 'articleCounts', sortable: false, hidden: hidden_columns['articleCounts'] }] : [],
+					... username ? [{ label: i18n.t('part.articleCounts'), field: 'articleCounts', sortable: false, hidden: hidden_columns['articleCounts'] }] : [],
 				],
 				searchOptions: {
 					enabled: true,
