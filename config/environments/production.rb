@@ -103,5 +103,5 @@ Rails.application.configure do
   # Skip DNS rebinding protection for the default health check endpoint.
   # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 
-  config.jwt_public_key = OpenSSL::PKey.read(Base64.decode64(ENV.fetch("JWT_PUBLIC_KEY")))
+  config.jwt_public_key = ENV.has_key?("JWT_PUBLIC_KEY") ? OpenSSL::PKey.read(Base64.decode64(ENV.fetch("JWT_PUBLIC_KEY"))) : nil
 end
