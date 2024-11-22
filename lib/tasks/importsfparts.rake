@@ -2,6 +2,7 @@ namespace :db do
 	desc "Import SFParts."
 
 	task :importsfpartscsv => :environment do
+		require 'open-uri'
 		require 'csv'
 		#require 'pry'
 
