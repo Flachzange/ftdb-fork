@@ -1,4 +1,4 @@
-<div id="app" data-category="<%= category&.id %>" data-colors="<%=Part::COLORS.to_json%>" data-languages="<%=Part::LANGUAGES.to_json%>" data-user="<%= get_user&.username %>">
+<div id="app" data-category="<%= category&.id %>" data-colors="<%=Part::COLORS.to_json%>" data-languages="<%=Part::LANGUAGES.to_json%>" data-user="<%= @user&.username %>">
 	<vue-good-table ref="part-table" :columns="columns" :rows="data.content" :total-rows="data.totalElements" mode="remote" :search-options="searchOptions" :sort-options="{initialSortBy: sortOptions}" v-on:search="search" :pagination-options="paginationOptions" v-on:page-change="onPageChange" :is-loading="isLoading" v-on:per-page-change="onPerPageChange" v-on:sort-change="onSortChange" v-on:column-filter="onColumnFilter" :group-options="{enabled: !category}">
 		<template #table-actions>
 			<div class="btn-group" role="group">
@@ -28,9 +28,7 @@
 			<%= render "parts/image" %>
 			<%= render "parts/title" %>
 			<%= render "parts/color" %>
-			<span v-if="props.column.field == 'articleCounts'">
-				<input type="number" v-bind:id="props.row.ftdb30TicketNumber" v-model="articleCounts[props.row.ftdb30TicketNumber]" min="0" max="999" title="<%=t('part.articleCountsDesc')%>">
-			</span>
+			<%= render "parts/articlecounts" %>
 		</template>
 		<template #emptystate>
 			<%= t(:noparts, scope: :category) %>

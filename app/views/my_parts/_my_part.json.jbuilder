@@ -1,4 +1,4 @@
+json.partial! 'parts/part', part: my_part.part
 json.my_part do
-	json.partial! 'parts/part', part: my_part.part
+	json.count my_part.count
 end
-json.count my_part.count

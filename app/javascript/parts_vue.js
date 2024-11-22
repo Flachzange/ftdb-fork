@@ -50,21 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				isLoading: true,
 				lastSearchTerm: url.searchParams.get("keyword") || url.searchParams.get("fulltext")?.replace(/["]+/g, '') || "",
 				category: parseInt(document.getElementById('app').dataset.category) || undefined,
-				articleCounts: JSON.parse(getLocalStorage('articleCounts', "{}")),
 				filtersEnabled: initialFiltersEnabled,
-			}
-		},
-		watch: {
-			articleCounts: {
-				handler(newValue, oldValue) {
-					Object.keys(newValue).forEach(nr => {
-						if (newValue[nr] === 0) {
-							delete newValue[nr]
-						}
-					});
-					window.localStorage.setItem('articleCounts', JSON.stringify(newValue));
-				},
-				deep: true
 			}
 		},
 		mounted() {
@@ -186,6 +172,9 @@ document.addEventListener('DOMContentLoaded', () => {
 			},
 			getColorFg(color) {
 				return COLOR_MAP[color]?.fg || "#fff";
+			},
+			articleCountsChanged(event) {
+				fetch('/my_parts', {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({my_part: {part_id: event.target.id, count: event.target.value}})});
 			},
 		},
 	});

@@ -14,7 +14,7 @@ module ApplicationHelper
 	end
 
 	def edit_allowed?
-		get_user&.group == :editor || get_user&.group == :admin
+		@user&.group == :editor || @user&.group == :admin
 	end
 
 	def map_group(jwt_payload)
@@ -49,7 +49,7 @@ module ApplicationHelper
 	end
 
 	def signed_in_user?
-		if get_user.nil?
+		if @user.nil?
 			head :unauthorized
 		end
 	end

@@ -17,7 +17,7 @@
 			<div class="container-fluid">
 				<%= link_to image_tag("/logo.png", alt: "ft db 4.0 logo"), root_path, class: "navbar-brand" %>
 				<ul class="navbar-nav mb-2 mb-lg-0">
-					<% if !get_user.nil? %>
+					<% if !@user.nil? %>
 						<li class="nav-item">
 							<%= link_to t('nav.myparts'), my_parts_path, class: "nav-link" + (params[:controller] == "my_parts" ? ' active' : '')  %>
 						</li>
@@ -40,11 +40,11 @@
 						</li>
 					<% end %>
 				</ol>
-				<% if get_user %>
+				<% if @user %>
 					<div class="navbar-brand">
 						<small>
 							<i class="bi bi-person-circle"></i>
-							<%= get_user.username %>
+							<%= @user.username %>
 						</small>
 					</div>
 				<% else %>
