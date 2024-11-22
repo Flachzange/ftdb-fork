@@ -54,7 +54,8 @@ de:
   part_list_entry:
     amount: "Anzahl"
   nav:
-    about: "Impressum"
+    about: "Danksagungen"
+    legal_notice: "Impressum"
     home: "Einzelteile"
     myparts: "Meine Teile"
   delete:

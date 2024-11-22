@@ -76,8 +76,9 @@
     },
     "login": "Anmelden",
     "nav": {
-      "about": "Impressum",
+      "about": "Danksagungen",
       "home": "Einzelteile",
+      "legal_notice": "Impressum",
       "myparts": "Meine Teile"
     },
     "new": "Neuer Artikel",

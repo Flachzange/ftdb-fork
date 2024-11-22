@@ -73,6 +73,11 @@
 	<hr>
 	<ul class="nav">
 		<li class="nav-item">
+			<a class="nav-link" href="https://ftcommunity.de/fans/verein/impressum/">
+				<%= t("nav.legal_notice") %>
+			</a>
+		</li>
+		<li class="nav-item">
 			<%= link_to t("nav.about"), about_path, class: "nav-link" + (params[:controller] == "application" && params[:action] == "about" ? ' active' : '') %>
 		</li>
 		<li class="nav-item">
