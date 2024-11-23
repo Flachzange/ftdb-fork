@@ -4,7 +4,7 @@ class MyPartsController < ApplicationController
 
 	def index
 		my_parts = {}
-		@user&.my_parts.each do |my_part|
+		@user&.my_parts.includes(part: [:hist_numbers, part_group: [:category], part_list: [item: [:hist_numbers, part_group: [:category]]]]).each do |my_part|
 			if my_part.part.part_list.size == 0
 				# Einzelteil
 				if !my_parts.has_key? my_part.part.id

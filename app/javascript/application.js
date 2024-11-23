@@ -199,9 +199,11 @@ if (username && articleCounts != null) {
 			Object.entries(articleCounts).forEach(entry => {
 				const [ftdb30TicketNumber, count] = entry;
 				console.log("Saving to database", ftdb30TicketNumber, count);
-				fetch('/my_parts', {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({my_part: {part_ftdb30TicketNumber: ftdb30TicketNumber, count: count}})}).then(response => response.json()).then(create => {
-					console.log("create myparts", create);
-				});
+				(async () => {
+					await fetch('/my_parts', {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({my_part: {part_ftdb30TicketNumber: ftdb30TicketNumber, count: count}})}).then(response => response.json()).then(create => {
+						console.log("create myparts", create.id);
+					});
+				})();
 			});
 		}
 	});
