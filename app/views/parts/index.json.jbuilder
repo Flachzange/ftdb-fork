@@ -3,7 +3,7 @@ json.content do
 		json.partial! 'part', part: part
 		if @user
 			json.my_part do
-				json.count @user.my_parts.where(:part => part.id).first&.count
+				json.count @my_parts.select{|p| p.id == part.id}.first&.count
 			end
 		end
 	end

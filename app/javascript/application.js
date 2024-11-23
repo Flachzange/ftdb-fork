@@ -188,23 +188,26 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 import "./controllers"
 
-// copy local storage my_parts to server
-const username = document.getElementById('app').dataset.user;
-const articleCounts = JSON.parse(getLocalStorage('articleCounts', null))
-if (username && articleCounts != null) {
-	// valid user & part still saved in local storage
-	fetch('/my_parts', {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
-		if (data.length === 0) {
-			// no parts service side yet => transfer
-			Object.entries(articleCounts).forEach(entry => {
-				const [ftdb30TicketNumber, count] = entry;
-				console.log("Saving to database", ftdb30TicketNumber, count);
-				(async () => {
-					await fetch('/my_parts', {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({my_part: {part_ftdb30TicketNumber: ftdb30TicketNumber, count: count}})}).then(response => response.json()).then(create => {
-						console.log("create myparts", create.id);
-					});
-				})();
-			});
-		}
-	});
+if (!getLocalStorage('articleCountsMigrated', false)) {
+	// copy local storage my_parts to server
+	const username = document.getElementById('app').dataset.user;
+	const articleCounts = JSON.parse(getLocalStorage('articleCounts', null))
+	if (username && articleCounts != null) {
+		// valid user & part still saved in local storage
+		fetch('/my_parts', {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
+			if (data.length === 0) {
+				// no parts service side yet => transfer
+				Object.entries(articleCounts).forEach(entry => {
+					const [ftdb30TicketNumber, count] = entry;
+					console.log("Saving to database", ftdb30TicketNumber, count);
+					(async () => {
+						await fetch('/my_parts', {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({my_part: {part_ftdb30TicketNumber: ftdb30TicketNumber, count: count}})}).then(response => response.json()).then(create => {
+							console.log("create myparts", create.id);
+						});
+					})();
+				});
+			}
+		});
+	}
+	window.localStorage.setItem('articleCountsMigrated', true);
 }
