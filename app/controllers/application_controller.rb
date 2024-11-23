@@ -1,4 +1,5 @@
 class ApplicationController < ActionController::Base
+	include ApplicationHelper
 	protect_from_forgery unless: -> { request.format.json? }
 	before_action :set_user
 

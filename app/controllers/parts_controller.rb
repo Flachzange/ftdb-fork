@@ -1,5 +1,4 @@
 class PartsController < ApplicationController
-	include ApplicationHelper
 	before_action :signed_in_editor?,  only: [:create, :update, :destroy]
 
 	def index
