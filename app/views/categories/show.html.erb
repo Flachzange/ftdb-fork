@@ -9,8 +9,10 @@
 		</div>
 		<div class="col-lg-1">
 			<div class="btn-group float-end" role="group">
-				<%= link_to({controller: "parts", action: "newpartgroup", part_id: @category.id}, class: "btn btn-success", title: t(:new)) do %>
-					<i class="bi bi-file-earmark-plus"></i>
+				<% if edit_allowed? %>
+					<%= link_to({controller: "parts", action: "newpartgroup", part_id: @category.id}, class: "btn btn-success", title: t(:new)) do %>
+						<i class="bi bi-file-earmark-plus"></i>
+					<% end %>
 				<% end %>
 			</div>
 		</div>

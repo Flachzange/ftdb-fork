@@ -1,5 +1,5 @@
 class PartsController < ApplicationController
-	before_action :signed_in_editor?,  only: [:create, :update, :destroy]
+	before_action :signed_in_editor?,  only: [:create, :update, :destroy, :newpartgroup]
 
 	def index
 		respond_to do |format|

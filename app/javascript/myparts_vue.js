@@ -28,19 +28,15 @@ document.addEventListener('DOMContentLoaded', () => {
 				},
 				sortOptions: {field: 'part.current_number', type: 'asc'},
 				myparts: {},
-				fetchCount: 0,
+				isLoading: true,
 			}
-		},
-		computed: {
-			isLoading() {
-				return this.fetchCount > 0
-			},
 		},
 		created() {
 			const url = new URL(window.location.href);
 			url.pathname = `/my_parts`
 			fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
 				this.rows = data;
+				this.isLoading = false;
 			});
 		},
 		methods: {
