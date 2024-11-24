@@ -34,7 +34,7 @@
 			<%= t(:noparts, scope: :category) %>
 		</template>
 		<template #table-header-row="props">
-			<a :href='"categories.php?id=" + props.row.children[0].part_group.category.sfpartsid' :data-orighref='"categories.php?id=" + props.row.children[0].part_group.category.sfpartsid' class="catlink link-dark" >
+			<a :href='"categories.php?id=" + props.row.children[0].part_group.category.sfpartsid + "&keyword=" + this.lastSearchTerm' class="link-dark" >
 				{{props.row.label}}
 			</a>
 		</template>
