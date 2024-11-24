@@ -66,6 +66,8 @@ paths:
                           type: string
                         color2:
                           type: string
+                        color3:
+                          type: string
                         colors:
                           type: array
                           items:
@@ -137,6 +139,8 @@ paths:
                       type: string
                     color2:
                       type: string
+                    color3:
+                      type: string
                     colors:
                       type: array
                       items:
@@ -205,6 +209,8 @@ paths:
                       type: string
                     color2:
                       type: string
+                    color3:
+                      type: string
                     colors:
                       type: array
                       items:
@@ -270,6 +276,8 @@ paths:
                     color1:
                       type: string
                     color2:
+                      type: string
+                    color3:
                       type: string
                     colors:
                       type: array

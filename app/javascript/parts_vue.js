@@ -30,6 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
 					{ label: i18n.t('part.weight'), field: 'part_group.weight', type: 'number', hidden: hidden_columns['part_group.weight'], formatFn: weight => weight?.toLocaleString() },
 					{ label: i18n.t('part.colors'), field: 'colors', sortable: false, hidden: hidden_columns['colors'], filterOptions: {enabled: initialFiltersEnabled, filterDropdownItems: colors.map(color => ({value: color, text: i18n.t(color, {scope: "colors"})})).sort((a, b) => {return a.text.localeCompare(b.text)})} },
 					{ label: i18n.t('part.language'), field: 'language', hidden: hidden_columns['language'], formatFn: lang => lang != null ? i18n.t(lang, {scope: "languages"}) : null, filterOptions: {enabled: initialFiltersEnabled, filterDropdownItems: languages.map(lang => ({value: lang, text: i18n.t(lang, {scope: "languages"})})).sort((a, b) => {return a.text.localeCompare(b.text)})} },
+					{ label: i18n.t('part.length'), field: 'part_group.length', type: 'number', hidden: hidden_columns['part_group.length'], formatFn: length => length?.toLocaleString() },
 					... username ? [{ label: i18n.t('part.articleCounts'), field: 'articleCounts', sortable: false, hidden: hidden_columns['articleCounts'] }] : [],
 				],
 				searchOptions: {
@@ -96,6 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
 								children: contentByCat[key],
 							}));
 							this.data = {...res, content: content};
+							console.log(this.data);
 						} else {
 							this.data = res;
 						}
@@ -146,7 +148,7 @@ document.addEventListener('DOMContentLoaded', () => {
 							const blob = new Blob([csv], {type: "text/plain;charset=utf-8"});
 							saveAs(blob, "parts_export.csv");
 						}
-					}, {expandArrayObjects: true, emptyFieldValue: '', keys: ['id', {field: 'current_number', title: 'number'}, {field: 'part_group.title', title: 'title'}, {field: 'part_group.category.full_title', title: 'category'}, 'year', 'color1', 'color2', 'color3', 'language', 'remarks', {field: 'part_group.weight', title: 'weight'}, {field: 'part_group.remarks', title: 'remarks (Group)'}]});
+					}, {expandArrayObjects: true, emptyFieldValue: '', keys: ['id', {field: 'current_number', title: 'number'}, {field: 'part_group.title', title: 'title'}, {field: 'part_group.category.full_title', title: 'category'}, 'year', 'color1', 'color2', 'color3', 'language', 'remarks', {field: 'part_group.weight', title: 'weight'}, {field: 'part_group.length', title: 'length'}, {field: 'part_group.remarks', title: 'remarks (Group)'}]});
 				});
 			},
 			toggleFilters() {

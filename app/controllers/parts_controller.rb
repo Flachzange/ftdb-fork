@@ -51,6 +51,7 @@ class PartsController < ApplicationController
 					when "remarks" then "parts.remarks"
 					when "part_group.title" then "part_groups.title"
 					when "part_group.weight" then "part_groups.weight"
+					when "part_group.length" then "part_groups.length"
 					when "part_group.remarks" then "part_groups.remarks"
 					else params[:sortBy0] || "parts.id"
 				end
@@ -176,6 +177,6 @@ class PartsController < ApplicationController
 
 	private
 		def part_params
-			params.require(:part).permit(:year, :color1, :color2, :color3, :language, :remarks, :image, hist_numbers_attributes: [:id, :number, :year, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id], part_group_attributes: [:id, :title, :weight, :remarks, :category_id])
+			params.require(:part).permit(:year, :color1, :color2, :color3, :language, :remarks, :image, hist_numbers_attributes: [:id, :number, :year, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id], part_group_attributes: [:id, :title, :weight, :remarks, :category_id, :length])
 		end
 end

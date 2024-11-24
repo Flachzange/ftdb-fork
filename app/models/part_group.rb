@@ -10,6 +10,7 @@
 #  category_id :integer
 #  created_at  :datetime         not null
 #  updated_at  :datetime         not null
+#  length      :float
 #
 class PartGroup < ApplicationRecord
 	belongs_to :category

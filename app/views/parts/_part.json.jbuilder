@@ -17,6 +17,7 @@ json.part_group do
 	json.title part.part_group.title
 	json.remarks part.part_group.remarks
 	json.weight part.part_group.weight
+	json.length part.part_group.length
 	json.category do
 		json.sfpartsid part.part_group.category&.sfpartsid
 		json.full_title part.part_group.category&.full_title

@@ -56,6 +56,7 @@
 				<%= render "item", key: t("part.language"), value: t(@part.language, scope: "languages") %>
 				<%= render "item", key: t("part.year"), value: @part.year.to_s %>
 				<%= render "item", key: t("part.weight"), value: number_to_human(@part.part_group.weight, units: { unit: "g", thousand: "kg" }) %>
+				<%= render "item", key: t("part.length"), value: number_to_human(@part.part_group.length, units: { unit: "mm", thousand: "m" }) %>
 			</div>
 		</div>
 		<div class="col-lg-4">

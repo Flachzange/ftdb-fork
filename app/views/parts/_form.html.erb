@@ -63,8 +63,16 @@
 
 				<div class="mb-3">
 					<%= grpform.label t('part.sharedGroup', name: t('part.weight')), class: "form-label" %><br>
-					<%= grpform.text_field :weight, class: "form-control" %>
+					<%= grpform.number_field :weight, class: "form-control" %>
 					<% part.errors.full_messages_for('part_group.weight').each do |message| %>
+						<div class="text-danger"><%= message %></div>
+					<% end %>
+				</div>
+
+				<div class="mb-3">
+					<%= grpform.label t('part.sharedGroup', name: t('part.length')), class: "form-label" %><br>
+					<%= grpform.number_field :length, class: "form-control", step: 0.1 %>
+					<% part.errors.full_messages_for('part_group.length').each do |message| %>
 						<div class="text-danger"><%= message %></div>
 					<% end %>
 				</div>
