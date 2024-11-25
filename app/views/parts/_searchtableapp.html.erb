@@ -14,11 +14,9 @@
 					</button>
 					<ul class="dropdown-menu" style="top: auto; left: auto;" aria-labelledby="selectColumsDropdown">
 						<li v-for="(column, index) in columns" :key="index">
-							<div v-if='column.hidden !== undefined'>
-								<a href="#" class="dropdown-item small" tabIndex="-1" @click.prevent="toggleColumn(index, $event)">
-									<input :checked="!column.hidden" type="checkbox" style="pointer-events: none;"/>&nbsp;{{column.label}}
-								</a>
-							</div>
+							<a href="#" class="dropdown-item small" tabIndex="-1" @click.prevent="toggleColumn(index, $event)">
+								<input :checked="!column.hidden" type="checkbox" style="pointer-events: none;"/>&nbsp;{{column.label}}
+							</a>
 						</li>
 					</ul>
 				</div>
