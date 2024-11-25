@@ -58,7 +58,7 @@ class PartsController < ApplicationController
 				@parts = parts.order("#{sortBy0} #{params[:sortAsc0] == 'false' ? 'DESC' : 'ASC'}")
 				@totalElements = @parts.count
 				if @user
-					@my_parts = @user.my_parts.includes(:part).where(:part => {id: @parts.ids})
+					@my_parts = @user.my_parts.includes(:part).where(:part => {id: @parts.pluck(:id)})
 				end
 			end
 		end
