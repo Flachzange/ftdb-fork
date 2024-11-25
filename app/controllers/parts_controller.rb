@@ -46,7 +46,9 @@ class PartsController < ApplicationController
 				if !params[:category].blank?
 					parts = parts.where(:part_groups => {:categories => {:id => Category.find_by_id(params[:category]).all_categories}})
 				end
-				parts = parts.paginate(page: params[:page], per_page: params[:size])
+				if params[:size].to_i > 0
+					parts = parts.paginate(page: params[:page], per_page: params[:size])
+				end
 				sortBy0 = case params[:sortBy0]
 					when "remarks" then "parts.remarks"
 					when "part_group.title" then "part_groups.title"
