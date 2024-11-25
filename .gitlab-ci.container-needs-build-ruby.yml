@@ -1,0 +1,9 @@
+include:
+  # this defines a step 'build_push_container' in the stage 'container'
+  - project: 'intern/ci-kit/docker-builder'
+    file: 'docker-builder.yml'
+
+build_push_container:
+  needs:
+    - pipeline: $PARENT_PIPELINE_ID
+      job: build-ruby
