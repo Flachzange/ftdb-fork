@@ -1,0 +1,8 @@
+:80 {
+    reverse_proxy app:80
+    handle_errors {
+        root * /srv/app
+    file_server
+        respond "Not found, falling back to local server" 404
+    }
+}
