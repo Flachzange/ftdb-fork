@@ -209,6 +209,6 @@ if (!getLocalStorage('articleCountsMigrated', false)) {
 				});
 			}
 		});
+		window.localStorage.setItem('articleCountsMigrated', true);
 	}
-	window.localStorage.setItem('articleCountsMigrated', true);
 }

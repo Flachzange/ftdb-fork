@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		data() {
 			const url = new URL(window.location);
 			const rowsPerPage = parseInt(getLocalStorage('parts_row_num', '20'));
-			const initialSort = JSON.parse(getLocalStorage("parts_sort", '{"field": "current_number", "type": "asc"}'));
+			const initialSort = JSON.parse(getLocalStorage("parts_sort", '{"field": "part_group.title", "type": "asc"}'));
 			const initialFiltersEnabled = getLocalStorage('parts_filters_enabled', 'false') === 'true';
 			const hidden_columns = getPartListHiddenColums();
 			const colors = JSON.parse(document.getElementById('app').dataset.colors);
@@ -97,7 +97,6 @@ document.addEventListener('DOMContentLoaded', () => {
 								children: contentByCat[key],
 							}));
 							this.data = {...res, content: content};
-							console.log(this.data);
 						} else {
 							this.data = res;
 						}
