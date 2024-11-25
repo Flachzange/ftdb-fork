@@ -34,7 +34,7 @@ window.getLocalStorage = (key, defaultValue) => {
 window.getPartListHiddenColums = () => {
 	return {
 		...{
-			'hist_numbers': true,
+			'current_number': true,
 			'remarks': true,
 			'part_group.remarks': true,
 			'remarks': true,
