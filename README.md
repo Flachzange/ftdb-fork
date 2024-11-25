@@ -28,3 +28,7 @@ yarn install --check-files --frozen-lockfile
 ./bin/rails db:migrate
 bundle exec rake assets:precompile
 ```
+
+## License
+
+[MIT License](https://opensource.org/licenses/MIT).
