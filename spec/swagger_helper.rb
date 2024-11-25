@@ -24,10 +24,10 @@ RSpec.configure do |config|
       paths: {},
       servers: [
         {
-          url: 'https://ftdb.vontaene.de',
+          url: 'https://ft-datenbank.de',
           variables: {
             defaultHost: {
-		    default: 'ftdb.vontaene.de'
+		    default: 'ft-datenbank.de'
             }
           }
         }
