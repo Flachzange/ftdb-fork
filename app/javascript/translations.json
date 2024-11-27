@@ -51,6 +51,7 @@
         "color_uniq": "Farbe bereits gesetzt",
         "file_type": "kein erlaubtes Dateiformat",
         "greater_than_or_equal_to": "muss größer oder gleich %{count} sein",
+        "hist_num_uniqueness": "Es gibt bereits diese Artikelnummer/Jahr Kombination",
         "not_a_number": "ist keine Zahl",
         "required": "erforderlich"
       }
