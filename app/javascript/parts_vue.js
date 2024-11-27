@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		data() {
 			const url = new URL(window.location);
 			const rowsPerPage = parseInt(getLocalStorage('parts_row_num', '20'));
-			const initialSort = JSON.parse(getLocalStorage("parts_sort", '{"field": "part_group.title", "type": "asc"}'));
+			const initialSort = JSON.parse(getLocalStorage("parts_sort", '{"field": "year", "type": "desc"}'));
 			const initialFiltersEnabled = getLocalStorage('parts_filters_enabled', 'false') === 'true';
 			const hidden_columns = getPartListHiddenColums();
 			const colors = JSON.parse(document.getElementById('app').dataset.colors);
@@ -25,6 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
 					{ label: i18n.t('part.title'), field: 'part_group.title', filterOptions: {enabled: initialFiltersEnabled} },
 					{ label: i18n.t('part.current_number'), field: 'current_number', filterOptions: {enabled: initialFiltersEnabled}, type: 'number', hidden: hidden_columns['current_number'] },
 					{ label: i18n.t('part.hist_numbers', { count: 2 }), field: 'hist_numbers', sortable: false, hidden: hidden_columns['hist_numbers'], formatFn: (artvar) => artvar.filter(el => el.number).map(el => `${el.number} (${el.year})`).join(", ") },
+					{ label: i18n.t('part.year'), field: 'year', type: 'number', hidden: hidden_columns['year'] },
 					{ label: i18n.t('part.remarks'), field: 'remarks', width: '50ch', filterOptions: {enabled: initialFiltersEnabled}, hidden: hidden_columns['remarks']},
 					{ label: i18n.t('part_group.remarks'), field: 'part_group.remarks', width: '50ch', filterOptions: {enabled: initialFiltersEnabled}, hidden: hidden_columns['part_group.remarks']},
 					{ label: i18n.t('part.weight'), field: 'part_group.weight', type: 'number', hidden: hidden_columns['part_group.weight'], formatFn: weight => weight?.toLocaleString() },

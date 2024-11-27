@@ -11,6 +11,7 @@ RSpec.describe 'api/parts', type: :request do
 			color3: { type: :string },
 			colors: { type: :array, items: { type: 'string' } },
 			language: { type: :string },
+			year: { type: :integer },
 			sfpartsid: { type: :string },
 			hist_numbers: { type: :array, items: { type: 'object',
 				properties: {
@@ -23,6 +24,7 @@ RSpec.describe 'api/parts', type: :request do
 				title: { type: :string },
 				remarks: { type: :string },
 				weight: { type: :number },
+				length: { type: :number },
 				category: { type: :object, properties: {
 					full_title: { type: :string },
 				}}

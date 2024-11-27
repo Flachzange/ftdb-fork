@@ -51,6 +51,7 @@ class PartsController < ApplicationController
 				end
 				sortBy0 = case params[:sortBy0]
 					when "remarks" then "parts.remarks"
+					when "year" then "parts.year"
 					when "part_group.title" then "part_groups.title"
 					when "part_group.weight" then "part_groups.weight"
 					when "part_group.length" then "part_groups.length"

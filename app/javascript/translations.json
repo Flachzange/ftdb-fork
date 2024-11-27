@@ -88,7 +88,7 @@
       "articleCountsDesc": "Anzahl im Bestand",
       "color1": "Hauptfarbe",
       "color2": "Zweitfarbe",
-      "color3": "Farbe drei",
+      "color3": "Drittfarbe",
       "colors": "Farbe",
       "contained": "Enthalten in",
       "current_number": "Aktuelle Nummer",
@@ -113,7 +113,7 @@
       "variants": "Varianten",
       "variants_of": "Varianten %{name}",
       "weight": "Gewicht (g)",
-      "year": "Jahr"
+      "year": "Erscheinungsjahr"
     },
     "part_group": {
       "remarks": "Beschreibung (Gruppe)"

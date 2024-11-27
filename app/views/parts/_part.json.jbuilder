@@ -5,6 +5,7 @@ json.color2 part.color2
 json.color3 part.color3
 json.colors part.colors
 json.language part.language
+json.year part.year
 json.sfpartsid part.sfpartsid
 json.hist_numbers do
 	json.array! part.hist_numbers do |histnum|

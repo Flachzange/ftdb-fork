@@ -73,7 +73,11 @@ class Part < ApplicationRecord
 	end
 
 	def update_number
-		self.current_number = self.hist_numbers.last&.number
+		self.current_number = self.hist_numbers.last&.number # assuming always in past, so current is last
+	end
+
+	def update_year
+		self.year = self.hist_numbers.first&.year
 	end
 
 	def colors
@@ -98,6 +102,7 @@ class Part < ApplicationRecord
 	private
 		def before_save
 			update_number
+			update_year
 			if self.image.nil?
 				# if only one image attached set this as default
 				images = self.attachments.filter { |att| att.file.content_type.starts_with?('image/')}

@@ -28,7 +28,7 @@ de:
       other: "Artikelnummern"
     color1: "Hauptfarbe"
     color2: "Zweitfarbe"
-    color3: "Farbe drei"
+    color3: "Drittfarbe"
     colors: "Farbe"
     language: "Sprache"
     length: "Länge"
@@ -38,7 +38,7 @@ de:
     contained: "Enthalten in"
     part_list: "Stückliste"
     remarks: "Beschreibung"
-    year: "Jahr"
+    year: "Erscheinungsjahr"
     search:
       title: "Teilesuche"
       description: "Suche in Name, Artikelnummern und Beschreibungen"
