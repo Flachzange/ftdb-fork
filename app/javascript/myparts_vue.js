@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	const app = createApp({
 		data() {
 			const hidden_columns = getPartListHiddenColums();
+			const rowsPerPage = parseInt(getLocalStorage('parts_row_num', '20'));
 			return {
 				rows: [],
 				columns: [
@@ -31,6 +32,14 @@ document.addEventListener('DOMContentLoaded', () => {
 				sortOptions: {field: 'current_number', type: 'asc'},
 				myparts: {},
 				isLoading: true,
+				paginationOptions: {
+					enabled: true,
+					perPage: rowsPerPage,
+					mode: 'pages',
+					dropdownAllowAll: false,
+					jumpFirstOrLast: true,
+					perPageDropdown: [10, 20, 50, 100],
+				},
 			}
 		},
 		created() {
@@ -66,6 +75,9 @@ document.addEventListener('DOMContentLoaded', () => {
 			},
 			getColorFg(color) {
 				return COLOR_MAP[color]?.fg || "#fff";
+			},
+			onPerPageChange(params) {
+				window.localStorage.setItem('parts_row_num', params.currentPerPage);
 			},
 		},
 	});
