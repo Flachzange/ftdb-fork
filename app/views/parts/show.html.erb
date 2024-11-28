@@ -102,7 +102,7 @@
 								</button>
 							</h2>
 							<div id="collapsePartList" class="accordion-collapse collapse show" aria-labelledby="headingPartList" data-bs-parent="#accordionPartsShow">
-								<vue-good-table styleClass="accordion-body" :columns="part_list_columns" :rows="part_list_rows" :search-options="searchOptions" :sort-options="{initialSortBy: sortOptions}">
+								<vue-good-table styleClass="accordion-body" :columns="part_list_columns" :rows="part_list_rows" :search-options="searchOptions" :sort-options="{initialSortBy: sortOptions}" :select-options="{enabled: true, selectionText: '<%= t(:partsSelected) %>', clearSelectionText: '<%= t(:clear) %>'}">
 									<template #table-actions>
 										<div class="btn-group" role="group">
 											<button type="button" class="btn btn-default btn-sm" @click="downloadPartListCsv" title="<%= t(:csvExport) %>">

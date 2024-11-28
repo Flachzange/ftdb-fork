@@ -18,6 +18,7 @@
       "one": "Kategorie",
       "other": "Kategorien"
     },
+    "clear": "löschen",
     "colors": {
       "black": "schwarz",
       "blue": "blau",
@@ -127,6 +128,7 @@
     "part_list_entry": {
       "amount": "Anzahl"
     },
+    "partsSelected": "Artikel ausgewählt",
     "provider_search_link": "%{name} bei %{provider}",
     "save": "Speichern",
     "titlehelp": "Hier klicken um Details zu diesem Artikel anzuzeigen."

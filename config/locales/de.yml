@@ -1,6 +1,8 @@
 de:
   back: "Zurück"
+  clear: "löschen"
   csvExport: "CSV Herunterladen"
+  partsSelected: "Artikel ausgewählt"
   columnsDisplay: "Spalten konfigurieren"
   filter: "Filter"
   add: "%{name} hinzufügen"
