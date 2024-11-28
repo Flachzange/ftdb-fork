@@ -21,8 +21,6 @@ de:
     one: 'Einzelteil'
     other: 'Einzelteile'
     title: "Name"
-    title:
-      help: "Hier klicken um Details zu diesem Artikel anzuzeigen."
     image: "Bild"
     current_number: "Aktuelle Nummer"
     hist_numbers:
@@ -98,6 +96,7 @@ de:
   provider_search_link: "%{name} bei %{provider}"
   save: "Speichern"
   cancel: "Abbrechen"
+  titlehelp: "Hier klicken um Details zu diesem Artikel anzuzeigen."
   errors:
     format: "%{message}"
     messages:

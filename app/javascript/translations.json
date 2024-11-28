@@ -110,9 +110,7 @@
         "title": "Teilesuche"
       },
       "sharedGroup": "%{name} (Geteilt für alle varianten)",
-      "title": {
-        "help": "Hier klicken um Details zu diesem Artikel anzuzeigen."
-      },
+      "title": "Name",
       "variants": "Varianten",
       "variants_of": "Varianten %{name}",
       "weight": "Gewicht (g)",
@@ -130,6 +128,7 @@
       "amount": "Anzahl"
     },
     "provider_search_link": "%{name} bei %{provider}",
-    "save": "Speichern"
+    "save": "Speichern",
+    "titlehelp": "Hier klicken um Details zu diesem Artikel anzuzeigen."
   }
 }
