@@ -1,5 +1,5 @@
 <span v-if="props.column.field == 'part_group.title'">
-	<a :href='props.row.ftdb30TicketNumber ? "/ft-article/" + props.row.ftdb30TicketNumber : "/parts/" + props.row.id' @mouseover='showPartsPopover(props.row.id)' @mouseleave='hidePartsPopover()'>
+	<a :href='props.row.ftdb30TicketNumber ? "/ft-article/" + props.row.ftdb30TicketNumber : "/parts/" + props.row.id' @mouseover='showPartsPopover(props.row.id)' @mouseleave='hidePartsPopover()' title="<%=t('part.title.help')%>">
 		{{props.row.part_group.title}}
 	</a>
 </span>

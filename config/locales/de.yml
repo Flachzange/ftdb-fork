@@ -21,6 +21,8 @@ de:
     one: 'Einzelteil'
     other: 'Einzelteile'
     title: "Name"
+    title:
+      help: "Hier klicken um Details zu diesem Artikel anzuzeigen."
     image: "Bild"
     current_number: "Aktuelle Nummer"
     hist_numbers:
