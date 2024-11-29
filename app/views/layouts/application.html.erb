@@ -40,6 +40,7 @@
 						</li>
 					<% end %>
 				</ol>
+				<div class="vr me-2"></div>
 				<% if @user %>
 					<div class="navbar-brand">
 						<small>
@@ -55,9 +56,13 @@
 						</small>
 					</a>
 				<% end %>
-				<% if params[:controller] != "parts" and params[:action] != "index" %>
-					<%= link_to t(:back), root_path, class: "nav-link float-end me-2", :onclick => "if (history.length > 2) {history.back(); return false;}" %>
-				<% end %>
+				<div class="vr me-2"></div>
+				<div class="flex-column">
+					<% if params[:controller] != "parts" or params[:action] != "index" %>
+						<%= link_to t(:back), root_path, class: "nav-link float-end me-2 align-items-start", :onclick => "if (history.length > 2) {history.back(); return false;}" %>
+					<% end %>
+					<%= link_to image_tag("/ftclogo.png", alt: "ftc logo"), "https://ftcommunity.de/", class: "nav-link align-items-end" %>
+				</div>
 			</nav>
 		</div>
 		<% flash.each do |type, msg| %>

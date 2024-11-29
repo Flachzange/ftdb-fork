@@ -98,7 +98,7 @@ de:
   provider_search_link: "%{name} bei %{provider}"
   save: "Speichern"
   cancel: "Abbrechen"
-  loginhelp: "Melde dich mit deinem ftc-Login an um deinen Teilebestand zu verwalten."
+  loginhelp: "Melde dich mit deinem ftc-Kondo an um deinen Teilebestand zu verwalten."
   titlehelp: "Hier klicken um Details zu diesem Artikel anzuzeigen."
   errors:
     format: "%{message}"
