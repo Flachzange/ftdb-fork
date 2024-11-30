@@ -51,6 +51,11 @@ document.addEventListener('DOMContentLoaded', () => {
 			});
 		},
 		methods: {
+			toggleColumn(index, event) {
+				this.columns[index].hidden = !this.columns[index].hidden;
+				const hidden_columns = this.columns.reduce((acc, col) => {acc[col.field] = !!col.hidden; return acc;}, {});
+				window.localStorage.setItem('parts_hidden_columns', JSON.stringify(hidden_columns));
+			},
 			downloadCsv() {
 				csvConverter.json2csv(this.rows, (err, csv) => {
 					if (err) {
