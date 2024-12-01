@@ -108,6 +108,7 @@
 											<button type="button" class="btn btn-default btn-sm" @click="downloadPartListCsv" title="<%= t(:csvExport) %>">
 												<i class="bi bi-download"></i>
 											</button>
+											<%= render "show_columns_toggle" %>
 										</div>
 									</template>
 									<template #table-row="props">
@@ -157,6 +158,7 @@
 											<button type="button" class="btn btn-default btn-sm" @click="downloadVariantsCsv" title="<%= t(:csvExport) %>">
 												<i class="bi bi-download"></i>
 											</button>
+											<%= render "show_columns_toggle" %>
 										</div>
 									</template>
 									<template #table-row="props">
@@ -182,6 +184,7 @@
 											<button type="button" class="btn btn-default btn-sm" @click="downloadContainedCsv" title="<%= t(:csvExport) %>">
 												<i class="bi bi-download"></i>
 											</button>
+											<%= render "show_columns_toggle" %>
 										</div>
 									</template>
 									<template #table-row="props">

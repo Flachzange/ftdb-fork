@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	const app = createApp({
 		data() {
 			const hidden_columns = getPartListHiddenColums();
-			const common_colums = [
+			const common_columns = [
 				{ label: i18n.t('part.image'), field: 'image', sortable: false, hidden: hidden_columns['image'], width: '100px' },
 				{ label: i18n.t('part.title'), field: 'part_group.title', hidden: hidden_columns['part_group.title'] },
 				{ label: i18n.t('part.current_number'), field: 'current_number', type: 'number', hidden: hidden_columns['current_number'] },
@@ -22,14 +22,15 @@ document.addEventListener('DOMContentLoaded', () => {
 			];
 			const initialSort = JSON.parse(getLocalStorage("parts_sort", '{"field": "current_number", "type": "asc"}'));
 			return {
+				common_columns: common_columns,
 				part_list_columns: [
-					...common_colums,
+					...common_columns,
 					{ label: i18n.t('part_list_entry.amount'), field: 'amount', type: 'number'},
 				],
-				variants_columns: common_colums,
+				variants_columns: common_columns,
 				contained_columns: [
 					{ label: i18n.t('part_list_entry.amount'), field: 'amount', type: 'number'},
-					...common_colums,
+					...common_columns,
 				],
 				part_list_rows: [],
 				variants_rows: [],
@@ -68,6 +69,11 @@ document.addEventListener('DOMContentLoaded', () => {
 				fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
 					this.contained_rows = data;
 				});
+			},
+			toggleColumn(index, event) {
+				this.common_columns[index].hidden = !this.common_columns[index].hidden;
+				const hidden_columns = this.common_columns.reduce((acc, col) => {acc[col.field] = !!col.hidden; return acc;}, {});
+				window.localStorage.setItem('parts_hidden_columns', JSON.stringify(hidden_columns));
 			},
 			downloadCsv(rows, filename) {
 				csvConverter.json2csv(rows, (err, csv) => {
