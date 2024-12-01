@@ -11,8 +11,10 @@
 #
 class Category < ApplicationRecord
 	belongs_to :parent, :class_name => 'Category', inverse_of: :categories, optional: true
-	has_many :categories, -> { order(title: :asc) }, :class_name => 'Category', inverse_of: :parent
+	has_many :categories, :class_name => 'Category', inverse_of: :parent
 	has_many :part_groups
+
+	default_scope { order(title: :asc) }
 
 	def all_parents
 		l = []
