@@ -119,37 +119,42 @@ const partlistPartsTemplate = (repo) => {
 window.loadParlistPartsSelect = () => {
 	const urlParts = new URL(window.location.href);
 	urlParts.pathname = "/parts"
-	$('.select2-partlist-part').select2({
-		ajax: {
-			url: urlParts.href,
-			dataType: 'json',
-			data: (params) => {
-				return {
-					searchtext: params.term,
-					searchcolums: JSON.stringify(["part_group.title", "current_number"])
-				};
+	$('.select2-partlist-part').each((idx, element) => {
+		if ($(element).hasClass("select2-hidden-accessible")) {
+			return; // already initialized
+		}
+		$(element).select2({
+			ajax: {
+				url: urlParts.href,
+				dataType: 'json',
+				data: (params) => {
+					return {
+						searchtext: params.term,
+						searchcolums: JSON.stringify(["part_group.title", "current_number"])
+					};
+				},
+				cache: true,
+				processResults: (data, params) => {
+					return {results: data.content};
+				},
 			},
-			cache: true,
-			processResults: (data, params) => {
-				return {results: data.content};
-			},
-		},
-		minimumInputLength: 2,
-		templateResult: (repo) => {
-			if (repo.loading) {
-				return repo.text;
-			}
-			return partlistPartsTemplate(repo);
-		},
-		templateSelection: (repo) => {
-			try {
-				repo = JSON.parse(repo.text);
-			} catch (e) {}
-			if (repo.part_group) {
+			minimumInputLength: 2,
+			templateResult: (repo) => {
+				if (repo.loading) {
+					return repo.text;
+				}
 				return partlistPartsTemplate(repo);
-			}
-			return repo.text;
-		},
+			},
+			templateSelection: (repo) => {
+				try {
+					repo = JSON.parse(repo.text);
+				} catch (e) {}
+				if (repo.part_group) {
+					return partlistPartsTemplate(repo);
+				}
+				return repo.text;
+			},
+		});
 	});
 };
 

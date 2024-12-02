@@ -117,6 +117,7 @@ class PartsController < ApplicationController
 		@part = Part.find(params[:id]).part_group.variants.build
 		@part.hist_numbers.build
 		@part.attachments.build
+		100.times { |i| @part.part_list.build }
 	end
 
 	def newpartgroup
@@ -125,6 +126,7 @@ class PartsController < ApplicationController
 		@part = part_group.variants.build
 		@part.hist_numbers.build
 		@part.attachments.build
+		100.times { |i| @part.part_list.build }
 		render :new
 	end
 
