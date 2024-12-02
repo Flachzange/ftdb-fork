@@ -9,7 +9,7 @@
 			</div>
 			<div class="col-lg-9">
 				<% options = [] %>
-				<% options.push([f.object.item.title, f.object.item_id]) if !f.object.new_record? %>
+				<% options.push([f.object.item.title, f.object.item_id]) if f.object.item %>
 				<%= f.select :item_id, options, {}, {id: nil, class: "select2-partlist-part", style: "width: 100%"} %>
 				<% errors&.full_messages_for("part_list[#{f.index}].item")&.each do |message| %>
 					<div class="text-danger"><%= message %></div>
