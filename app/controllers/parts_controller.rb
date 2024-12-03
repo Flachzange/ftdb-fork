@@ -60,7 +60,7 @@ class PartsController < ApplicationController
 				end
 				@parts = parts.order("#{sortBy0} #{params[:sortAsc0] == 'false' ? 'DESC' : 'ASC'}")
 				@totalElements = @parts.count
-				if @user
+				if @user and !params[:include_my_parts].blank?
 					@my_parts = @user.my_parts.includes(:part).where(:part => {id: @parts.pluck(:id)})
 				end
 			end
