@@ -20,6 +20,7 @@ json.part_group do
 	json.weight part.part_group.weight
 	json.length part.part_group.length
 	json.category do
+		json.id part.part_group.category&.id
 		json.sfpartsid part.part_group.category&.sfpartsid
 		json.full_title part.part_group.category&.full_title
 	end

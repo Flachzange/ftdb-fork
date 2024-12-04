@@ -11,10 +11,14 @@
 #
 class Category < ApplicationRecord
 	belongs_to :parent, :class_name => 'Category', inverse_of: :categories, optional: true
-	has_many :categories, :class_name => 'Category', inverse_of: :parent
+	has_many :categories, :class_name => 'Category', inverse_of: :parent, index_errors: :nested_attributes_order
 	has_many :part_groups
 
 	default_scope { order(title: :asc) }
+
+	accepts_nested_attributes_for :categories, :allow_destroy => true
+
+	validates :title, presence: true, uniqueness: { scope: :parent_id }
 
 	def all_parents
 		l = []
@@ -43,5 +47,16 @@ class Category < ApplicationRecord
 
 			return cats
 		end
+	end
+
+	def url_show
+		return {controller: "categories", action: "showsfpartsid", id: sfpartsid} if !sfpartsid.nil?
+		return {controller: "categories", action: "show", id: id}
+	end
+
+	def destroy
+		raise "Cannot delete category with subcategories" unless categories.count == 0
+		raise "Cannot delete category with parts" unless part_groups.count == 0
+		super
 	end
 end

@@ -136,7 +136,7 @@ class PartsController < ApplicationController
 		part_group = !group_params[:id].nil? ? PartGroup.find(group_params[:id]) : Category.find(group_params[:category_id]).part_groups.build(group_params)
 		@part = part_group.variants.build(params)
 
-		if @part.save and @part.update({part_group_attributes: group_params})
+		if @part.save
 			flash[:success] = t('flash.update', name: @part.title)
 			redirect_to @part
 		else
@@ -174,6 +174,7 @@ class PartsController < ApplicationController
 		@part.destroy
 		if part_group.variants.count == 0
 			part_group.destroy
+			PartGroup.where.missing(:variants).destroy_all
 		end
 		flash[:success] = t('flash.destroy', name: @part.title)
 

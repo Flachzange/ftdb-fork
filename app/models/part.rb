@@ -99,6 +99,11 @@ class Part < ApplicationRecord
 		super(value)
 	end
 
+	def destroy
+		raise "Cannot delete part with partlist" unless contained.count == 0
+		super
+	end
+
 	private
 		def before_save
 			update_number

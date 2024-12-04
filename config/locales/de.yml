@@ -112,6 +112,7 @@ de:
       color_gap1: "Bitte zuerst Hauptfarbe setzen"
       color_gap2: "Bitte zuerst Zweitfarbe setzen"
       hist_num_uniqueness: "Es gibt bereits diese Artikelnummer/Jahr Kombination"
+      taken: "Ist bereits vorhanden"
   flash:
     update: "%{name} wurde erfolgreich gespeichert."
     destroy: "%{name} wurde gelöscht."

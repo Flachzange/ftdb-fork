@@ -32,7 +32,7 @@
 			<%= t(:noparts, scope: :category) %>
 		</template>
 		<template #table-header-row="props">
-			<a :href='"categories.php?id=" + props.row.children[0].part_group.category.sfpartsid + "&keyword=" + this.lastSearchTerm' class="link-dark" >
+			<a :href='(props.row.children[0].part_group.category.sfpartsid ? "categories.php?id=" + props.row.children[0].part_group.category.sfpartsid : "categories/" + props.row.children[0].part_group.category.id + "?") + "&keyword=" + this.lastSearchTerm' class="link-dark" >
 				{{props.row.label}}
 			</a>
 		</template>

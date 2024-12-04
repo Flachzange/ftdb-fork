@@ -36,3 +36,7 @@
   height: auto !important;
   min-height: 87px;
 }
+
+a.disabled {
+ pointer-events: none;
+}

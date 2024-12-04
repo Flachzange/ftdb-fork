@@ -36,7 +36,7 @@
 					</li>
 					<% categories.reverse.each do |category| %>
 						<li class="breadcrumb-item">
-							<%= link_to category.title, {controller: "categories", action: "showsfpartsid", id: category.sfpartsid} %>
+							<%= link_to category.title, category.url_show %>
 						</li>
 					<% end %>
 				</ol>

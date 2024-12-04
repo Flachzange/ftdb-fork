@@ -10,6 +10,9 @@
 		<div class="col-lg-1">
 			<div class="btn-group float-end" role="group">
 				<% if edit_allowed? %>
+					<%= link_to edit_category_path(@category), class: "btn btn-primary", title: t(:edit, title: @category.title) do %>
+						<i class="bi bi-pencil"></i>
+					<% end %>
 					<%= link_to({controller: "parts", action: "newpartgroup", part_id: @category.id}, class: "btn btn-success", title: t(:new)) do %>
 						<i class="bi bi-file-earmark-plus"></i>
 					<% end %>
@@ -31,8 +34,7 @@
 							<div class="accordion-body">
 								<div class="list-group list-group-horizontal flex-wrap">
 									<% @category.categories.each do |category| %>
-										<% url = {controller: "categories", action: "showsfpartsid", id: category.sfpartsid} %>
-										<%= link_to category.title, url, class: "list-group-item catlink", data: {orighref: url_for(url)} %>
+										<%= link_to category.title, category.url_show, class: "list-group-item catlink", data: {orighref: url_for(category.url_show)} %>
 									<% end %>
 								</div>
 							</div>
