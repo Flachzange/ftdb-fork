@@ -7,7 +7,7 @@ class PartsController < ApplicationController
 				@categories = Category.where(:parent => nil)
 			end
 			format.json do
-				parts = Part.eager_load(:part_group).eager_load(:hist_numbers).eager_load(:part_group => :category)
+				parts = Part.eager_load(:part_group).eager_load(:hist_numbers).eager_load(:part_group => :category).eager_load(:image => {file_attachment: :blob})
 				if !params[:filters].blank?
 					JSON.parse(params[:filters]).each do |key, value|
 						next if value.blank?

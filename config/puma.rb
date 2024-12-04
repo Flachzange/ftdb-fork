@@ -33,5 +33,5 @@ plugin :tmp_restart
 # In other environments, only set the PID file if requested.
 pidfile ENV["PIDFILE"] if ENV["PIDFILE"]
 
-workers 10
+workers Concurrent.available_processor_count
 preload_app!
