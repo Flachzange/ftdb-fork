@@ -26,7 +26,9 @@ RSpec.describe 'api/parts', type: :request do
 				weight: { type: :number },
 				length: { type: :number },
 				category: { type: :object, properties: {
+					id: { type: :integer },
 					full_title: { type: :string },
+					sfpartsid: { type: :string },
 				}}
 			}},
 			required: [ 'id' ]

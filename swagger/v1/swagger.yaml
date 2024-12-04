@@ -103,7 +103,11 @@ paths:
                             category:
                               type: object
                               properties:
+                                id:
+                                  type: integer
                                 full_title:
+                                  type: string
+                                sfpartsid:
                                   type: string
                         required:
                         - id
@@ -180,7 +184,11 @@ paths:
                         category:
                           type: object
                           properties:
+                            id:
+                              type: integer
                             full_title:
+                              type: string
+                            sfpartsid:
                               type: string
                     required:
                     - id
@@ -254,7 +262,11 @@ paths:
                         category:
                           type: object
                           properties:
+                            id:
+                              type: integer
                             full_title:
+                              type: string
+                            sfpartsid:
                               type: string
                     required:
                     - id
@@ -326,7 +338,11 @@ paths:
                         category:
                           type: object
                           properties:
+                            id:
+                              type: integer
                             full_title:
+                              type: string
+                            sfpartsid:
                               type: string
                     required:
                     - id
