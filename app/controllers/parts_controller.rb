@@ -7,7 +7,7 @@ class PartsController < ApplicationController
 				@categories = Category.where(:parent => nil)
 			end
 			format.json do
-				parts = Part.eager_load(:part_group).eager_load(:hist_numbers).eager_load(:part_group => :category).eager_load(:image => {file_attachment: :blob})
+				parts = Part.eager_load(:part_group, :hist_numbers, :part_group => :category, :image => {file_attachment: :blob})
 				if !params[:filters].blank?
 					JSON.parse(params[:filters]).each do |key, value|
 						next if value.blank?
@@ -80,7 +80,7 @@ class PartsController < ApplicationController
 	end
 
 	def partlist
-		@partlist = Part.find(params[:part_id]).part_list
+		@partlist = Part.find(params[:part_id]).part_list.eager_load(:item => [:part_group, :hist_numbers, :part_group => :category, :image => {file_attachment: :blob}])
 	end
 
 	def partlistFtdb30TicketNumber
@@ -89,11 +89,11 @@ class PartsController < ApplicationController
 	end
 
 	def contained
-		@partlist = Part.find(params[:part_id]).contained
+		@partlist = Part.find(params[:part_id]).contained.eager_load(:part => [:part_group, :hist_numbers, :part_group => :category, :image => {file_attachment: :blob}])
 	end
 
 	def variants
-		@variants = Part.find(params[:part_id]).part_group.variants
+		@variants = Part.find(params[:part_id]).part_group.variants.eager_load(:part_group, :hist_numbers, :part_group => :category, :image => {file_attachment: :blob})
 	end
 
 	def showsfpartsid
@@ -174,7 +174,6 @@ class PartsController < ApplicationController
 		@part.destroy
 		if part_group.variants.count == 0
 			part_group.destroy
-			PartGroup.where.missing(:variants).destroy_all
 		end
 		flash[:success] = t('flash.destroy', name: @part.title)
 
