@@ -32,7 +32,8 @@ document.addEventListener('DOMContentLoaded', () => {
 					{ label: i18n.t('part.colors'), field: 'colors', sortable: false, hidden: hidden_columns['colors'], filterOptions: {enabled: initialFiltersEnabled, filterDropdownItems: colors.map(color => ({value: color, text: i18n.t(color, {scope: "colors"})})).sort((a, b) => {return a.text.localeCompare(b.text)})} },
 					{ label: i18n.t('part.language'), field: 'language', hidden: hidden_columns['language'], formatFn: lang => lang != null ? i18n.t(lang, {scope: "languages"}) : null, filterOptions: {enabled: initialFiltersEnabled, filterDropdownItems: languages.map(lang => ({value: lang, text: i18n.t(lang, {scope: "languages"})})).sort((a, b) => {return a.text.localeCompare(b.text)})} },
 					{ label: i18n.t('part.length'), field: 'part_group.length', type: 'number', hidden: hidden_columns['part_group.length'], formatFn: length => length?.toLocaleString() },
-					... username ? [{ label: i18n.t('part.articleCounts'), field: 'articleCounts', sortable: false, hidden: hidden_columns['articleCounts'] }] : [],
+					... username ? [{ label: i18n.t('part.articleCounts'), field: 'articleCounts', sortable: false, hidden: hidden_columns['articleCounts'], width: '10ch' }] : [],
+					... username ? [{ label: i18n.t('part.mycomment'), field: 'mycomment', sortable: false, hidden: hidden_columns['mycomment'] }] : [],
 				],
 				searchOptions: {
 					enabled: true,
@@ -177,7 +178,14 @@ document.addEventListener('DOMContentLoaded', () => {
 				return COLOR_MAP[color]?.fg || "#fff";
 			},
 			articleCountsChanged(event) {
-				fetch('/my_parts', {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({my_part: {part_id: event.target.id, count: event.target.value}})});
+				fetch('/my_parts', {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({my_part: {part_id: event.target.dataset.id, count: event.target.value}})}).catch(error => {
+					alert("Failed to save!");
+				});
+			},
+			mycommentChanged(event) {
+				fetch('/my_parts', {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({my_part: {part_id: event.target.dataset.id, comment: event.target.value}})}).catch(error => {
+					alert("Failed to save!");
+				});
 			},
 		},
 	});

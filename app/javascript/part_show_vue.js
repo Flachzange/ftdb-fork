@@ -109,6 +109,11 @@ document.addEventListener('DOMContentLoaded', () => {
 			getColorFg(color) {
 				return COLOR_MAP[color]?.fg || "#fff";
 			},
+			mycommentChanged(event) {
+				fetch('/my_parts', {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({my_part: {part_id: event.target.dataset.id, comment: event.target.value}})}).catch(error => {
+					alert("Failed to save!");
+				});
+			},
 		},
 	});
 	app.use(VueGoodTablePlugin);

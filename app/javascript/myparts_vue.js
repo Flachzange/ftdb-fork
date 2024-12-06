@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
 					{ label: i18n.t('part.colors'), field: 'colors' },
 					{ label: i18n.t('part.language'), field: 'language', hidden: hidden_columns['language'], formatFn: lang => lang != null ? i18n.t(lang, {scope: "languages"}) : null  },
 					{ label: i18n.t('part.articleCounts'), field: 'my_part.count', type: 'number' },
+					{ label: i18n.t('part.mycomment'), field: 'my_part.comment' },
 				],
 				searchOptions: {
 					enabled: true,
@@ -83,6 +84,11 @@ document.addEventListener('DOMContentLoaded', () => {
 			},
 			onPerPageChange(params) {
 				window.localStorage.setItem('parts_row_num', params.currentPerPage);
+			},
+			mycommentChanged(event) {
+				fetch('/my_parts', {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({my_part: {part_id: event.target.dataset.id, comment: event.target.value}})}).catch(error => {
+					alert("Failed to save!");
+				});
 			},
 		},
 	});

@@ -11,6 +11,7 @@ class MyPartsController < ApplicationController
 				else
 					my_parts[my_part.part.id].count += my_part.count
 				end
+				my_parts[my_part.part.id].comment = my_part.comment
 			else
 				# Baukasten
 				my_part.part.part_list.each do |part_list_entry|
@@ -27,26 +28,38 @@ class MyPartsController < ApplicationController
 
 	def create
 		create_params = my_part_params
+		if create_params.has_key? :count and create_params[:count].blank?
+			create_params[:count] = 0
+		end
 		if create_params[:part_ftdb30TicketNumber]
 			create_params[:part_id] = Part.find_by_ftdb30TicketNumber(create_params[:part_ftdb30TicketNumber]).id
 			create_params.delete(:part_ftdb30TicketNumber)
 		end
-		@my_part = @user.my_parts.where(:part => create_params[:part_id]).first
+		@my_part = @user.my_parts.find_by_part_id(create_params[:part_id])
 		if @my_part.nil?
 			@my_part = @user.my_parts.build(create_params)
+			if @my_part.count.nil?
+				@my_part.count = 0
+			end
 		else
-			@my_part.count = create_params[:count]
+			if create_params.has_key? :count
+				@my_part.count = create_params[:count]
+			end
+			if create_params.has_key? :comment
+				@my_part.comment = create_params[:comment]&.first(1000)
+			end
 		end
 
-		if @my_part.count == 0
+		if @my_part.count == 0 and @my_part.comment.blank?
 			@my_part.destroy
+		else
+			@my_part.save
 		end
-		@my_part.save
 		render partial: "my_part", locals: {my_part: @my_part}
 	end
 
 	private
 		def my_part_params
-			params.require(:my_part).permit(:count, :part_id, :part_ftdb30TicketNumber)
+			params.require(:my_part).permit(:count, :part_id, :part_ftdb30TicketNumber, :comment)
 		end
 end

@@ -45,6 +45,7 @@ de:
       title: "Teilesuche"
       description: "Suche in Name, Artikelnummern und Beschreibungen"
     articleCounts: "Bestand"
+    mycomment: "Eigener Kommentar"
     articleCountsDesc: "Anzahl im Bestand"
     sharedGroup: "%{name} (Geteilt für alle varianten)"
     links: "Links"

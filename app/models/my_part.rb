@@ -8,6 +8,7 @@
 #  count      :integer
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
+#  comment    :string
 #
 class MyPart < ApplicationRecord
 	belongs_to :user

@@ -31,6 +31,10 @@
 						<%= render "parts/image" %>
 						<%= render "parts/title" %>
 						<%= render "parts/color" %>
+						<span v-if="props.column.field == 'my_part.comment'">
+							<textarea maxlength="1000" v-bind:data-id="props.row.id" v-model="props.row.my_part.comment" @input="mycommentChanged" style="width:100%;">
+							</textarea>
+						</span>
 					</template>
 				</vue-good-table>
 			</div>

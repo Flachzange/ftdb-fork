@@ -3,7 +3,9 @@ json.content do
 		json.partial! 'part', part: part
 		if defined? @my_parts
 			json.my_part do
-				json.count @my_parts.find{|p| p.part.id == part.id}&.count
+				my_part = @my_parts.find{|p| p.part.id == part.id}
+				json.count my_part&.count
+				json.comment my_part&.comment
 			end
 		end
 	end

@@ -1,98 +1,100 @@
 <% provide(:title, @part.title) %>
-<div class="container-fluid">
-	<div class="row align-items-center">
-		<div class="col-lg-8 mb-2">
-			<h1>
-				<%= @part.title %>
-			</h1>
-		</div>
-		<div class="col-lg-4">
-			<% if edit_allowed? %>
-				<div class="btn-group float-end" role="group">
-					<%= link_to({controller: "parts", action: "new", id: @part.id}, class: "btn btn-success", title: t(:new_variant)) do %>
-						<i class="bi bi-file-earmark-plus"></i>
-					<% end %>
-					<%= link_to edit_part_path(@part), class: "btn btn-primary", title: t(:edit, title: @part.title) do %>
-						<i class="bi bi-pencil"></i>
-					<% end %>
-					<%= link_to part_path(@part), method: :delete, data: {confirm: t('delete.confirm')}, class: "btn btn-danger " + (@part.contained.size > 0 ? "disabled" : ""), title: t('delete.name', title: @part.title) do %>
-						<i class="bi bi-trash"></i>
-					<% end %>
-				</div>
-			<% end %>
-		</div>
-	</div>
-	<% if !@part.remarks.blank? %>
-		<div class="row">
-			<div class="col-lg-12">
-				<p class="lead">
-					<%= @part.remarks %>
-				</p>
+<div id="app" data-partid="<%=@part.id%>" data-parttitle="<%=@part.title%>">
+	<div class="container-fluid">
+		<div class="row align-items-center">
+			<div class="col-lg-8 mb-2">
+				<h1>
+					<%= @part.title %>
+				</h1>
 			</div>
-		</div>
-	<% end %>
-	<% if !@part.part_group.remarks.blank? %>
-		<div class="row">
-			<div class="col-lg-12">
-				<p class="lead">
-					<%= @part.part_group.remarks %>
-				</p>
-			</div>
-		</div>
-	<% end %>
-	<div class="row mb-2">
-		<div class="col-lg-4">
-			<% if @part.image %>
-				<%= image_tag @part.image.file, class: "img-fluid border", alt: "image of part", style: "max-width: 360px; max-height: 360px;" %>
-			<% end %>
-		</div>
-		<div class="col-lg-4">
-			<div class="row">
-				<%= render "item", key: t("part.current_number"), value: @part.current_number %>
-				<%= render "item", key: t("part.hist_numbers", count: @part.hist_numbers.size), value: @part.hist_numbers.map { |num| "#{num.number.blank? ? '-' : num.number} (#{num.year})" }.join(",\n") %>
-				<%= render "item", key: t("part.color1"), value: t(@part.color1, scope: "colors") %>
-				<%= render "item", key: t("part.color2"), value: t(@part.color2, scope: "colors") %>
-				<%= render "item", key: t("part.color3"), value: t(@part.color3, scope: "colors") %>
-				<%= render "item", key: t("part.language"), value: t(@part.language, scope: "languages") %>
-				<%= render "item", key: t("part.year"), value: @part.year.to_s %>
-				<%= render "item", key: t("part.weight"), value: number_to_human(@part.part_group.weight, units: { unit: "g", thousand: "kg" }) %>
-				<%= render "item", key: t("part.length"), value: number_to_human(@part.part_group.length, units: { unit: "mm", thousand: "m" }) %>
-				<% if !@user.nil? %>
-					<% my_part = @user.my_parts.includes(:part).where(:part => @part) %>
-					<% my_part_count = my_part.count %>
-					<% @part.contained.each do |box_part_list_entry| %>
-						<% @user.my_parts.includes(:part).where(:part => box_part_list_entry.part.id).each do |my_box| %>
-							<% my_part_count += my_box.count * box_part_list_entry.amount %>
+			<div class="col-lg-4">
+				<% if edit_allowed? %>
+					<div class="btn-group float-end" role="group">
+						<%= link_to({controller: "parts", action: "new", id: @part.id}, class: "btn btn-success", title: t(:new_variant)) do %>
+							<i class="bi bi-file-earmark-plus"></i>
 						<% end %>
-					<% end %>
-					<%= render "item", key: t("part.articleCounts"), value: number_to_human(my_part_count) %>
+						<%= link_to edit_part_path(@part), class: "btn btn-primary", title: t(:edit, title: @part.title) do %>
+							<i class="bi bi-pencil"></i>
+						<% end %>
+						<%= link_to part_path(@part), method: :delete, data: {confirm: t('delete.confirm')}, class: "btn btn-danger " + (@part.contained.size > 0 ? "disabled" : ""), title: t('delete.name', title: @part.title) do %>
+							<i class="bi bi-trash"></i>
+						<% end %>
+					</div>
 				<% end %>
 			</div>
 		</div>
-		<div class="col-lg-4">
+		<% if !@part.remarks.blank? %>
 			<div class="row">
-				<h2>
-					<%= t(:attachments, count: @part.attachments.count) %>
-				</h2>
-				<ol class="list-group list-group-numbered">
-					<% @part.attachments.each do |attachment| %>
-						<li class="list-group-item d-flex justify-content-between align-items-start">
-							<div class="ms-2 me-auto">
-								<div class="fw-bold">
-									<%= attachment.title %>
-								</div>
-								<%= render "attachment", attachment: attachment %>
-							</div>
-						</li>
+				<div class="col-lg-12">
+					<p class="lead">
+						<%= @part.remarks %>
+					</p>
+				</div>
+			</div>
+		<% end %>
+		<% if !@part.part_group.remarks.blank? %>
+			<div class="row">
+				<div class="col-lg-12">
+					<p class="lead">
+						<%= @part.part_group.remarks %>
+					</p>
+				</div>
+			</div>
+		<% end %>
+		<div class="row mb-2">
+			<div class="col-lg-4">
+				<% if @part.image %>
+					<%= image_tag @part.image.file, class: "img-fluid border", alt: "image of part", style: "max-width: 360px; max-height: 360px;" %>
+				<% end %>
+			</div>
+			<div class="col-lg-4">
+				<div class="row">
+					<%= render "item", key: t("part.current_number"), value: @part.current_number %>
+					<%= render "item", key: t("part.hist_numbers", count: @part.hist_numbers.size), value: @part.hist_numbers.map { |num| "#{num.number.blank? ? '-' : num.number} (#{num.year})" }.join(",\n") %>
+					<%= render "item", key: t("part.color1"), value: t(@part.color1, scope: "colors") %>
+					<%= render "item", key: t("part.color2"), value: t(@part.color2, scope: "colors") %>
+					<%= render "item", key: t("part.color3"), value: t(@part.color3, scope: "colors") %>
+					<%= render "item", key: t("part.language"), value: t(@part.language, scope: "languages") %>
+					<%= render "item", key: t("part.year"), value: @part.year.to_s %>
+					<%= render "item", key: t("part.weight"), value: number_to_human(@part.part_group.weight, units: { unit: "g", thousand: "kg" }) %>
+					<%= render "item", key: t("part.length"), value: number_to_human(@part.part_group.length, units: { unit: "mm", thousand: "m" }) %>
+					<% if !@user.nil? %>
+						<% my_part = @user.my_parts.includes(:part).find_by_part_id(@part.id)%>
+						<% my_part_count = my_part&.count %>
+						<% @part.contained.each do |box_part_list_entry| %>
+							<% @user.my_parts.includes(:part).where(:part => box_part_list_entry.part.id).each do |my_box| %>
+								<% my_part_count += my_box.count * box_part_list_entry.amount %>
+							<% end %>
+						<% end %>
+						<%= render "item", key: t("part.articleCounts"), value: number_to_human(my_part_count) %>
+						<label for="mycomment" class="form-label"><%= t("part.mycomment") %></label>
+						<textarea class="form-control" id="mycomment" v-bind:data-id="<%=@part.id%>" @input="mycommentChanged"><%=my_part&.comment%></textarea>
 					<% end %>
-				</ol>
+				</div>
+			</div>
+			<div class="col-lg-4">
+				<div class="row">
+					<h2>
+						<%= t(:attachments, count: @part.attachments.count) %>
+					</h2>
+					<ol class="list-group list-group-numbered">
+						<% @part.attachments.each do |attachment| %>
+							<li class="list-group-item d-flex justify-content-between align-items-start">
+								<div class="ms-2 me-auto">
+									<div class="fw-bold">
+										<%= attachment.title %>
+									</div>
+									<%= render "attachment", attachment: attachment %>
+								</div>
+							</li>
+						<% end %>
+					</ol>
+				</div>
 			</div>
 		</div>
-	</div>
 
-	<div class="row">
-		<div class="col-lg-12">
-			<div id="app" data-partid="<%=@part.id%>" data-parttitle="<%=@part.title%>">
+		<div class="row">
+			<div class="col-lg-12">
 				<div class="accordion" id="accordionPartsShow">
 					<div v-if="part_list_rows.length > 0">
 						<div class="accordion-item">
