@@ -147,6 +147,7 @@ class PartsController < ApplicationController
 
 	def edit
 		@part = Part.find(params[:id])
+		@category = @part.part_group.category
 		if @part.hist_numbers.size == 0
 			@part.hist_numbers.build
 		end
