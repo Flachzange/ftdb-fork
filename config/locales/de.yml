@@ -47,6 +47,7 @@ de:
     articleCounts: "Bestand"
     mycomment: "Eigener Kommentar"
     articleCountsDesc: "Anzahl im Bestand"
+    myCommentDesc: "z.B. Lagerort"
     sharedGroup: "%{name} (Geteilt für alle varianten)"
     links: "Links"
   part_group:

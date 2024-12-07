@@ -8,7 +8,7 @@
 #  count      :integer
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
-#  comment    :string
+#  comment    :text
 #
 require 'rails_helper'
 

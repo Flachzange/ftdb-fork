@@ -3,6 +3,7 @@ import VueGoodTablePlugin from 'vue-good-table-next';
 import 'vue-good-table-next/dist/vue-good-table-next.css'
 const csvConverter = require('json-2-csv');
 import FileSaver from 'file-saver';
+import { marked } from 'marked';
 
 document.addEventListener('DOMContentLoaded', () => {
 	const app = createApp({
@@ -113,6 +114,9 @@ document.addEventListener('DOMContentLoaded', () => {
 				fetch('/my_parts', {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({my_part: {part_id: event.target.dataset.id, comment: event.target.value}})}).catch(error => {
 					alert("Failed to save!");
 				});
+			},
+			formatMarkdown(s) {
+				return s ? marked.parse(s) : s;
 			},
 		},
 	});

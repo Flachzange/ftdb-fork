@@ -13,6 +13,7 @@ import { I18n } from "i18n-js";
 import translations from "./translations.json";
 
 import 'select2';
+import { marked } from 'marked';
 
 // https://www.npmjs.com/package/i18n-js
 window.i18n = new I18n(translations);
@@ -191,6 +192,10 @@ document.addEventListener('DOMContentLoaded', () => {
 			const option = new Option(JSON.stringify(data), id, true, true);
 			select2.empty().append(option).trigger('change');
 		});
+	});
+
+	document.querySelectorAll('.markdown').forEach(el => {
+		el.innerHTML = marked.parse(el.innerText);
 	});
 });
 import "./controllers"

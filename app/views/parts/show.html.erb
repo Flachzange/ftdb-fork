@@ -26,7 +26,7 @@
 		<% if !@part.remarks.blank? %>
 			<div class="row">
 				<div class="col-lg-12">
-					<p class="lead">
+					<p class="lead markdown">
 						<%= @part.remarks %>
 					</p>
 				</div>
@@ -35,7 +35,7 @@
 		<% if !@part.part_group.remarks.blank? %>
 			<div class="row">
 				<div class="col-lg-12">
-					<p class="lead">
+					<p class="lead markdown">
 						<%= @part.part_group.remarks %>
 					</p>
 				</div>
@@ -117,6 +117,7 @@
 										<%= render "image" %>
 										<%= render "title" %>
 										<%= render "color" %>
+										<%= render "remarks" %>
 									</template>
 								</vue-good-table>
 							</div>
@@ -167,6 +168,7 @@
 										<%= render "image" %>
 										<%= render "title" %>
 										<%= render "color" %>
+										<%= render "remarks" %>
 									</template>
 								</vue-good-table>
 							</div>
@@ -193,6 +195,7 @@
 										<%= render "image" %>
 										<%= render "title" %>
 										<%= render "color" %>
+										<%= render "remarks" %>
 									</template>
 								</vue-good-table>
 							</div>

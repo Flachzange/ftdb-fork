@@ -46,7 +46,7 @@ class MyPartsController < ApplicationController
 				@my_part.count = create_params[:count]
 			end
 			if create_params.has_key? :comment
-				@my_part.comment = create_params[:comment]&.first(1000)
+				@my_part.comment = create_params[:comment]
 			end
 		end
 

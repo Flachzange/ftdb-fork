@@ -62,7 +62,7 @@ ActiveRecord::Schema[7.2].define(version: 2024_12_05_205324) do
     t.integer "count"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "comment", limit: 1000
+    t.text "comment"
   end
 
   create_table "part_groups", force: :cascade do |t|

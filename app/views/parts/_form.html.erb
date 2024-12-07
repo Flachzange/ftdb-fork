@@ -38,7 +38,7 @@
 
 			<div class="mb-3">
 				<%= form.label t("part.remarks"), class: "form-label" %><br>
-				<%= form.text_area :remarks, class: "form-control" %><br>
+				<%= form.text_area :remarks, class: "form-control", title: "Markdown supported" %><br>
 				<% part.errors.full_messages_for(:remarks).each do |message| %>
 					<div class="text-danger"><%= message %></div>
 				<% end %>
@@ -71,7 +71,7 @@
 
 				<div class="mb-3">
 					<%= grpform.label t('part.sharedGroup', name: t('part.remarks')), class: "form-label" %><br>
-					<%= grpform.text_area :remarks, class: "form-control" %>
+					<%= grpform.text_area :remarks, class: "form-control", title: "Markdown supported" %>
 					<% part.errors.full_messages_for('part_group.remarks').each do |message| %>
 						<div class="text-danger"><%= message %></div>
 					<% end %>
