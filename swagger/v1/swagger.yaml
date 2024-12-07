@@ -17,6 +17,7 @@ paths:
       - name: searchcolums
         in: query
         description: Columns to search in as json array
+        example: "[part_group.title, current_number]"
         schema:
           type: string
       - name: filters
@@ -35,6 +36,7 @@ paths:
           type: string
       - name: size
         in: query
+        example: '100'
         schema:
           type: string
       - name: sortBy0
@@ -57,63 +59,7 @@ paths:
                   content:
                     type: array
                     items:
-                      type: object
-                      properties:
-                        id:
-                          type: integer
-                        current_number:
-                          type: string
-                        color1:
-                          type: string
-                        color2:
-                          type: string
-                        color3:
-                          type: string
-                        colors:
-                          type: array
-                          items:
-                            type: string
-                        language:
-                          type: string
-                        year:
-                          type: integer
-                        sfpartsid:
-                          type: string
-                        changedate:
-                          type: string
-                        hist_numbers:
-                          type: array
-                          items:
-                            type: object
-                            properties:
-                              number:
-                                type: string
-                              year:
-                                type: integer
-                        remarks:
-                          type: string
-                        part_group:
-                          type: object
-                          properties:
-                            title:
-                              type: string
-                            remarks:
-                              type: string
-                            weight:
-                              type: number
-                            length:
-                              type: number
-                            category:
-                              type: object
-                              properties:
-                                id:
-                                  type: integer
-                                full_title:
-                                  type: string
-                                sfpartsid:
-                                  type: string
-                      required:
-                      - id
+                      "$ref": "#/components/schemas/part"
                   totalElements:
                     type: integer
                 required:
@@ -140,65 +86,12 @@ paths:
               schema:
                 type: array
                 items:
-                  type: object
-                  properties:
-                    id:
-                      type: integer
-                    current_number:
-                      type: string
-                    color1:
-                      type: string
-                    color2:
-                      type: string
-                    color3:
-                      type: string
-                    colors:
-                      type: array
-                      items:
-                        type: string
-                    language:
-                      type: string
-                    year:
-                      type: integer
-                    sfpartsid:
-                      type: string
-                    changedate:
-                      type: string
-                    hist_numbers:
-                      type: array
-                      items:
-                        type: object
-                        properties:
-                          number:
-                            type: string
-                          year:
-                            type: integer
-                    remarks:
-                      type: string
-                    part_group:
-                      type: object
-                      properties:
-                        title:
-                          type: string
-                        remarks:
-                          type: string
-                        weight:
-                          type: number
-                        length:
-                          type: number
-                        category:
-                          type: object
-                          properties:
-                            id:
-                              type: integer
-                            full_title:
-                              type: string
-                            sfpartsid:
-                              type: string
-                    amount:
-                      type: integer
-                  required:
-                  - id
+                  allOf:
+                  - "$ref": "#/components/schemas/part"
+                  - type: object
+                    properties:
+                      amount:
+                        type: integer
         '404':
           description: not found
   "/parts/{id}/variants":
@@ -220,63 +113,7 @@ paths:
               schema:
                 type: array
                 items:
-                  type: object
-                  properties:
-                    id:
-                      type: integer
-                    current_number:
-                      type: string
-                    color1:
-                      type: string
-                    color2:
-                      type: string
-                    color3:
-                      type: string
-                    colors:
-                      type: array
-                      items:
-                        type: string
-                    language:
-                      type: string
-                    year:
-                      type: integer
-                    sfpartsid:
-                      type: string
-                    changedate:
-                      type: string
-                    hist_numbers:
-                      type: array
-                      items:
-                        type: object
-                        properties:
-                          number:
-                            type: string
-                          year:
-                            type: integer
-                    remarks:
-                      type: string
-                    part_group:
-                      type: object
-                      properties:
-                        title:
-                          type: string
-                        remarks:
-                          type: string
-                        weight:
-                          type: number
-                        length:
-                          type: number
-                        category:
-                          type: object
-                          properties:
-                            id:
-                              type: integer
-                            full_title:
-                              type: string
-                            sfpartsid:
-                              type: string
-                  required:
-                  - id
+                  "$ref": "#/components/schemas/part"
         '404':
           description: not found
   "/parts/{id}/contained":
@@ -298,65 +135,12 @@ paths:
               schema:
                 type: array
                 items:
-                  type: object
-                  properties:
-                    id:
-                      type: integer
-                    current_number:
-                      type: string
-                    color1:
-                      type: string
-                    color2:
-                      type: string
-                    color3:
-                      type: string
-                    colors:
-                      type: array
-                      items:
-                        type: string
-                    language:
-                      type: string
-                    year:
-                      type: integer
-                    sfpartsid:
-                      type: string
-                    changedate:
-                      type: string
-                    hist_numbers:
-                      type: array
-                      items:
-                        type: object
-                        properties:
-                          number:
-                            type: string
-                          year:
-                            type: integer
-                    remarks:
-                      type: string
-                    part_group:
-                      type: object
-                      properties:
-                        title:
-                          type: string
-                        remarks:
-                          type: string
-                        weight:
-                          type: number
-                        length:
-                          type: number
-                        category:
-                          type: object
-                          properties:
-                            id:
-                              type: integer
-                            full_title:
-                              type: string
-                            sfpartsid:
-                              type: string
-                    amount:
-                      type: integer
-                  required:
-                  - id
+                  allOf:
+                  - "$ref": "#/components/schemas/part"
+                  - type: object
+                    properties:
+                      amount:
+                        type: integer
         '404':
           description: not found
 servers:
@@ -364,3 +148,76 @@ servers:
   variables:
     defaultHost:
       default: https://ft-datenbank.de
+components:
+  schemas:
+    part:
+      type: object
+      properties:
+        id:
+          type: integer
+        current_number:
+          type: string
+        color1:
+          type: string
+        color2:
+          type: string
+        color3:
+          type: string
+        colors:
+          type: array
+          items:
+            type: string
+        language:
+          type: string
+        year:
+          type: integer
+        sfpartsid:
+          type: string
+        changedate:
+          type: string
+        hist_numbers:
+          type: array
+          items:
+            "$ref": "#/components/schemas/hist_number"
+        remarks:
+          type: string
+        part_group:
+          "$ref": "#/components/schemas/part_group"
+      required:
+      - id
+    category:
+      type: object
+      properties:
+        id:
+          type: integer
+        full_title:
+          type: string
+        sfpartsid:
+          type: string
+      required:
+      - id
+      - full_title
+    hist_number:
+      type: object
+      properties:
+        number:
+          type: string
+        year:
+          type: integer
+      required:
+      - year
+    part_group:
+      type: object
+      properties:
+        title:
+          type: string
+        remarks:
+          type: string
+        weight:
+          type: number
+        length:
+          type: number
+        category:
+          "$ref": "#/components/schemas/category"
+      required:
+      - title
