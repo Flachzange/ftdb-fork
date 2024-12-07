@@ -90,6 +90,9 @@
     "part": {
       "articleCounts": "Bestand",
       "articleCountsDesc": "Anzahl im Bestand",
+      "articleCountsPartlist": "Bestand aus Baukästen",
+      "articleCountsSingle": "Bestand einzeln",
+      "articleCountsTotal": "Bestand gesamt",
       "color1": "Hauptfarbe",
       "color2": "Zweitfarbe",
       "color3": "Drittfarbe",

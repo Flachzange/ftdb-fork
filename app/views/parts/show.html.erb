@@ -58,13 +58,15 @@
 					<%= render "item", key: t("part.length"), value: number_to_human(@part.part_group.length, units: { unit: "mm", thousand: "m" }) %>
 					<% if !@user.nil? %>
 						<% my_part = @user.my_parts.includes(:part).find_by_part_id(@part.id)%>
-						<% my_part_count = my_part&.count %>
+						<% my_part_included_count = 0 %>
 						<% @part.contained.each do |box_part_list_entry| %>
 							<% @user.my_parts.includes(:part).where(:part => box_part_list_entry.part.id).each do |my_box| %>
-								<% my_part_count += my_box.count * box_part_list_entry.amount %>
+								<% my_part_included_count += my_box.count * box_part_list_entry.amount %>
 							<% end %>
 						<% end %>
-						<%= render "item", key: t("part.articleCounts"), value: number_to_human(my_part_count) %>
+						<%= render "item", key: t("part.articleCountsSingle"), value: number_to_human(my_part&.count || 0) %>
+						<%= render "item", key: t("part.articleCountsPartlist"), value: number_to_human(my_part_included_count) %>
+						<%= render "item", key: t("part.articleCountsTotal"), value: number_to_human((my_part&.count || 0) + my_part_included_count) %>
 						<label for="mycomment" class="form-label"><%= t("part.mycomment") %></label>
 						<textarea class="form-control" id="mycomment" v-bind:data-id="<%=@part.id%>" @input="mycommentChanged"><%=my_part&.comment%></textarea>
 					<% end %>
