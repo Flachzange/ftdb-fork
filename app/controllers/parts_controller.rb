@@ -117,12 +117,13 @@ class PartsController < ApplicationController
 		@part = Part.find(params[:id]).part_group.variants.build
 		@part.hist_numbers.build
 		@part.attachments.build
+		@category = @part.part_group.category
 		100.times { |i| @part.part_list.build }
 	end
 
 	def newpartgroup
-		category = Category.find(params[:part_id])
-		part_group = category.part_groups.build
+		@category = Category.find(params[:part_id])
+		part_group = @category.part_groups.build
 		@part = part_group.variants.build
 		@part.hist_numbers.build
 		@part.attachments.build
@@ -135,6 +136,7 @@ class PartsController < ApplicationController
 		group_params = params.delete(:part_group_attributes)
 		part_group = !group_params[:id].nil? ? PartGroup.find(group_params[:id]) : Category.find(group_params[:category_id]).part_groups.build(group_params)
 		@part = part_group.variants.build(params)
+		@category = @part.part_group.category
 
 		if @part.save
 			flash[:success] = t('flash.update', name: @part.title)
