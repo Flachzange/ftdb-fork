@@ -193,10 +193,6 @@ document.addEventListener('DOMContentLoaded', () => {
 			select2.empty().append(option).trigger('change');
 		});
 	});
-
-	document.querySelectorAll('.markdown').forEach(el => {
-		el.innerHTML = marked.parse(el.innerText);
-	});
 });
 import "./controllers"
 
