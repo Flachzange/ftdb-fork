@@ -43,6 +43,7 @@ paths:
           type: string
       - name: sortAsc0
         in: query
+        description: "'false' for desc, default 'true'"
         schema:
           type: string
       responses:
@@ -77,6 +78,8 @@ paths:
                         year:
                           type: integer
                         sfpartsid:
+                          type: string
+                        changedate:
                           type: string
                         hist_numbers:
                           type: array
@@ -159,6 +162,8 @@ paths:
                       type: integer
                     sfpartsid:
                       type: string
+                    changedate:
+                      type: string
                     hist_numbers:
                       type: array
                       items:
@@ -237,6 +242,8 @@ paths:
                       type: integer
                     sfpartsid:
                       type: string
+                    changedate:
+                      type: string
                     hist_numbers:
                       type: array
                       items:
@@ -313,6 +320,8 @@ paths:
                       type: integer
                     sfpartsid:
                       type: string
+                    changedate:
+                      type: string
                     hist_numbers:
                       type: array
                       items:
@@ -351,7 +360,7 @@ paths:
         '404':
           description: not found
 servers:
-- url: https://ft-datenbank.de
+- url: "{defaultHost}"
   variables:
     defaultHost:
-      default: ft-datenbank.de
+      default: https://ft-datenbank.de

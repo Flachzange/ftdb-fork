@@ -24,10 +24,10 @@ RSpec.configure do |config|
       paths: {},
       servers: [
         {
-          url: 'https://ft-datenbank.de',
+          url: '{defaultHost}',
           variables: {
             defaultHost: {
-		    default: 'ft-datenbank.de'
+		    default: 'https://ft-datenbank.de'
             }
           }
         }

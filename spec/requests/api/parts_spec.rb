@@ -13,6 +13,7 @@ RSpec.describe 'api/parts', type: :request do
 			language: { type: :string },
 			year: { type: :integer },
 			sfpartsid: { type: :string },
+			changedate: { type: :string },
 			hist_numbers: { type: :array, items: { type: 'object',
 				properties: {
 					number: { type: :string },
@@ -46,7 +47,7 @@ RSpec.describe 'api/parts', type: :request do
 			parameter name: :page, in: :query, type: :string
 			parameter name: :size, in: :query, type: :string
 			parameter name: :sortBy0, in: :query, type: :string
-			parameter name: :sortAsc0, in: :query, type: :string
+			parameter name: :sortAsc0, in: :query, type: :string, description: "'false' for desc, default 'true'"
 
 			response '200', 'found' do
 				schema type: :object,
