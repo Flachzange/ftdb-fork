@@ -38,18 +38,20 @@ RSpec.configure do |config|
 						type: :object,
 						properties: {
 							id: { type: :integer },
-							current_number: { type: :string },
-							color1: { type: :string },
-							color2: { type: :string },
-							color3: { type: :string },
-							colors: { type: :array, items: { type: 'string' } },
-							language: { type: :string },
-							year: { type: :integer },
-							sfpartsid: { type: :string },
-							changedate: { type: :string },
+							current_number: { type: :string, example: "123456" },
+							color1: { type: :string, example: "black" },
+							color2: { type: :string, example: "red" },
+							color3: { type: :string, example: "" },
+							colors: { type: :array, items: { type: 'string', example: "black" } },
+							language: { type: :string, example: "de" },
+							year: { type: :integer, example: 1990 },
+							sfpartsid: { type: :string, example: "" },
+							changedate: { type: :string, example: "2024-12-07T09:47:22.599Z" },
 							hist_numbers: { type: :array, items: { '$ref' => '#/components/schemas/hist_number' } },
-							remarks: { type: :string },
+							remarks: { type: :string, example: "" },
 							part_group: { '$ref' => '#/components/schemas/part_group' },
+							ftdb30TicketNumber: { type: :integer, example: 1234 },
+							image: { type: :string, example: "path/to/image" }
 						},
 						required: [ 'id' ]
 					},
@@ -57,23 +59,23 @@ RSpec.configure do |config|
 						type: :object,
 						properties: {
 							id: { type: :integer },
-							full_title: { type: :string },
-							sfpartsid: { type: :string },
+							full_title: { type: :string, example: "Einzelteile / Bausteine + Gelenke / Baustein" },
+							sfpartsid: { type: :string, example: "" },
 						},
 						required: [ 'id', 'full_title' ]
 					},
 					hist_number: {
 						type: 'object',
 						properties: {
-							number: { type: :string },
-							year: { type: :integer },
+							number: { type: :string, example: "123456" },
+							year: { type: :integer, example: 1990 },
 						},
 						required: [ 'year' ]
 					},
 					part_group: {
 						type: :object, properties: {
-							title: { type: :string },
-							remarks: { type: :string },
+							title: { type: :string, example: "Baustein 30" },
+							remarks: { type: :string, example: "" },
 							weight: { type: :number },
 							length: { type: :number },
 							category: { '$ref' => '#/components/schemas/category' }
