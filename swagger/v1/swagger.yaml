@@ -112,8 +112,8 @@ paths:
                                   type: string
                                 sfpartsid:
                                   type: string
-                        required:
-                        - id
+                      required:
+                      - id
                   totalElements:
                     type: integer
                 required:
@@ -195,10 +195,10 @@ paths:
                               type: string
                             sfpartsid:
                               type: string
-                    required:
-                    - id
                     amount:
                       type: integer
+                  required:
+                  - id
         '404':
           description: not found
   "/parts/{id}/variants":
@@ -275,8 +275,8 @@ paths:
                               type: string
                             sfpartsid:
                               type: string
-                    required:
-                    - id
+                  required:
+                  - id
         '404':
           description: not found
   "/parts/{id}/contained":
@@ -353,10 +353,10 @@ paths:
                               type: string
                             sfpartsid:
                               type: string
-                    required:
-                    - id
                     amount:
                       type: integer
+                  required:
+                  - id
         '404':
           description: not found
 servers:

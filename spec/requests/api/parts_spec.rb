@@ -32,8 +32,8 @@ RSpec.describe 'api/parts', type: :request do
 					sfpartsid: { type: :string },
 				}}
 			}},
-			required: [ 'id' ]
-		}
+		},
+		required: [ 'id' ]
 	}
 
 	path '/parts' do
