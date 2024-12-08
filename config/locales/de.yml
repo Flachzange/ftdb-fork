@@ -7,6 +7,7 @@ de:
   filter: "Filter"
   add: "%{name} hinzufügen"
   login: "Anmelden"
+  matchMyParts: "Bestand abgleichen"
   attachments:
     one: "%{count} Anhang"
     other: "%{count} Anhänge"

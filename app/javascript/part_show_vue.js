@@ -27,6 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				part_list_columns: [
 					...common_columns,
 					{ label: i18n.t('part_list_entry.amount'), field: 'amount', type: 'number'},
+					{ label: i18n.t('part.articleCounts'), field: "mypartcount", hidden: true, type: 'number'},
 				],
 				variants_columns: common_columns,
 				contained_columns: [
@@ -42,6 +43,8 @@ document.addEventListener('DOMContentLoaded', () => {
 				},
 				sortOptions: initialSort,
 				contained_sortOptions: {field: 'amount', type: 'desc'},
+				isLoading: true,
+				mypartsloaded: false,
 			}
 		},
 		created() {
@@ -55,6 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				url.pathname = `/parts/${document.getElementById('app').dataset.partid}/partlist`
 				fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
 					this.part_list_rows = data;
+					this.isLoading = false;
 				});
 			},
 			fetchVariants() {
@@ -62,6 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				url.pathname = `/parts/${document.getElementById('app').dataset.partid}/variants`
 				fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
 					this.variants_rows = data;
+					this.isLoading = false;
 				});
 			},
 			fetchContained() {
@@ -69,6 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				url.pathname = `/parts/${document.getElementById('app').dataset.partid}/contained`
 				fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
 					this.contained_rows = data;
+					this.isLoading = false;
 				});
 			},
 			toggleColumn(index, event) {
@@ -117,6 +123,24 @@ document.addEventListener('DOMContentLoaded', () => {
 			},
 			formatMarkdown(s) {
 				return s ? marked.parse(s) : s;
+			},
+			matchyParts() {
+				this.isLoading = true;
+				const url = new URL(window.location.href);
+				url.pathname = `/my_parts`
+				fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
+					this.part_list_rows.forEach(part => {
+						part.mypartcount = data.filter(mypart => mypart.id == part.id)[0]?.my_part.count || 0;
+					});
+					this.part_list_columns.filter(col => col.field == "mypartcount")[0].hidden = false; 
+					this.isLoading = false;
+					this.mypartsloaded = true;
+				});
+			},
+			partlistRowStyleClass(row) {
+				if (this.mypartsloaded) {
+					return row.mypartcount > row.amount ? 'partlistok' : 'partlistmissing';
+				}
 			},
 		},
 	});
