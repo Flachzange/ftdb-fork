@@ -55,11 +55,18 @@ document.addEventListener('DOMContentLoaded', () => {
 				lastSearchTerm: url.searchParams.get("keyword") || url.searchParams.get("fulltext")?.replace(/["]+/g, '') || "",
 				category: parseInt(document.getElementById('app').dataset.category) || undefined,
 				filtersEnabled: initialFiltersEnabled,
+				myCommentOptions: [...document.querySelectorAll("#myCommentOptions option")].map(opt => opt.value),
 			}
 		},
 		mounted() {
 			this.$refs["part-table"].globalSearchTerm = this.lastSearchTerm;
 			this.updateCatLinks();
+		},
+		updated() {
+			$(".myComment").autocomplete({
+				source: this.myCommentOptions
+			});
+			$(".myComment").removeClass("myComment"); // init only once
 		},
 		methods: {
 			fetchData(size, cb) {
@@ -184,7 +191,11 @@ document.addEventListener('DOMContentLoaded', () => {
 				});
 			},
 			mycommentChanged(event) {
-				fetch('/my_parts', {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({my_part: {part_id: event.target.dataset.id, comment: event.target.value}})}).catch(error => {
+				const comment = event.target.value;
+				if (comment && !this.myCommentOptions.includes(comment)) {
+					this.myCommentOptions.push(comment);
+				}
+				fetch('/my_parts', {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({my_part: {part_id: event.target.dataset.id, comment: comment}})}).catch(error => {
 					alert("Failed to save!");
 				});
 			},

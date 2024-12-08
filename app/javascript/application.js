@@ -1,6 +1,7 @@
 // Entry point for the build script in your package.json
 
 window.$ = window.jQuery = require('jquery');
+require("jquery-ui/ui/widgets/autocomplete");
 
 import Rails from "@rails/ujs"
 import * as ActiveStorage from "@rails/activestorage"
