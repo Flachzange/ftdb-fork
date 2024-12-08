@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			},
 			partlistRowStyleClass(row) {
 				if (this.mypartsloaded) {
-					return row.mypartcount > row.amount ? 'partlistok' : 'partlistmissing';
+					return row.mypartcount >= row.amount ? 'partlistok' : 'partlistmissing';
 				}
 			},
 		},
