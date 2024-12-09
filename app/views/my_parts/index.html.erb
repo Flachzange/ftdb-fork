@@ -33,7 +33,7 @@
 						<%= render "parts/color" %>
 						<%= render "parts/remarks" %>
 						<span v-if="props.column.field == 'my_part.comment'">
-							<textarea maxlength="1000" v-bind:data-id="props.row.id" v-model="props.row.my_part.comment" @input="mycommentChanged" style="width:100%;">
+							<textarea class="form-control myComment" v-bind:data-id="props.row.id" v-model="props.row.my_part.comment" @blur="mycommentChanged" style="width:100%;">
 							</textarea>
 						</span>
 					</template>

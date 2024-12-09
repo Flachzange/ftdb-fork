@@ -13,6 +13,13 @@
 	</head>
 
 	<body data-locale="<%= I18n.locale %>">
+		<% if !@user.nil? %>
+			<datalist id="myCommentOptions">
+				<% @user.my_parts.where.not(:comment => nil).select(:comment).distinct.each do |mypart| %>
+					<option value="<%= mypart.comment %>">
+				<% end %>
+			</datalist>
+		<% end %>
 		<nav class="navbar navbar-expand-lg navbar-light bg-light" style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
 			<div class="container-fluid">
 				<%= link_to image_tag("/logo.png", alt: "ft db 4.0 logo"), root_path, class: "navbar-brand" %>

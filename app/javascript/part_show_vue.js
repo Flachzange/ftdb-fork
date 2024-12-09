@@ -52,6 +52,11 @@ document.addEventListener('DOMContentLoaded', () => {
 			this.fetchVariants();
 			this.fetchContained();
 		},
+		mounted() {
+			$(".myComment").autocomplete({
+				source: [...document.querySelectorAll("#myCommentOptions option")].map(opt => opt.value),
+			});
+		},
 		methods: {
 			fetchPartList() {
 				const url = new URL(window.location.href);

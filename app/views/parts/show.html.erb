@@ -68,7 +68,7 @@
 						<%= render "item", key: t("part.articleCountsPartlist"), value: number_to_human(my_part_included_count) %>
 						<%= render "item", key: t("part.articleCountsTotal"), value: number_to_human((my_part&.count || 0) + my_part_included_count) %>
 						<label for="mycomment" class="form-label"><%= t("part.mycomment") %></label>
-						<textarea class="form-control" id="mycomment" v-bind:data-id="<%=@part.id%>" @input="mycommentChanged"><%=my_part&.comment%></textarea>
+						<textarea class="form-control myComment" id="mycomment" v-bind:data-id="<%=@part.id%>" @blur="mycommentChanged"><%=my_part&.comment%></textarea>
 					<% end %>
 				</div>
 			</div>

@@ -42,6 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
 					jumpFirstOrLast: true,
 					perPageDropdown: [10, 20, 50, 100],
 				},
+				myCommentOptions: [...document.querySelectorAll("#myCommentOptions option")].map(opt => opt.value),
 			}
 		},
 		created() {
@@ -51,6 +52,12 @@ document.addEventListener('DOMContentLoaded', () => {
 				this.rows = data;
 				this.isLoading = false;
 			});
+		},
+		updated() {
+			$(".myComment").autocomplete({
+				source: this.myCommentOptions
+			});
+			$(".myComment").removeClass("myComment"); // init only once
 		},
 		methods: {
 			toggleColumn(index, event) {

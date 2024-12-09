@@ -14,6 +14,7 @@ class MyPartsController < ApplicationController
 				my_parts[my_part.part.id].comment = my_part.comment
 			else
 				# Baukasten
+				my_parts[my_part.part.id] = my_part
 				my_part.part.part_list.each do |part_list_entry|
 					if !my_parts.has_key? part_list_entry.item.id
 						my_parts[part_list_entry.item.id] = MyPart.create(part: part_list_entry.item, count: part_list_entry.amount)
