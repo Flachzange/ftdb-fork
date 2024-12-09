@@ -176,6 +176,7 @@ class PartsController < ApplicationController
 		part_group = @part.part_group
 		category = part_group.category
 		@part.destroy
+		MyPart.where(:part_id => params[:id]).destroy_all
 		if part_group.variants.count == 0
 			part_group.destroy
 		end
