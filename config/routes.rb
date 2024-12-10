@@ -6,6 +6,7 @@ Rails.application.routes.draw do
 
   # Routes for compatibility with old sites
   match 'details.php' => 'parts#showsfpartsid', via: :get
+  match 'ArticleVariant.aspx' => 'parts#showsfpartsid', via: :get
   match 'ft-article/:id' => 'parts#showFtdb30TicketNumber', via: :get
   match 'search.php' => 'parts#index', via: :get
   match 'tickets' => 'parts#index', via: :get
