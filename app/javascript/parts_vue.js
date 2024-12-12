@@ -58,6 +58,12 @@ document.addEventListener('DOMContentLoaded', () => {
 				myCommentOptions: [...document.querySelectorAll("#myCommentOptions option")].map(opt => opt.value),
 			}
 		},
+		created() {
+			if (!this.columns.map(col => col.field).includes(this.sortOptions.field)) {
+				// reset to default sort column if field is not in columns
+				this.sortOptions.field = "year";
+			}
+		},
 		mounted() {
 			this.$refs["part-table"].globalSearchTerm = this.lastSearchTerm;
 			this.updateCatLinks();

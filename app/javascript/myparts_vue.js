@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		data() {
 			const hidden_columns = getPartListHiddenColums();
 			const rowsPerPage = parseInt(getLocalStorage('parts_row_num', '20'));
+			const initialSort = JSON.parse(getLocalStorage("parts_sort", '{"field": "year", "type": "desc"}'));
 			return {
 				rows: [],
 				columns: [
@@ -21,17 +22,17 @@ document.addEventListener('DOMContentLoaded', () => {
 					{ label: i18n.t('part.remarks'), field: 'remarks', width: '50ch', hidden: hidden_columns['remarks']},
 					{ label: i18n.t('part_group.remarks'), field: 'part_group.remarks', width: '50ch', hidden: hidden_columns['part_group.remarks']},
 					{ label: i18n.t('part.weight'), field: 'part_group.weight', type: 'number', hidden: hidden_columns['part_group.weight'], formatFn: weight => weight?.toLocaleString() },
-					{ label: i18n.t('part.length'), field: 'part_group.length', type: 'number', hidden: hidden_columns['part_group.length'], formatFn: length => length?.toLocaleString() },
 					{ label: i18n.t('part.colors'), field: 'colors' },
 					{ label: i18n.t('part.language'), field: 'language', hidden: hidden_columns['language'], formatFn: lang => lang != null ? i18n.t(lang, {scope: "languages"}) : null  },
+					{ label: i18n.t('part.length'), field: 'part_group.length', type: 'number', hidden: hidden_columns['part_group.length'], formatFn: length => length?.toLocaleString() },
 					{ label: i18n.t('part.articleCounts'), field: 'my_part.count', type: 'number' },
-					{ label: i18n.t('part.mycomment'), field: 'my_part.comment' },
+					{ label: i18n.t('part.mycomment'), field: 'my_part.comment', sortable: false },
 				],
 				searchOptions: {
 					enabled: true,
 					placeholder: i18n.t('part.search.description'),
 				},
-				sortOptions: {field: 'current_number', type: 'asc'},
+				sortOptions: initialSort,
 				myparts: {},
 				isLoading: true,
 				paginationOptions: {
@@ -100,6 +101,10 @@ document.addEventListener('DOMContentLoaded', () => {
 			},
 			formatMarkdown(s) {
 				return s ? marked.parse(s) : s;
+			},
+			onSortChange(params) {
+				this.sortOptions = params[0];
+				window.localStorage.setItem('parts_sort', JSON.stringify(this.sortOptions));
 			},
 		},
 	});
