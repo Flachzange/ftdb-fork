@@ -49,16 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			const url = new URL(window.location.href);
 			url.pathname = `/my_parts`
 			fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
-				const contentByCat = data.reduce((acc,row) => {
-					(acc[row.part_group.category.full_title] = acc[row.part_group.category.full_title] || []).push(row);
-					return acc;
-				}, {})
-				const content = Object.keys(contentByCat).map((key) => ({
-					mode: 'span',
-					label: key,
-					children: contentByCat[key],
-				}));
-				this.rows = content;
+				this.rows = data;
 				this.isLoading = false;
 			});
 		},
