@@ -11,4 +11,9 @@ class ApplicationController < ActionController::Base
 	def about
 		render "/about"
 	end
+
+	# Dummy endpoint to just do nothing
+	def token_refresh
+		head :ok, content_type: "text/html"
+	end
 end

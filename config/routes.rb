@@ -28,4 +28,5 @@ Rails.application.routes.draw do
   root to: 'parts#index'
 
   get "/about", to: "application#about"
+  get "/token_refresh", to: "application#token_refresh"
 end
