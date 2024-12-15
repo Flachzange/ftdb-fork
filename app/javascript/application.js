@@ -196,7 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	});
 });
 
-const username = document.getElementById('app').dataset.user;
+const username = document.querySelector("body").dataset.user;
 if (username) {
 	setInterval(() => {
 		// stay logged in

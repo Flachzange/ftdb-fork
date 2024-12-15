@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			const hidden_columns = getPartListHiddenColums();
 			const colors = JSON.parse(document.getElementById('app').dataset.colors);
 			const languages = JSON.parse(document.getElementById('app').dataset.languages);
-			const username = document.getElementById('app').dataset.user;
+			const username = document.querySelector("body").dataset.user;
 			return {
 				data: {content: [], totalElements: 0},
 				columns: [

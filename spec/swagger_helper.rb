@@ -51,7 +51,8 @@ RSpec.configure do |config|
 							remarks: { type: :string, example: "" },
 							part_group: { '$ref' => '#/components/schemas/part_group' },
 							ftdb30TicketNumber: { type: :integer, example: 1234 },
-							image: { type: :string, example: "path/to/image" }
+							image: { type: :string, example: "path/to/image" },
+							my_part: { '$ref' => '#/components/schemas/my_part' }
 						},
 						required: [ 'id' ]
 					},
@@ -81,6 +82,13 @@ RSpec.configure do |config|
 							category: { '$ref' => '#/components/schemas/category' }
 						},
 						required: [ 'title' ]
+					},
+					my_part: {
+						type: :object, properties: {
+							count: { type: :number, example: "4" },
+							comment: { type: :string, example: "Locker 1 Slot 4" },
+						},
+						description: "Own inventory, only included if login cookie is provided."
 					},
 				}
 			},

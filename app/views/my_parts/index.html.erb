@@ -6,10 +6,13 @@
 			<h1>
 				<%= t('nav.myparts') %>
 			</h1>
-			<div id="app">
+			<div id="app" data-colors="<%=Part::COLORS.to_json%>" data-languages="<%=Part::LANGUAGES.to_json%>">
 				<vue-good-table styleClass="accordion-body" :columns="columns" :rows="rows" :search-options="searchOptions" :is-loading="isLoading" :sort-options="{initialSortBy: sortOptions}" :pagination-options="paginationOptions" v-on:per-page-change="onPerPageChange" v-on:sort-change="onSortChange">
 					<template #table-actions>
 						<div class="btn-group" role="group">
+							<button type="button" class="btn btn-default btn-sm" @click="toggleFilters" title="<%= t(:filter) %>">
+								<i class="bi bi-filter"></i>
+							</button>
 							<button type="button" class="btn btn-default btn-sm" @click="downloadCsv" title="<%= t(:csvExport) %>">
 								<i class="bi bi-download"></i>
 							</button>

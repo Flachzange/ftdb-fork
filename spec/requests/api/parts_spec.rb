@@ -9,6 +9,7 @@ RSpec.describe 'api/parts', type: :request do
 			parameter name: :searchcolums, in: :query, type: :string, description: "Columns to search in as json array", example: "[part_group.title, current_number]"
 			parameter name: :filters, in: :query, type: :string, description: "Pass filters as json object {fieldname: 'value to filter for'}"
 			parameter name: :category, in: :query, type: :integer, description: "Category id to filter for"
+			parameter name: :include_my_parts, in: :query, type: :boolean, description: "When _oauth2_proxy Cookie is sent and this parameter is true the user part count and comment is included. Defaults to false"
 			parameter name: :page, in: :query, type: :string
 			parameter name: :size, in: :query, type: :string, example: "100"
 			parameter name: :sortBy0, in: :query, type: :string

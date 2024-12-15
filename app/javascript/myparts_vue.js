@@ -11,19 +11,22 @@ document.addEventListener('DOMContentLoaded', () => {
 			const hidden_columns = getPartListHiddenColums();
 			const rowsPerPage = parseInt(getLocalStorage('parts_row_num', '20'));
 			const initialSort = JSON.parse(getLocalStorage("parts_sort", '{"field": "year", "type": "desc"}'));
+			const initialFiltersEnabled = getLocalStorage('parts_filters_enabled', 'false') === 'true';
+			const colors = JSON.parse(document.getElementById('app').dataset.colors);
+			const languages = JSON.parse(document.getElementById('app').dataset.languages);
 			return {
 				rows: [],
 				columns: [
 					{ label: i18n.t('part.image'), field: 'image', sortable: false, hidden: hidden_columns['image'], width: '100px' },
-					{ label: i18n.t('part.title'), field: 'part_group.title', hidden: hidden_columns['part_group.title'] },
-					{ label: i18n.t('part.current_number'), field: 'current_number', type: 'number', hidden: hidden_columns['current_number'] },
+					{ label: i18n.t('part.title'), field: 'part_group.title', hidden: hidden_columns['part_group.title'], filterOptions: {enabled: initialFiltersEnabled} },
+					{ label: i18n.t('part.current_number'), field: 'current_number', type: 'number', hidden: hidden_columns['current_number'], filterOptions: {enabled: initialFiltersEnabled, filterFn: (data, filterString) => {return data?.includes(filterString);}} },
 					{ label: i18n.t('part.hist_numbers', { count: 2 }), field: 'hist_numbers', sortable: false, hidden: hidden_columns['hist_numbers'], formatFn: (artvar) => artvar.map(el => `${el.number || "-"} (${el.year})`).join(", ") },
 					{ label: i18n.t('part.year'), field: 'year', type: 'number', hidden: hidden_columns['year'] },
-					{ label: i18n.t('part.remarks'), field: 'remarks', width: '50ch', hidden: hidden_columns['remarks']},
-					{ label: i18n.t('part_group.remarks'), field: 'part_group.remarks', width: '50ch', hidden: hidden_columns['part_group.remarks']},
+					{ label: i18n.t('part.remarks'), field: 'remarks', width: '50ch', hidden: hidden_columns['remarks'], filterOptions: {enabled: initialFiltersEnabled} },
+					{ label: i18n.t('part_group.remarks'), field: 'part_group.remarks', width: '50ch', hidden: hidden_columns['part_group.remarks'], filterOptions: {enabled: initialFiltersEnabled} },
 					{ label: i18n.t('part.weight'), field: 'part_group.weight', type: 'number', hidden: hidden_columns['part_group.weight'], formatFn: weight => weight?.toLocaleString() },
-					{ label: i18n.t('part.colors'), field: 'colors' },
-					{ label: i18n.t('part.language'), field: 'language', hidden: hidden_columns['language'], formatFn: lang => lang != null ? i18n.t(lang, {scope: "languages"}) : null  },
+					{ label: i18n.t('part.colors'), field: 'colors', filterOptions: {enabled: initialFiltersEnabled, filterDropdownItems: colors.map(color => ({value: color, text: i18n.t(color, {scope: "colors"})})).sort((a, b) => {return a.text.localeCompare(b.text)})} },
+					{ label: i18n.t('part.language'), field: 'language', hidden: hidden_columns['language'], formatFn: lang => lang != null ? i18n.t(lang, {scope: "languages"}) : null, filterOptions: {enabled: initialFiltersEnabled, filterDropdownItems: languages.map(lang => ({value: lang, text: i18n.t(lang, {scope: "languages"})})).sort((a, b) => {return a.text.localeCompare(b.text)})} },
 					{ label: i18n.t('part.length'), field: 'part_group.length', type: 'number', hidden: hidden_columns['part_group.length'], formatFn: length => length?.toLocaleString() },
 					{ label: i18n.t('part.articleCounts'), field: 'my_part.count', type: 'number' },
 					{ label: i18n.t('part.mycomment'), field: 'my_part.comment', sortable: false },
@@ -33,6 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
 					placeholder: i18n.t('part.search.description'),
 				},
 				sortOptions: initialSort,
+				filters: [],
 				myparts: {},
 				isLoading: true,
 				paginationOptions: {
@@ -43,6 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
 					jumpFirstOrLast: true,
 					perPageDropdown: [10, 20, 50, 100],
 				},
+				filtersEnabled: initialFiltersEnabled,
 				myCommentOptions: [...document.querySelectorAll("#myCommentOptions option")].map(opt => opt.value),
 			}
 		},
@@ -105,6 +110,15 @@ document.addEventListener('DOMContentLoaded', () => {
 			onSortChange(params) {
 				this.sortOptions = params[0];
 				window.localStorage.setItem('parts_sort', JSON.stringify(this.sortOptions));
+			},
+			toggleFilters() {
+				this.filtersEnabled = !this.filtersEnabled;
+				this.columns.forEach(col => {
+					if (col.filterOptions) {
+						col.filterOptions.enabled = this.filtersEnabled;
+					}
+				});
+				window.localStorage.setItem('parts_filters_enabled', this.filtersEnabled);
 			},
 		},
 	});

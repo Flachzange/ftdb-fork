@@ -30,6 +30,12 @@ paths:
         description: Category id to filter for
         schema:
           type: integer
+      - name: include_my_parts
+        in: query
+        description: When _oauth2_proxy Cookie is sent and this parameter is true
+          the user part count and comment is included. Defaults to false
+        schema:
+          type: boolean
       - name: page
         in: query
         schema:
@@ -199,6 +205,8 @@ components:
         image:
           type: string
           example: path/to/image
+        my_part:
+          "$ref": "#/components/schemas/my_part"
       required:
       - id
     category:
@@ -243,3 +251,13 @@ components:
           "$ref": "#/components/schemas/category"
       required:
       - title
+    my_part:
+      type: object
+      properties:
+        count:
+          type: number
+          example: '4'
+        comment:
+          type: string
+          example: Locker 1 Slot 4
+      description: Own inventory, only included if login cookie is provided.
