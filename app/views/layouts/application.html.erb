@@ -12,7 +12,7 @@
 		<%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
 	</head>
 
-	<body data-locale="<%= I18n.locale %>" data-user="<%= @user&.username %>">
+	<body data-user="<%= @user&.username %>">
 		<% if !@user.nil? %>
 			<datalist id="myCommentOptions">
 				<% @user.my_parts.where.not(:comment => nil).select(:comment).distinct.each do |mypart| %>

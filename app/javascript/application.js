@@ -18,7 +18,7 @@ import { marked } from 'marked';
 
 // https://www.npmjs.com/package/i18n-js
 window.i18n = new I18n(translations);
-window.i18n.locale = document.querySelector("body").dataset.locale;
+window.i18n.locale = document.documentElement.lang;
 window.i18n.missingBehavior = "guess";
 
 Rails.start()
