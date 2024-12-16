@@ -34,7 +34,7 @@ de:
     color3: "Drittfarbe"
     colors: "Farbe"
     language: "Sprache"
-    length: "Länge"
+    length: "Länge (mm)"
     weight: "Gewicht (g)"
     variants: "Varianten"
     variants_of: "Varianten %{name}"
