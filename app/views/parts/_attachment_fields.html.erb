@@ -5,7 +5,7 @@
 			<input type="radio" name="part[image]" value="<%=f.index%>" title="<%=t('attachment.default')%>" class="form-check-input" <%= "checked" if f.object&.part&.image == f.object  %> <%= "disabled" if !is_number? f.index %>>
 		<% end %>
 
-		<%= f.label t("attachment.title"), class: "form-label" %>
+		<%= f.label :title, t("attachment.title"), class: "form-label" %>
 		<br>
 		<%= f.text_field :title, class: "form-control", list: "titleOptions" %>
 		<% errors&.full_messages_for("attachments[#{f.index}].title")&.each do |message| %>
@@ -14,7 +14,7 @@
 	</div>
 	<div class="col-lg-5">
 		<% if f.object.new_record? %>
-			<%= f.label t("attachment.file"), class: "form-label" %><br>
+			<%= f.label :file, t("attachment.file"), class: "form-label" %><br>
 			<%= f.file_field :file, class: "form-control", accept: ".jpg, .png, .jpeg, .pdf" %>
 			<% errors&.full_messages_for("attachments[#{f.index}].file")&.each do |message| %>
 				<div class="text-danger"><%= message %></div>

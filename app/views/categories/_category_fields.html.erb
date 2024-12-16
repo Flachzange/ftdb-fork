@@ -1,7 +1,7 @@
 <% errors = nil if !local_assigns[:errors] %>
 <div class="category-field row">
 	<div class="col-lg-8">
-		<%= f.label t("category.one"), class: "form-label" %><br>
+		<%= f.label :title, t("category.one"), class: "form-label" %><br>
 		<%= f.text_field :title, class: "form-control" %>
 		<% errors&.full_messages_for("categories[#{f.index}].title")&.each do |message| %>
 			<div class="text-danger"><%= message %></div>

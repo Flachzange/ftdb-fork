@@ -5,7 +5,7 @@
 				&nbsp;
 			</h2>
 			<div class="mb-3">
-				<%= form.label t("part.color1"), class: "form-label" %><br>
+				<%= form.label :color1, t("part.color1"), class: "form-label" %><br>
 				<%= form.select :color1, Part::COLORS.map {|col| [t(col, scope: :colors), col] }, {selected: part.color1, include_blank: true}, {class: "form-select"} %>
 				<% part.errors.full_messages_for(:color1).each do |message| %>
 					<div class="text-danger"><%= message %></div>
@@ -13,7 +13,7 @@
 			</div>
 
 			<div class="mb-3">
-				<%= form.label t("part.color2"), class: "form-label" %><br>
+				<%= form.label :color2, t("part.color2"), class: "form-label" %><br>
 				<%= form.select :color2, Part::COLORS.map {|col| [t(col, scope: :colors), col] }, {selected: part.color2, include_blank: true}, {class: "form-select"} %>
 				<% part.errors.full_messages_for(:color2).each do |message| %>
 					<div class="text-danger"><%= message %></div>
@@ -21,7 +21,7 @@
 			</div>
 
 			<div class="mb-3">
-				<%= form.label t("part.color3"), class: "form-label" %><br>
+				<%= form.label :color3, t("part.color3"), class: "form-label" %><br>
 				<%= form.select :color3, Part::COLORS.map {|col| [t(col, scope: :colors), col] }, {selected: part.color3, include_blank: true}, {class: "form-select"} %>
 				<% part.errors.full_messages_for(:color3).each do |message| %>
 					<div class="text-danger"><%= message %></div>
@@ -29,7 +29,7 @@
 			</div>
 
 			<div class="mb-3">
-				<%= form.label t("part.language"), class: "form-label" %><br>
+				<%= form.label :language, t("part.language"), class: "form-label" %><br>
 				<%= form.select :language, Part::LANGUAGES.map {|lang| [t(lang, scope: :languages), lang] }, {selected: part.language, include_blank: true}, {class: "form-select"} %>
 				<% part.errors.full_messages_for(:language).each do |message| %>
 					<div class="text-danger"><%= message %></div>
@@ -37,7 +37,7 @@
 			</div>
 
 			<div class="mb-3">
-				<%= form.label t("part.remarks"), class: "form-label" %><br>
+				<%= form.label :remarks, t("part.remarks"), class: "form-label" %><br>
 				<%= form.text_area :remarks, class: "form-control", title: "Markdown supported" %><br>
 				<% part.errors.full_messages_for(:remarks).each do |message| %>
 					<div class="text-danger"><%= message %></div>
@@ -46,7 +46,7 @@
 
 			<%= form.fields_for :part_group do |grpform| %>
 				<div class="mb-3">
-					<%= grpform.label t('part.sharedGroup', name: t('part.title')), class: "form-label" %><br>
+					<%= grpform.label :title, t('part.sharedGroup', name: t('part.title')), class: "form-label" %><br>
 					<%= grpform.text_field :title, class: "form-control" %>
 					<% part.errors.full_messages_for('part_group.title').each do |message| %>
 						<div class="text-danger"><%= message %></div>
@@ -54,7 +54,7 @@
 				</div>
 
 				<div class="mb-3">
-					<%= grpform.label t('part.sharedGroup', name: t('part.weight')), class: "form-label" %><br>
+					<%= grpform.label :weight, t('part.sharedGroup', name: t('part.weight')), class: "form-label" %><br>
 					<%= grpform.number_field :weight, class: "form-control" %>
 					<% part.errors.full_messages_for('part_group.weight').each do |message| %>
 						<div class="text-danger"><%= message %></div>
@@ -62,7 +62,7 @@
 				</div>
 
 				<div class="mb-3">
-					<%= grpform.label t('part.sharedGroup', name: t('part.length')), class: "form-label" %><br>
+					<%= grpform.label :length, t('part.sharedGroup', name: t('part.length')), class: "form-label" %><br>
 					<%= grpform.number_field :length, class: "form-control", step: 0.1 %>
 					<% part.errors.full_messages_for('part_group.length').each do |message| %>
 						<div class="text-danger"><%= message %></div>
@@ -70,7 +70,7 @@
 				</div>
 
 				<div class="mb-3">
-					<%= grpform.label t('part.sharedGroup', name: t('part.remarks')), class: "form-label" %><br>
+					<%= grpform.label :remarks, t('part.sharedGroup', name: t('part.remarks')), class: "form-label" %><br>
 					<%= grpform.text_area :remarks, class: "form-control", title: "Markdown supported" %>
 					<% part.errors.full_messages_for('part_group.remarks').each do |message| %>
 						<div class="text-danger"><%= message %></div>
