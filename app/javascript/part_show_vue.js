@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				{ label: i18n.t('part.weight'), field: 'part_group.weight', type: 'number', hidden: hidden_columns['part_group.weight'], formatFn: weight => weight?.toLocaleString() },
 				{ label: i18n.t('part.colors'), field: 'colors' },
 				{ label: i18n.t('part.language'), field: 'language', hidden: hidden_columns['language'], formatFn: lang => lang != null ? i18n.t(lang, {scope: "languages"}) : null  },
-				{ label: i18n.t('part.length'), field: 'length', type: 'number', hidden: hidden_columns['part_group.length'], formatFn: length => length?.toLocaleString() },
+				{ label: i18n.t('part.length'), field: 'part_group.length', type: 'number', hidden: hidden_columns['part_group.length'], formatFn: length => length?.toLocaleString() },
 			];
 			const initialSort = JSON.parse(getLocalStorage("parts_sort", '{"field": "current_number", "type": "asc"}'));
 			return {
