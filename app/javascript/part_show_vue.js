@@ -130,7 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			formatMarkdown(s) {
 				return s ? marked.parse(s) : s;
 			},
-			matchyParts() {
+			matchMyParts() {
 				this.isLoading = true;
 				const url = new URL(window.location.href);
 				url.pathname = `/my_parts`
