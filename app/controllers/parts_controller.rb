@@ -140,6 +140,7 @@ class PartsController < ApplicationController
 		@category = @part.part_group.category
 
 		if @part.save
+			@part.create_snapshot!(user: @user)
 			flash[:success] = t('flash.update', name: @part.title)
 			redirect_to @part
 		else
@@ -163,6 +164,7 @@ class PartsController < ApplicationController
 		@part = Part.find(params[:id])
 
 		if @part.update(part_params)
+			@part.create_snapshot!(user: @user)
 			flash[:success] = t('flash.update', name: @part.title)
 			redirect_to @part
 		else

@@ -19,6 +19,7 @@
 #
 class Part < ApplicationRecord
 	include ApplicationHelper
+	include ActiveSnapshot
 
 	COLORS = [:black, :green, :pink, :silver, :white, :red, :purple, :orange, :brown, :transparent, :blue, :grey, :yellow, :metallic, :chrome]
 	LANGUAGES = [:de, :ru, :en, :nl, :es, :pt, :fr, :ju, :ml, :it]
@@ -39,6 +40,20 @@ class Part < ApplicationRecord
 	validate :color_validation
 
 	before_save :before_save
+
+	has_snapshot_children do
+		### Executed in the context of the instance / self
+
+		### Reload record from database to ensure a clean state and eager load the specified associations
+		instance = self.class.includes(:part_group, :hist_numbers, :part_list).find(id)
+
+		### Define the associated records that will be restored
+		{
+			part_group: instance.part_group,
+			hist_numbers: instance.hist_numbers,
+			part_list: instance.part_list,
+		}
+	end
 
 	def color1
 		COLORS[read_attribute(:color1)] if !read_attribute(:color1).nil?
