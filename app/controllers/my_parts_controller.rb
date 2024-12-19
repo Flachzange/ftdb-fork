@@ -4,7 +4,6 @@ class MyPartsController < ApplicationController
 	def index
 		my_parts = {}
 		@user&.my_parts.includes(part: [:hist_numbers, part_group: [:category], part_list: [item: [:hist_numbers, part_group: [:category], :image => {file_attachment: :blob}]], :image => {file_attachment: :blob}]).each do |my_part|
-			next if my_part.count == 0
 			if my_part.part.part_list.size == 0
 				# Einzelteil
 				if !my_parts.has_key? my_part.part.id
@@ -16,11 +15,14 @@ class MyPartsController < ApplicationController
 			else
 				# Baukasten
 				my_parts[my_part.part.id] = my_part
-				my_part.part.part_list.each do |part_list_entry|
-					if !my_parts.has_key? part_list_entry.item.id
-						my_parts[part_list_entry.item.id] = MyPart.create(part: part_list_entry.item, count: my_part.count*part_list_entry.amount)
-					else
-						my_parts[part_list_entry.item.id].count += my_part.count*part_list_entry.amount
+
+				if my_part.count > 0
+					my_part.part.part_list.each do |part_list_entry|
+						if !my_parts.has_key? part_list_entry.item.id
+							my_parts[part_list_entry.item.id] = MyPart.create(part: part_list_entry.item, count: my_part.count*part_list_entry.amount)
+						else
+							my_parts[part_list_entry.item.id].count += my_part.count*part_list_entry.amount
+						end
 					end
 				end
 			end
