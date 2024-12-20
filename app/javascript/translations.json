@@ -43,6 +43,7 @@
       "name": "%{title} löschen"
     },
     "edit": "%{title} ändern",
+    "effective": "Stand: %{date}",
     "errors": {
       "format": "%{message}",
       "messages": {
@@ -139,6 +140,11 @@
     "partsSelected": "Artikel ausgewählt",
     "provider_search_link": "%{name} bei %{provider}",
     "save": "Speichern",
+    "time": {
+      "formats": {
+        "default": "%d.%m.%Y %H:%M"
+      }
+    },
     "titlehelp": "Hier klicken um Details zu diesem Artikel anzuzeigen."
   }
 }

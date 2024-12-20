@@ -8,6 +8,7 @@ de:
   add: "%{name} hinzufügen"
   login: "Anmelden"
   matchMyParts: "Bestand abgleichen"
+  effective: "Stand: %{date}"
   attachments:
     one: "%{count} Anhang"
     other: "%{count} Anhänge"
@@ -123,3 +124,6 @@ de:
     update: "%{name} wurde erfolgreich gespeichert."
     destroy: "%{name} wurde gelöscht."
     error: "Es sind Validierungsfehler aufgetreten."
+  time:
+    formats:
+      default: '%d.%m.%Y %H:%M'

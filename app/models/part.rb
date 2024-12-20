@@ -119,6 +119,18 @@ class Part < ApplicationRecord
 		super
 	end
 
+	def histentry(idx)
+		snapshot = snapshots[idx]
+		part, reified_children_hash = snapshot.fetch_reified_items
+		ActiveRecord::Base.transaction do
+			part.part_group = reified_children_hash["part_group"][0]
+			part.hist_numbers = reified_children_hash["hist_numbers"] || []
+			part.part_list = reified_children_hash["part_list"] || []
+			raise ActiveRecord::Rollback
+		end
+		return snapshot, part
+	end
+
 	private
 		def before_save
 			update_number

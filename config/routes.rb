@@ -20,6 +20,7 @@ Rails.application.routes.draw do
     get :variants
     get :contained
     get :newpartgroup
+    get :showhist
   end
   resources :categories
 
