@@ -73,6 +73,9 @@ de:
   delete:
     name: "%{title} löschen"
     confirm: "Wirklich entfernen?"
+  restore:
+    name: "Wiederherstellen"
+    confirm: "Wirklich wiederherstellen?"
   colors:
     black: "schwarz"
     green: "grün"

@@ -48,6 +48,12 @@ module ApplicationHelper
 		end
 	end
 
+	def signed_in_admin?
+		if @user&.group != :admin
+			head :unauthorized
+		end
+	end
+
 	def signed_in_user?
 		if @user.nil?
 			head :unauthorized

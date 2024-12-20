@@ -1,5 +1,6 @@
 class PartsController < ApplicationController
 	before_action :signed_in_editor?,  only: [:create, :update, :destroy, :newpartgroup]
+	before_action :signed_in_admin?,  only: [:restore]
 
 	def index
 		respond_to do |format|
@@ -89,6 +90,13 @@ class PartsController < ApplicationController
 
 	def partlist
 		@partlist = Part.find(params[:part_id]).part_list.eager_load(:item => [:part_group, :hist_numbers, :part_group => :category, :image => {file_attachment: :blob}])
+	end
+
+	def restore
+		part = Part.find(params[:part_id])
+		snapshot = part.snapshots[params[:idx].to_i]
+		snapshot.restore!
+		redirect_to part_path(part)
 	end
 
 	def partlisthist

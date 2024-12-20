@@ -141,6 +141,10 @@
     },
     "partsSelected": "Artikel ausgewählt",
     "provider_search_link": "%{name} bei %{provider}",
+    "restore": {
+      "confirm": "Wirklich wiederherstellen?",
+      "name": "Wiederherstellen"
+    },
     "save": "Speichern",
     "time": {
       "formats": {

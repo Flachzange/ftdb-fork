@@ -11,8 +11,8 @@
 				</h1>
 			</div>
 			<div class="col-lg-4">
-				<% if edit_allowed? && !@snapshot %>
-					<div class="btn-group float-end" role="group">
+				<div class="btn-group float-end" role="group">
+					<% if edit_allowed? && !@snapshot %>
 						<%= link_to({controller: "parts", action: "new", id: @part.id}, class: "btn btn-success", title: t(:new_variant)) do %>
 							<i class="bi bi-file-earmark-plus"></i>
 						<% end %>
@@ -22,8 +22,13 @@
 						<%= link_to part_path(@part), method: :delete, data: {confirm: t('delete.confirm')}, class: "btn btn-danger " + (@part.contained.size > 0 ? "disabled" : ""), title: t('delete.name', title: @part.title) do %>
 							<i class="bi bi-trash"></i>
 						<% end %>
-					</div>
-				<% end %>
+					<% end %>
+					<%if @user&.group == :admin && @snapshot %>
+						<%= link_to({controller: "parts", action: "restore", part_id: @part.id}, method: :delete, data: {confirm: t('restore.confirm')}, class: "btn btn-danger", title: t('restore.name')) do %>
+							<i class="bi bi-recycle"></i>
+						<% end %>
+					<% end %>
+				</div>
 			</div>
 		</div>
 		<% if !@part.remarks.blank? %>
