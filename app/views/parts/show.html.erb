@@ -1,5 +1,5 @@
 <% provide(:title, @part.title) %>
-<div id="app" data-partid="<%=@part.id%>" data-parttitle="<%=@part.title%>">
+<div id="app" data-partid="<%=@part.id%>" data-parttitle="<%=@part.title%>" data-histidx="<%=params[:idx] if @snapshot%>">
 	<div class="container-fluid">
 		<div class="row align-items-center">
 			<div class="col-lg-8 mb-2">
@@ -229,6 +229,23 @@
 							</ul>
 						</div>
 					</div>
+					<% if @user&.group == :admin %>
+						<h2 class="accordion-header" id="headingContained">
+							<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseHistory" aria-expanded="false" aria-controls="collapseHistory">
+								<%= t "history" %>
+							</button>
+						</h2>
+						<div id="collapseHistory" class="accordion-collapse collapse" aria-labelledby="headingContained" data-bs-parent="#accordionPartsShow">
+							<ul class="list-group">
+								<% @part.snapshots.each_with_index do |snapshot, idx| %>
+									<%= link_to({controller: "parts", action: "showhist", part_id: @part.id, idx: idx}, class: "list-group-item") do %>
+										<%= t(:effective, date: l(snapshot.created_at.localtime)) %>
+										<%= t(:by, username: snapshot.user&.username.to_s) if snapshot.user %>
+									<% end %>
+								<% end %>
+							</ul>
+						</div>
+					<% end %>
 				</div>
 			</div>
 		</div>

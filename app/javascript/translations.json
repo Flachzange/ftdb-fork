@@ -11,6 +11,7 @@
       "other": "%{count} Anhänge"
     },
     "back": "Zurück",
+    "by": "von %{username}",
     "cancel": "Abbrechen",
     "category": {
       "all": "Alle Kategorien",
@@ -65,6 +66,7 @@
       "error": "Es sind Validierungsfehler aufgetreten.",
       "update": "%{name} wurde erfolgreich gespeichert."
     },
+    "history": "Änderungshistorie",
     "languages": {
       "de": "deutsch",
       "en": "englisch",

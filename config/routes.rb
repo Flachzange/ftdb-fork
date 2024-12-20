@@ -20,7 +20,8 @@ Rails.application.routes.draw do
     get :variants
     get :contained
     get :newpartgroup
-    get :showhist
+    get "showhist/:idx", to: "parts#showhist"
+    get "partlisthist/:idx", to: "parts#partlisthist"
   end
   resources :categories
 

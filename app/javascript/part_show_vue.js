@@ -62,6 +62,9 @@ document.addEventListener('DOMContentLoaded', () => {
 			fetchPartList() {
 				const url = new URL(window.location.href);
 				url.pathname = `/parts/${document.getElementById('app').dataset.partid}/partlist`
+				if (document.getElementById('app').dataset.histidx) {
+					url.pathname+= `hist/${document.getElementById('app').dataset.histidx}`;
+				}
 				fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
 					this.part_list_rows = data;
 					this.isLoading = false;

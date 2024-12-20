@@ -91,6 +91,13 @@ class PartsController < ApplicationController
 		@partlist = Part.find(params[:part_id]).part_list.eager_load(:item => [:part_group, :hist_numbers, :part_group => :category, :image => {file_attachment: :blob}])
 	end
 
+	def partlisthist
+		part = Part.find(params[:part_id])
+		@snapshot, @part = part.histentry(params[:idx].to_i)
+		@partlist = @part.part_list
+		render :action => 'partlist'
+	end
+
 	def partlistFtdb30TicketNumber
 		@partlist = Part.find_by_ftdb30TicketNumber(params[:id]).part_list
 		render :action => 'partlist'
