@@ -45,13 +45,14 @@ class Part < ApplicationRecord
 		### Executed in the context of the instance / self
 
 		### Reload record from database to ensure a clean state and eager load the specified associations
-		instance = self.class.includes(:part_group, :hist_numbers, :part_list).find(id)
+		instance = self.class.includes(:part_group, :hist_numbers, :part_list, :attachments).find(id)
 
 		### Define the associated records that will be restored
 		{
 			part_group: instance.part_group,
 			hist_numbers: instance.hist_numbers,
 			part_list: instance.part_list,
+			attachments: instance.attachments
 		}
 	end
 
@@ -123,10 +124,14 @@ class Part < ApplicationRecord
 		snapshot = snapshots[idx]
 		part, reified_children_hash = snapshot.fetch_reified_items
 		ActiveRecord::Base.transaction do
-			part.part_group = reified_children_hash["part_group"][0]
-			part.hist_numbers = reified_children_hash["hist_numbers"] || []
-			part.part_list = reified_children_hash["part_list"] || []
-			raise ActiveRecord::Rollback
+			if !part.nil?
+				part.part_group = reified_children_hash["part_group"]&.dig(0)
+				part.hist_numbers = reified_children_hash["hist_numbers"] || []
+				part.part_list = reified_children_hash["part_list"] || []
+				part.attachments = reified_children_hash["attachments"] || []
+				before_save
+				raise ActiveRecord::Rollback
+			end
 		end
 		return snapshot, part
 	end

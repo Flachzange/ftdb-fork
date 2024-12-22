@@ -77,8 +77,12 @@ class PartsController < ApplicationController
 	def showhist
 		part = Part.find(params[:part_id])
 		@snapshot, @part = part.histentry(params[:idx].to_i)
-		@category = @part.part_group.category
-		render :action => 'show'
+		if @part.nil?
+			head :not_found
+		else
+			@category = @part.part_group.category
+			render :action => 'show'
+		end
 	end
 
 	def overlay
