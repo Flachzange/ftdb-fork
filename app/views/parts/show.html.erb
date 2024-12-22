@@ -43,16 +43,16 @@
 				<% if !@part.remarks.blank? %>
 					<div class="row">
 						<div class="col-lg-12">
-							<p class="lead" v-html="formatMarkdown('<%=@part.remarks.gsub("'", "\\'").gsub("\r", "\\r").gsub("\n", "\\n")%>')">
-							</p>
+							<span v-html="formatMarkdown('<%=@part.remarks.gsub("'", "\\'").gsub("\r", "\\r").gsub("\n", "\\n")%>')">
+							</span>
 						</div>
 					</div>
 				<% end %>
 				<% if !@part.part_group.remarks.blank? %>
 					<div class="row">
 						<div class="col-lg-12">
-							<p class="lead" v-html="formatMarkdown('<%=@part.part_group.remarks.gsub("'", "\\'").gsub("\r", "\\r").gsub("\n", "\\n")%>')">
-							</p>
+							<span v-html="formatMarkdown('<%=@part.part_group.remarks.gsub("'", "\\'").gsub("\r", "\\r").gsub("\n", "\\n")%>')">
+							</span>
 						</div>
 					</div>
 				<% end %>
