@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			return {
 				rows: [],
 				columns: [
-					{ label: i18n.t('part.image'), field: 'image', sortable: false, hidden: hidden_columns['image'], width: '100px' },
+					{ label: i18n.t('part.image'), field: 'image', sortable: false, hidden: hidden_columns['image'], width: '100px', tdClass: 'text-center' },
 					{ label: i18n.t('part.title'), field: 'part_group.title', hidden: hidden_columns['part_group.title'], filterOptions: {enabled: initialFiltersEnabled} },
 					{ label: i18n.t('part.current_number'), field: 'current_number', type: 'number', hidden: hidden_columns['current_number'], filterOptions: {enabled: initialFiltersEnabled, filterFn: (data, filterString) => {return data?.includes(filterString);}} },
 					{ label: i18n.t('part.hist_numbers', { count: 2 }), field: 'hist_numbers', sortable: false, hidden: hidden_columns['hist_numbers'], formatFn: (artvar) => artvar.map(el => `${el.number || "-"} (${el.year})`).join(", ") },

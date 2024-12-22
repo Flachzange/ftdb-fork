@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			return {
 				data: {content: [], totalElements: 0},
 				columns: [
-					{ label: i18n.t('part.image'), field: 'image', sortable: false, width: '100px' },
+					{ label: i18n.t('part.image'), field: 'image', sortable: false, width: '100px', tdClass: 'text-center' },
 					{ label: i18n.t('part.title'), field: 'part_group.title', filterOptions: {enabled: initialFiltersEnabled} },
 					{ label: i18n.t('part.current_number'), field: 'current_number', filterOptions: {enabled: initialFiltersEnabled}, type: 'number', hidden: hidden_columns['current_number'] },
 					{ label: i18n.t('part.hist_numbers', { count: 2 }), field: 'hist_numbers', sortable: false, hidden: hidden_columns['hist_numbers'], formatFn: (artvar) => artvar.map(el => `${el.number || "-"} (${el.year})`).join(", ") },
