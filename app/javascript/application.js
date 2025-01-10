@@ -194,6 +194,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			select2.empty().append(option).trigger('change');
 		});
 	});
+	$('select.select2').select2();
 });
 
 const username = document.querySelector("body").dataset.user;

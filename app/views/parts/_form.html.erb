@@ -4,9 +4,10 @@
 			<h2>
 				&nbsp;
 			</h2>
+
 			<div class="mb-3">
 				<%= form.label :color1, t("part.color1"), class: "form-label" %><br>
-				<%= form.select :color1, Part::COLORS.map {|col| [t(col, scope: :colors), col] }, {selected: part.color1, include_blank: true}, {class: "form-select"} %>
+				<%= form.select :color1, Part::COLORS.map {|col| [t(col, scope: :colors), col] }, {selected: part.color1, include_blank: true}, {class: "form-select select2"} %>
 				<% part.errors.full_messages_for(:color1).each do |message| %>
 					<div class="text-danger"><%= message %></div>
 				<% end %>
@@ -14,7 +15,7 @@
 
 			<div class="mb-3">
 				<%= form.label :color2, t("part.color2"), class: "form-label" %><br>
-				<%= form.select :color2, Part::COLORS.map {|col| [t(col, scope: :colors), col] }, {selected: part.color2, include_blank: true}, {class: "form-select"} %>
+				<%= form.select :color2, Part::COLORS.map {|col| [t(col, scope: :colors), col] }, {selected: part.color2, include_blank: true}, {class: "form-select select2"} %>
 				<% part.errors.full_messages_for(:color2).each do |message| %>
 					<div class="text-danger"><%= message %></div>
 				<% end %>
@@ -22,7 +23,7 @@
 
 			<div class="mb-3">
 				<%= form.label :color3, t("part.color3"), class: "form-label" %><br>
-				<%= form.select :color3, Part::COLORS.map {|col| [t(col, scope: :colors), col] }, {selected: part.color3, include_blank: true}, {class: "form-select"} %>
+				<%= form.select :color3, Part::COLORS.map {|col| [t(col, scope: :colors), col] }, {selected: part.color3, include_blank: true}, {class: "form-select select2"} %>
 				<% part.errors.full_messages_for(:color3).each do |message| %>
 					<div class="text-danger"><%= message %></div>
 				<% end %>
@@ -30,7 +31,7 @@
 
 			<div class="mb-3">
 				<%= form.label :language, t("part.language"), class: "form-label" %><br>
-				<%= form.select :language, Part::LANGUAGES.map {|lang| [t(lang, scope: :languages), lang] }, {selected: part.language, include_blank: true}, {class: "form-select"} %>
+				<%= form.select :language, Part::LANGUAGES.map {|lang| [t(lang, scope: :languages), lang] }, {selected: part.language, include_blank: true}, {class: "form-select select2"} %>
 				<% part.errors.full_messages_for(:language).each do |message| %>
 					<div class="text-danger"><%= message %></div>
 				<% end %>
@@ -45,6 +46,14 @@
 			</div>
 
 			<%= form.fields_for :part_group do |grpform| %>
+				<div class="mb-3">
+					<%= grpform.label :category_id, t('part.sharedGroup', name: t("category.one")), class: "form-label" %><br>
+					<%= grpform.select :category_id, Category.all.sort_by { |cat| cat.full_title }.map {|cat| [cat.full_title, cat.id] }, {selected: part.part_group.category_id}, {class: "form-select select2"} %>
+					<% part.errors.full_messages_for('part_group.category').each do |message| %>
+						<div class="text-danger"><%= message %></div>
+					<% end %>
+				</div>
+
 				<div class="mb-3">
 					<%= grpform.label :title, t('part.sharedGroup', name: t('part.title')), class: "form-label" %><br>
 					<%= grpform.text_field :title, class: "form-control" %>
@@ -76,7 +85,6 @@
 						<div class="text-danger"><%= message %></div>
 					<% end %>
 				</div>
-				<%= grpform.hidden_field :category_id %>
 			<% end %>
 		</div>
 		<div class="col-lg-4" data-controller="nested-rondo" data-nested-rondo-field-class-value="hist_number-field">
