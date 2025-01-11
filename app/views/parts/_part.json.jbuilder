@@ -16,6 +16,7 @@ json.hist_numbers do
 end
 json.remarks part.remarks
 json.part_group do
+	json.id part.part_group.id
 	json.title part.part_group.title
 	json.remarks part.part_group.remarks
 	json.weight part.part_group.weight

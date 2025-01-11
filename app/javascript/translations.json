@@ -60,6 +60,7 @@
         "taken": "Ist bereits vorhanden"
       }
     },
+    "existsGroupTitle": "Hinweis: Es existiert bereits eine Artikelgruppe mit dem Namen %{title}",
     "filter": "Filter",
     "flash": {
       "destroy": "%{name} wurde gelöscht.",

@@ -46,6 +46,8 @@
 			</div>
 
 			<%= form.fields_for :part_group do |grpform| %>
+				<%= grpform.hidden_field :id %>
+
 				<div class="mb-3">
 					<%= grpform.label :category_id, t('part.sharedGroup', name: t("category.one")), class: "form-label" %><br>
 					<%= grpform.select :category_id, Category.all.sort_by { |cat| cat.full_title }.map {|cat| [cat.full_title, cat.id] }, {selected: part.part_group.category_id}, {class: "form-select select2"} %>

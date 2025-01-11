@@ -197,6 +197,26 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 	});
 	$('select.select2').select2();
+
+	const titleEl = document.getElementsByName("part[part_group_attributes][title]")[0];
+	const gidEl = document.getElementsByName("part[part_group_attributes][id]")[0].value;
+	if (titleEl) {
+		titleEl.onblur = (event) => {
+			document.querySelector(".titleExistingCheck")?.remove()
+			const url = new URL(window.location.href);
+			url.pathname = '/parts'
+			url.searchParams.set("filters", JSON.stringify({"part_group.title": event.target.value}));
+			fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
+				if (data.content.filter(part => part.part_group.title === event.target.value && part.part_group.id != gidEl).length > 0) {
+					const divNode = document.createElement("div");
+					divNode.classList.add("titleExistingCheck");
+					divNode.classList.add("text-warning");
+					divNode.textContent = i18n.t('existsGroupTitle', {title: event.target.value});
+					titleEl.parentElement.appendChild(divNode);
+				}
+			});
+		};
+	}
 });
 
 const username = document.querySelector("body").dataset.user;
