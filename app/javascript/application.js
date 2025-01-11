@@ -183,16 +183,18 @@ document.addEventListener('DOMContentLoaded', () => {
 		loadParlistPartsSelect();
 	});
 	document.querySelectorAll('.select2-partlist-part').forEach(el => {
-		const id = el.options[el.options.selectedIndex].value;
+		const id = el.options[el.options.selectedIndex]?.value;
 
-		const url = new URL(window.location.href);
-		url.pathname = `/parts/${id}`
-		fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
-			const select2 = $(el);
-			// Workaround: pass the data as json in the text attribute to be able to render the template with it
-			const option = new Option(JSON.stringify(data), id, true, true);
-			select2.empty().append(option).trigger('change');
-		});
+		if (id) {
+			const url = new URL(window.location.href);
+			url.pathname = `/parts/${id}`
+			fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
+				const select2 = $(el);
+				// Workaround: pass the data as json in the text attribute to be able to render the template with it
+				const option = new Option(JSON.stringify(data), id, true, true);
+				select2.empty().append(option).trigger('change');
+			});
+		}
 	});
 	$('select.select2').select2();
 });
