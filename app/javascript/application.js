@@ -199,7 +199,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	$('select.select2').select2();
 
 	const titleEl = document.getElementsByName("part[part_group_attributes][title]")[0];
-	const gidEl = document.getElementsByName("part[part_group_attributes][id]")[0].value;
+	const gidEl = document.getElementsByName("part[part_group_attributes][id]")[0]?.value;
 	if (titleEl) {
 		titleEl.onblur = (event) => {
 			document.querySelector(".titleExistingCheck")?.remove()

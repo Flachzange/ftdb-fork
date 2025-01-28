@@ -161,7 +161,7 @@ class PartsController < ApplicationController
 	def create
 		params = part_params
 		group_params = params.delete(:part_group_attributes)
-		part_group = !group_params[:id].nil? ? PartGroup.find(group_params[:id]) : Category.find(group_params[:category_id]).part_groups.build(group_params)
+		part_group = !group_params[:id].blank? ? PartGroup.find(group_params[:id]) : Category.find(group_params[:category_id]).part_groups.build(group_params)
 		@part = part_group.variants.build(params)
 		@category = @part.part_group.category
 
