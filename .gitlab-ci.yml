@@ -9,7 +9,7 @@ stages:
   - deploy
 
 build-ruby:
-  image: ruby:3.3-alpine
+  image: ruby:3.3.6-alpine3.21
   stage: build
   variables:
     RAILS_ENV: production
