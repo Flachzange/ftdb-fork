@@ -107,7 +107,7 @@ GEM
     diff-lcs (1.5.1)
     drb (2.2.1)
     erubi (1.13.1)
-    ffi (1.17.0)
+    ffi (1.17.1)
     glob (0.4.1)
     globalid (1.2.1)
       activesupport (>= 6.1)
@@ -320,7 +320,6 @@ DEPENDENCIES
   bundler-audit
   byebug
   capybara
-  ffi (= 1.17.0)
   i18n-js
   image_processing
   jbuilder
