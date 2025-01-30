@@ -57,8 +57,10 @@ document.addEventListener('DOMContentLoaded', () => {
 			$(".myComment").autocomplete({
 				source: [...document.querySelectorAll("#myCommentOptions option")].map(opt => opt.value),
 			});
-			const articleCountsSingle = parseInt(document.getElementById('my_part_single_count').value);
-			this.updateTotalArticleCounts(articleCountsSingle);
+			const articleCountsSingle = document.getElementById('my_part_single_count')?.value;
+			if (articleCountsSingle !== undefined) {
+				this.updateTotalArticleCounts(parseInt(articleCountsSingle));
+			}
 		},
 		methods: {
 			fetchPartList() {
