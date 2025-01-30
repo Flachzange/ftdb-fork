@@ -57,6 +57,8 @@ document.addEventListener('DOMContentLoaded', () => {
 			$(".myComment").autocomplete({
 				source: [...document.querySelectorAll("#myCommentOptions option")].map(opt => opt.value),
 			});
+			const articleCountsSingle = parseInt(document.getElementById('my_part_single_count').value);
+			this.updateTotalArticleCounts(articleCountsSingle);
 		},
 		methods: {
 			fetchPartList() {
@@ -129,6 +131,18 @@ document.addEventListener('DOMContentLoaded', () => {
 				fetch('/my_parts', {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({my_part: {part_id: event.target.dataset.id, comment: event.target.value}})}).catch(error => {
 					alert("Failed to save!");
 				});
+			},
+			myAmountChanged(event) {
+				const articleCountsSingle = parseInt(event.target.value);
+				fetch('/my_parts', {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({my_part: {part_id: event.target.dataset.id, count: articleCountsSingle}})}).catch(error => {
+					alert("Failed to save!");
+				});
+				this.updateTotalArticleCounts(articleCountsSingle);
+			},
+			updateTotalArticleCounts(articleCountsSingle) {
+				const my_part_included_count = parseInt(document.getElementById('my_part_included_count').value);
+				const articleCountsTotal = my_part_included_count + articleCountsSingle;
+				document.getElementById('my_part_total_count').value = articleCountsTotal;
 			},
 			formatMarkdown(s) {
 				return s ? marked.parse(s) : s;
