@@ -85,7 +85,9 @@ document.addEventListener('DOMContentLoaded', () => {
 				url.searchParams.append('size', size !== undefined ? size : this.pageOptions.currentPerPage);
 				url.searchParams.append('sortBy0', this.sortOptions.field);
 				url.searchParams.append('sortAsc0', this.sortOptions.type === 'asc');
-				url.searchParams.append('filters', JSON.stringify(this.filters));
+				if (this.filtersEnabled) {
+					url.searchParams.append('filters', JSON.stringify(this.filters));
+				}
 				url.searchParams.append('include_my_parts', true);
 				if (this.category) {
 					url.searchParams.append('category', this.category);

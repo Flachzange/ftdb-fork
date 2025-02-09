@@ -12,6 +12,7 @@ class PartsController < ApplicationController
 				if !params[:filters].blank?
 					JSON.parse(params[:filters]).each do |key, value|
 						next if value.blank?
+						next if !params[:searchcolums]&.include? key
 						value = value.downcase
 						case key
 						when "part_group.title"

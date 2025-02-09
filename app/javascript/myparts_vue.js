@@ -37,7 +37,6 @@ document.addEventListener('DOMContentLoaded', () => {
 					placeholder: i18n.t('part.search.description'),
 				},
 				sortOptions: initialSort,
-				filters: [],
 				myparts: {},
 				isLoading: true,
 				paginationOptions: {
