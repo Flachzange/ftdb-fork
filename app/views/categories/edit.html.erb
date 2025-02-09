@@ -5,6 +5,13 @@
 	</h1>
 
 	<%= form_with model: @category do |form| %>
+		<div class="mb-12">
+			<%= form.label :remarks, t("category.remarks"), class: "form-label" %><br>
+			<%= form.text_area :remarks, class: "form-control", title: "Markdown supported" %><br>
+			<% @category.errors.full_messages_for(:remarks).each do |message| %>
+				<div class="text-danger"><%= message %></div>
+			<% end %>
+		</div>
 		<div data-controller="nested-rondo" data-nested-rondo-field-class-value="category-field">
 			<h2>
 				<%= t("category.other") %>

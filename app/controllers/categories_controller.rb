@@ -28,6 +28,6 @@ class CategoriesController < ApplicationController
 
 	private
 		def category_params
-			params.require(:category).permit(categories_attributes: [:id, :title, :_destroy])
+			params.require(:category).permit(:remarks, categories_attributes: [:id, :title, :_destroy])
 		end
 end

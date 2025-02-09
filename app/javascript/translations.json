@@ -17,7 +17,8 @@
       "all": "Alle Kategorien",
       "noparts": "Keine Einzelteile",
       "one": "Kategorie",
-      "other": "Kategorien"
+      "other": "Kategorien",
+      "remarks": "Beschreibung"
     },
     "clear": "löschen",
     "colors": {

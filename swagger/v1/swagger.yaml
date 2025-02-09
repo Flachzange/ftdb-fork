@@ -220,6 +220,9 @@ components:
         sfpartsid:
           type: string
           example: ''
+        remarks:
+          type: string
+          example: ''
       required:
       - id
       - full_title

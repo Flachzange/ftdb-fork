@@ -24,6 +24,7 @@ de:
     other: 'Kategorien'
     all: 'Alle Kategorien'
     noparts: 'Keine Einzelteile'
+    remarks: "Beschreibung"
   part:
     one: 'Einzelteil'
     other: 'Einzelteile'

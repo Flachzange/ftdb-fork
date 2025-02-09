@@ -8,6 +8,7 @@
 #  sfpartsid  :string
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
+#  remarks    :text
 #
 ---
 Category_1:

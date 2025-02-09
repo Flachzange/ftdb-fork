@@ -62,6 +62,7 @@ RSpec.configure do |config|
 							id: { type: :integer },
 							full_title: { type: :string, example: "Einzelteile / Bausteine + Gelenke / Baustein" },
 							sfpartsid: { type: :string, example: "" },
+							remarks: { type: :string, example: "" },
 						},
 						required: [ 'id', 'full_title' ]
 					},
