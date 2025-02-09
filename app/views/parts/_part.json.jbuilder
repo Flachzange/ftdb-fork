@@ -1,5 +1,6 @@
 json.id part.id
 json.current_number part.current_number
+json.bio part.bio
 json.color1 part.color1
 json.color2 part.color2
 json.color3 part.color3

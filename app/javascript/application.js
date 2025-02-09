@@ -44,6 +44,7 @@ window.getPartListHiddenColums = () => {
 			'language': true,
 			'part_group.length': true,
 			'year': true,
+			'bio': true,
 		},
 		...JSON.parse(getLocalStorage('parts_hidden_columns', "{}")),
 	};

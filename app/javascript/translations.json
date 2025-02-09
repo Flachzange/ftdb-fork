@@ -11,6 +11,10 @@
       "other": "%{count} Anhänge"
     },
     "back": "Zurück",
+    "bio": {
+      "false": "Nein",
+      "true": "Ja"
+    },
     "by": "von %{username}",
     "cancel": "Abbrechen",
     "category": {
@@ -99,6 +103,7 @@
       "articleCountsPartlist": "Bestand aus Baukästen",
       "articleCountsSingle": "Bestand einzeln",
       "articleCountsTotal": "Bestand gesamt",
+      "bio": "Bio",
       "color1": "Hauptfarbe",
       "color2": "Zweitfarbe",
       "color3": "Drittfarbe",

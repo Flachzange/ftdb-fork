@@ -16,6 +16,7 @@
 #  updated_at         :datetime         not null
 #  image_id           :integer
 #  color3             :integer
+#  bio                :boolean          default(FALSE)
 #
 require "test_helper"
 

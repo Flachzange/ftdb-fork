@@ -59,6 +59,10 @@ de:
     myCommentDesc: "z.B. Lagerort"
     sharedGroup: "%{name} (Geteilt für alle Varianten)"
     links: "Links"
+    bio: 'Bio'
+  bio:
+    true: 'Ja'
+    false: 'Nein'
   part_group:
     remarks: "Beschreibung (Gruppe)"
   part_list:

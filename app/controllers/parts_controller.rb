@@ -28,6 +28,8 @@ class PartsController < ApplicationController
 						when "language"
 							lang = Part::LANGUAGES.index(value.to_sym)
 							parts = parts.where(:language => lang)
+						when "bio"
+							parts = parts.where("parts.bio = ?", ActiveModel::Type::Boolean.new.cast(value))
 						end
 					end
 				end
@@ -215,6 +217,6 @@ class PartsController < ApplicationController
 
 	private
 		def part_params
-			params.require(:part).permit(:year, :color1, :color2, :color3, :language, :remarks, :image, hist_numbers_attributes: [:id, :number, :year, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id], part_group_attributes: [:id, :title, :weight, :remarks, :category_id, :length])
+			params.require(:part).permit(:year, :color1, :color2, :color3, :language, :remarks, :image, :bio, hist_numbers_attributes: [:id, :number, :year, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id], part_group_attributes: [:id, :title, :weight, :remarks, :category_id, :length])
 		end
 end

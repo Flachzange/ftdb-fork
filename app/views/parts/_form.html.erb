@@ -30,6 +30,13 @@
 			</div>
 
 			<div class="mb-3">
+				<div class="form-check">
+					<%= form.check_box :bio, class: "form-check-input" %>
+					<%= form.label :bio, t("part.bio"), class: "form-check-label" %>
+				</div>
+			</div>
+
+			<div class="mb-3">
 				<%= form.label :language, t("part.language"), class: "form-label" %><br>
 				<%= form.select :language, Part::LANGUAGES.map {|lang| [t(lang, scope: :languages), lang] }, {selected: part.language, include_blank: true}, {class: "form-select select2"} %>
 				<% part.errors.full_messages_for(:language).each do |message| %>

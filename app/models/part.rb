@@ -16,6 +16,7 @@
 #  updated_at         :datetime         not null
 #  image_id           :integer
 #  color3             :integer
+#  bio                :boolean          default(FALSE)
 #
 class Part < ApplicationRecord
 	include ApplicationHelper
@@ -104,6 +105,7 @@ class Part < ApplicationRecord
 		ret = part_group.title
 		ret += " #{colors.map { |color| I18n.t(color, scope: "colors")}.join('/') }" if !colors.blank?
 		ret += " #{I18n.t(language, scope: "languages")}" if !language.blank?
+		ret += " #{I18n.t("bio", scope: "part")}".downcase if bio
 		ret += " (#{current_number})" if !current_number.blank?
 		return ret
 	end

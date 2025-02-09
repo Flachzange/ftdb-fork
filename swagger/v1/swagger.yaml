@@ -178,6 +178,9 @@ components:
           items:
             type: string
             example: black
+        bio:
+          type: boolean
+          example: false
         language:
           type: string
           example: de

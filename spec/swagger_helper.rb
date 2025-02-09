@@ -43,6 +43,7 @@ RSpec.configure do |config|
 							color2: { type: :string, example: "red" },
 							color3: { type: :string, example: "" },
 							colors: { type: :array, items: { type: 'string', example: "black" } },
+							bio: { type: :boolean, example: false },
 							language: { type: :string, example: "de" },
 							year: { type: :integer, example: 1990 },
 							sfpartsid: { type: :string, example: "" },
