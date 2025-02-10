@@ -10,12 +10,13 @@ document.addEventListener('DOMContentLoaded', () => {
 		data() {
 			const hidden_columns = getPartListHiddenColums();
 			const rowsPerPage = parseInt(getLocalStorage('parts_row_num', '20'));
-			const initialSort = JSON.parse(getLocalStorage("parts_sort", '{"field": "year", "type": "desc"}'));
+			const initialSort = JSON.parse(getLocalStorage("parts_sort", '{"field": "current_number", "type": "none"}'));
 			const initialFiltersEnabled = getLocalStorage('parts_filters_enabled', 'false') === 'true';
 			const colors = JSON.parse(document.getElementById('app').dataset.colors);
 			const languages = JSON.parse(document.getElementById('app').dataset.languages);
 			return {
 				rows: [],
+				initial_rows: [],
 				columns: [
 					{ label: i18n.t('part.image'), field: 'image', sortable: false, hidden: hidden_columns['image'], width: '100px', tdClass: 'text-center' },
 					{ label: i18n.t('part.title'), field: 'part_group.title', hidden: hidden_columns['part_group.title'], filterOptions: {enabled: initialFiltersEnabled} },
@@ -55,7 +56,8 @@ document.addEventListener('DOMContentLoaded', () => {
 			const url = new URL(window.location.href);
 			url.pathname = `/my_parts`
 			fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
-				this.rows = data;
+				this.initial_rows = data;
+				this.update_rows();
 				this.isLoading = false;
 			});
 		},
@@ -66,6 +68,23 @@ document.addEventListener('DOMContentLoaded', () => {
 			$(".myComment").removeClass("myComment"); // init only once
 		},
 		methods: {
+			update_rows() {
+				if (this.isGrouping()) {
+					// Group result by category
+					const contentByCat = this.initial_rows.reduce((acc,row) => {
+						(acc[row.part_group.category.full_title] = acc[row.part_group.category.full_title] || []).push(row);
+						return acc;
+					}, {})
+					const content = Object.keys(contentByCat).map((key) => ({
+						mode: 'span',
+						label: key,
+						children: contentByCat[key],
+					}));
+					this.rows = content;
+				} else {
+					this.rows = this.initial_rows;
+				}
+			},
 			toggleColumn(index, event) {
 				this.columns[index].hidden = !this.columns[index].hidden;
 				const hidden_columns = this.columns.reduce((acc, col) => {acc[col.field] = !!col.hidden; return acc;}, {});
@@ -109,6 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			},
 			onSortChange(params) {
 				this.sortOptions = params[0];
+				this.update_rows();
 				window.localStorage.setItem('parts_sort', JSON.stringify(this.sortOptions));
 			},
 			toggleFilters() {
@@ -119,6 +139,9 @@ document.addEventListener('DOMContentLoaded', () => {
 					}
 				});
 				window.localStorage.setItem('parts_filters_enabled', this.filtersEnabled);
+			},
+			isGrouping() {
+				return !['asc', 'desc'].includes(this.sortOptions.type);
 			},
 		},
 	});

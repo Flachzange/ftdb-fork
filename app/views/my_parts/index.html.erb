@@ -7,7 +7,7 @@
 				<%= t('nav.myparts') %>
 			</h1>
 			<div id="app" data-colors="<%=Part::COLORS.to_json%>" data-languages="<%=Part::LANGUAGES.to_json%>">
-				<vue-good-table styleClass="accordion-body" :columns="columns" :rows="rows" :search-options="searchOptions" :is-loading="isLoading" :sort-options="{initialSortBy: sortOptions}" :pagination-options="paginationOptions" v-on:per-page-change="onPerPageChange" v-on:sort-change="onSortChange">
+				<vue-good-table styleClass="accordion-body" :columns="columns" :rows="rows" :search-options="searchOptions" :is-loading="isLoading" :sort-options="{initialSortBy: sortOptions}" :pagination-options="paginationOptions" v-on:per-page-change="onPerPageChange" v-on:sort-change="onSortChange" :group-options="{enabled: isGrouping()}">
 					<template #table-actions>
 						<div class="btn-group" role="group">
 							<button type="button" class="btn btn-default btn-sm" @click="toggleFilters" title="<%= t(:filter) %>">

@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		data() {
 			const url = new URL(window.location);
 			const rowsPerPage = parseInt(getLocalStorage('parts_row_num', '20'));
-			const initialSort = JSON.parse(getLocalStorage("parts_sort", '{"field": "year", "type": "desc"}'));
+			const initialSort = JSON.parse(getLocalStorage("parts_sort", '{"field": "current_number", "type": "none"}'));
 			const initialFiltersEnabled = getLocalStorage('parts_filters_enabled', 'false') === 'true';
 			const hidden_columns = getPartListHiddenColums();
 			const colors = JSON.parse(document.getElementById('app').dataset.colors);
@@ -84,7 +84,9 @@ document.addEventListener('DOMContentLoaded', () => {
 				url.searchParams.append('page', this.pageOptions.currentPage);
 				url.searchParams.append('size', size !== undefined ? size : this.pageOptions.currentPerPage);
 				url.searchParams.append('sortBy0', this.sortOptions.field);
-				url.searchParams.append('sortAsc0', this.sortOptions.type === 'asc');
+				if (['asc', 'desc'].includes(this.sortOptions.type)) {
+					url.searchParams.append('sortAsc0', this.sortOptions.type === 'asc');
+				}
 				if (this.filtersEnabled) {
 					url.searchParams.append('filters', JSON.stringify(this.filters));
 				}
@@ -105,7 +107,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				this.fetchData(undefined, (res, err) => {
 					if (searchTerm === this.lastSearchTerm) {
 						this.isLoading = false;
-						if (!this.category) {
+						if (this.isGrouping()) {
 							// Group result by category
 							const contentByCat = res.content.reduce((acc,row) => {
 								(acc[row.part_group.category.full_title] = acc[row.part_group.category.full_title] || []).push(row);
@@ -122,6 +124,9 @@ document.addEventListener('DOMContentLoaded', () => {
 						}
 					}
 				});
+			},
+			isGrouping() {
+				return !['asc', 'desc'].includes(this.sortOptions.type);
 			},
 			updateCatLinks() {
 				document.querySelectorAll(".catlink").forEach(catlink => {
