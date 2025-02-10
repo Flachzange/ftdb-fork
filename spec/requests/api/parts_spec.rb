@@ -13,7 +13,7 @@ RSpec.describe 'api/parts', type: :request do
 			parameter name: :page, in: :query, type: :string
 			parameter name: :size, in: :query, type: :string, example: "100"
 			parameter name: :sortBy0, in: :query, type: :string
-			parameter name: :sortAsc0, in: :query, type: :string, description: "'false' for desc, default 'true'"
+			parameter name: :sortAsc0, in: :query, type: :string, description: "'true' for asc, 'false' for desc. Default unsorted."
 
 			response '200', 'found' do
 				schema type: :object,
