@@ -22,7 +22,7 @@ class Part < ApplicationRecord
 	include ApplicationHelper
 	include ActiveSnapshot
 
-	COLORS = [:black, :green, :pink, :silver, :white, :red, :purple, :orange, :brown, :transparent, :blue, :grey, :yellow, :metallic, :chrome]
+	COLORS = [:black, :green, :pink, :silver, :white, :red, :purple, :orange, :brown, :transparent, :blue, :grey, :yellow, :metallic, :chrome, :greywhite]
 	LANGUAGES = [:de, :ru, :en, :nl, :es, :pt, :fr, :ju, :ml, :it]
 
 	belongs_to :part_group

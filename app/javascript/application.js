@@ -65,6 +65,7 @@ window.COLOR_MAP = {
 	'yellow': {fg: "#000"},
 	'metallic': {fg: "black", bg: "#b6b6b6"},
 	'chrome': {fg: "black", bg: "#d8dbde"},
+	'greywhite': {fg: "black", bg: "#efefef"}
 };
 
 window.showPartsPopover = (id) => {
@@ -180,7 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	});
 
 	loadParlistPartsSelect();
-	$(".add_part_list_item").on("click", function() {
+	$(".part_list .add_fields").on("click", function() {
 		loadParlistPartsSelect();
 	});
 	document.querySelectorAll('.select2-partlist-part').forEach(el => {
