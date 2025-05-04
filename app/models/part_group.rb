@@ -14,7 +14,7 @@
 #
 class PartGroup < ApplicationRecord
 	belongs_to :category
-	has_many :variants, -> { order(:current_number => :asc)}, :class_name => "Part", dependent: :destroy
+	has_many :variants, -> { eager_attachments.order(:current_number => :asc) }, :class_name => "Part", dependent: :destroy
 
 	validates :title, presence: true
 end

@@ -1,5 +1,4 @@
-json.array! @partlist do |part|
-	json.amount part.amount
-	json.partial! 'part', part: part.part
+json.array! @partlist do |entry|
+	json.amount entry.amount
+	json.partial! 'part', part: entry.part_eager_all
 end
-

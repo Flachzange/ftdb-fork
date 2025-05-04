@@ -8,7 +8,7 @@ class PartsController < ApplicationController
 				@categories = Category.where(:parent => nil)
 			end
 			format.json do
-				parts = Part.eager_load(:part_group, :hist_numbers, :part_group => :category, :image => {file_attachment: :blob})
+				parts = Part.eager_all
 				if !params[:filters].blank?
 					JSON.parse(params[:filters]).each do |key, value|
 						next if value.blank?
@@ -73,7 +73,7 @@ class PartsController < ApplicationController
 	end
 
 	def show
-		@part = Part.find(params[:id])
+		@part = Part.eager_attachments.find(params[:id])
 		@category = @part.part_group.category
 	end
 
@@ -96,7 +96,7 @@ class PartsController < ApplicationController
 	end
 
 	def partlist
-		@partlist = Part.find(params[:part_id]).part_list.eager_load(:item => [:part_group, :hist_numbers, :part_group => :category, :image => {file_attachment: :blob}])
+		@partlist = PartListEntry.includes(:item_eager_all).where(:part_id => params[:part_id])
 	end
 
 	def restore
@@ -119,21 +119,21 @@ class PartsController < ApplicationController
 	end
 
 	def contained
-		@partlist = Part.find(params[:part_id]).contained.eager_load(:part => [:part_group, :hist_numbers, :part_group => :category, :image => {file_attachment: :blob}])
+		@partlist = PartListEntry.includes(:part_eager_all).where(:item_id => params[:part_id])
 	end
 
 	def variants
-		@variants = Part.find(params[:part_id]).part_group.variants.eager_load(:part_group, :hist_numbers, :part_group => :category, :image => {file_attachment: :blob})
+		@variants = Part.eager_group.find(params[:part_id]).part_group.variants
 	end
 
 	def showsfpartsid
-		@part = Part.find_by_sfpartsid(params[:id] || params[:ArticleVariantId])
+		@part = Part.eager_attachments.find_by_sfpartsid(params[:id] || params[:ArticleVariantId])
 		@category = @part.part_group.category
 		render :action => 'show'
 	end
 
 	def showFtdb30TicketNumber
-		@part = Part.find_by_ftdb30TicketNumber(params[:id])
+		@part = Part.eager_attachments.find_by_ftdb30TicketNumber(params[:id])
 		@category = @part.part_group.category
 		render :action => 'show'
 	end

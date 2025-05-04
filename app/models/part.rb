@@ -32,6 +32,11 @@ class Part < ApplicationRecord
 	has_many :attachments, dependent: :destroy, index_errors: :nested_attributes_order
 	belongs_to :image, :class_name => 'Attachment', optional: true
 
+	scope :eager_group, -> { eager_load(:part_group) }
+	scope :eager_all, -> { eager_load(:part_group, :hist_numbers, :part_group => :category, :image => {file_attachment: :blob}) }
+	scope :eager_attachments, -> { eager_load(:part_group, :hist_numbers, :part_group => :category, :image => {file_attachment: :blob}, :attachments => {file_attachment: :blob}) }
+	scope :eager_variants, -> { eager_load(:part_group => :variants) }
+
 	accepts_nested_attributes_for :hist_numbers, :allow_destroy => true, reject_if: :all_blank
 	accepts_nested_attributes_for :attachments, :allow_destroy => true, reject_if: :all_blank
 	accepts_nested_attributes_for :part_list, :allow_destroy => true, reject_if: :all_blank
