@@ -36,15 +36,20 @@ window.getLocalStorage = (key, defaultValue) => {
 window.getPartListHiddenColums = () => {
 	return {
 		...{
+			'part_group.title': false,
 			'current_number': true,
+			'hist_numbers': false,
+			'year': true,
 			'remarks': true,
 			'part_group.remarks': true,
 			'remarks': true,
 			'part_group.weight': true,
+			'colors': false,
+			'bio': true,
 			'language': true,
 			'part_group.length': true,
-			'year': true,
-			'bio': true,
+			'articleCounts': false,
+			'mycomment': false,
 		},
 		...JSON.parse(getLocalStorage('parts_hidden_columns', "{}")),
 	};

@@ -1,44 +1,125 @@
 <div id="app" data-category="<%= category&.id %>" data-colors="<%=Part::COLORS.to_json%>" data-languages="<%=Part::LANGUAGES.to_json%>">
-	<vue-good-table ref="part-table" :columns="columns" :rows="data.content" :total-rows="data.totalElements" mode="remote" :search-options="searchOptions" :sort-options="{initialSortBy: sortOptions}" v-on:search="search" :pagination-options="paginationOptions" v-on:page-change="onPageChange" :is-loading="isLoading" v-on:per-page-change="onPerPageChange" v-on:sort-change="onSortChange" v-on:column-filter="onColumnFilter" :group-options="{enabled: isGrouping()}">
-		<template #table-actions>
-			<div class="btn-group" role="group">
-				<button type="button" class="btn btn-default btn-sm" @click="toggleFilters" title="<%= t(:filter) %>">
-					<i class="bi bi-filter"></i>
-				</button>
-				<button type="button" class="btn btn-default btn-sm" @click="downloadCsv" title="<%= t(:csvExport) %>">
-					<i class="bi bi-download"></i>
-				</button>
-				<div class="dropdown">
-					<button type="button" class="btn btn-default btn-sm dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" id="selectColumsDropdown" title="<%= t(:columnsDisplay) %>">
-						<i class="bi bi-sliders2" aria-hidden="true"></i>
-					</button>
-					<ul class="dropdown-menu" style="top: auto; left: auto;" aria-labelledby="selectColumsDropdown">
-						<li v-for="(column, index) in columns" :key="index">
-							<a href="#" class="dropdown-item small" tabIndex="-1" @click.prevent="toggleColumn(index, $event)">
-								<input :checked="!column.hidden" type="checkbox" style="pointer-events: none;"/>&nbsp;{{column.label}}
-							</a>
-						</li>
-					</ul>
+	<p-datatable ref="dt" lazy :value="data.content" striped-rows removable-sort :sort-field="sortOptions.field" :sort-order="sortOptions.type == 'desc' ? 1 : -1" scrollable :scroll-height="tableHeight" state-key="dt-searchtable" state-storage="local" reorderable-columns="true" paginator :rows="pageOptions.currentPerPage" :rows-per-page-options="[10, 20, 50, 100]" :loading="isLoading" :total-records="data.totalElements" @page="onPageChange($event)" @sort="onSortChange($event)" :row-group-mode="isGrouping() ? 'subheader' : undefined" :group-rows-by="isGrouping() ? 'part_group.category.full_title' : undefined"
+		paginator-template="RowsPerPageDropdown FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
+		current-page-report-template="({currentPage} of {totalPages})"
+		filter-display="menu" v-model:filters="pfilters" @filter="onFilterChange($event)"
+		resizable-columns
+		>
+		<template #header>
+			<div class="row">
+				<div class="col-lg-10">
+					<p-iconfield>
+						<p-inputicon class="pi pi-search"></p-inputicon>
+						<p-inputtext v-model="lastSearchTerm" placeholder="<%= t('part.search.description') %>" fluid></p-inputtext>
+					</p-iconfield>
+				</div>
+				<div class="col-lg-2 text-end">
+					<div class="btn-group" role="group">
+						<p-button icon="pi pi-download" title="<%= t(:csvExport) %>" @click="$refs.dt.exportCSV()" class="btn"></p-button>
+						<p-multiselect :options="Object.entries(hidden_columns).map(entry => ({value: entry[0], text: t((entry[0].startsWith('part_group') ? '' : 'part.') + entry[0], { count: 2, defaultValue: t(entry[0].replace('part_group', 'part')) })}))" option-label="text" option-value="value" :show-toggle-all="false" placeholder="<%= t(:columnsDisplay) %>" class="btn"
+							:default-value="Object.entries(hidden_columns).filter(entry => !entry[1]).map(entry => entry[0])"
+							title="<%= t(:columnsDisplay) %>" @change="toggleColumn($event)">
+							<template #value>
+								<i class="pi pi-sliders-h"></i>
+							</template>
+						</p-multiselect>
+					</div>
 				</div>
 			</div>
 		</template>
-		<template #table-row="props">
-			<%= render "parts/image" %>
-			<%= render "parts/title" %>
-			<%= render "parts/color" %>
-			<%= render "parts/articlecounts" %>
-			<%= render "parts/mycomment" %>
-			<%= render "parts/remarks" %>
-		</template>
-		<template #emptystate>
-			<%= t(:noparts, scope: :category) %>
-		</template>
-		<template #table-header-row="props">
-			<a :href='(props.row.children[0].part_group.category.sfpartsid ? "categories.php?id=" + props.row.children[0].part_group.category.sfpartsid : "categories/" + props.row.children[0].part_group.category.id + "?") + "&keyword=" + this.lastSearchTerm' class="link-dark" >
-				{{props.row.label}}
+		<template #groupheader="props">
+			<a :href='(props.data.part_group.category.sfpartsid ? "categories.php?id=" + props.data.part_group.category.sfpartsid : "categories/" + props.data.part_group.category.id + "?") + "&keyword=" + this.lastSearchTerm' class="link-dark" >
+				{{ props.data.part_group.category.full_title }}
 			</a>
 		</template>
-	</vue-good-table>
+		<p-column field="image" header="<%= t("part.image") %>">
+			<template #body="props">
+				<a :href='props.data.ftdb30TicketNumber ? "/ft-article/" + props.data.ftdb30TicketNumber : "/parts/" + props.data.id'>
+					<img :src="props.data.image" v-if="props.data.image" style="max-width: 96px; max-height: 96px;" alt="image of part"/>
+				</a>
+			</template>
+		</p-column>
+		<p-column sortable field="part_group.title" :show-filter-match-modes="false" header="<%= t("part.title") %>">
+			<template #body="props">
+				<a :href='props.data.ftdb30TicketNumber ? "/ft-article/" + props.data.ftdb30TicketNumber : "/parts/" + props.data.id' @mouseover='showPartsPopover(props.data.id)' @mouseleave='hidePartsPopover()' title="<%=t('titlehelp')%>">
+					{{props.data.part_group.title}}
+				</a>
+			</template>
+			<template #filter="{ filterModel }">
+			    <p-inputtext v-model="filterModel.value" type="text" placeholder="Filter <%= t("part.title") %>"></p-inputtext>
+			</template>
+		</p-column>
+		<p-column sortable v-if="!hidden_columns['current_number']" :show-filter-match-modes="false" field="current_number" header="<%= t("part.current_number") %>">
+			<template #filter="{ filterModel }">
+			    <p-inputtext v-model="filterModel.value" type="text" placeholder="Filter <%= t("part.current_number") %>"></p-inputtext>
+			</template>
+		</p-column>
+		<p-column v-if="!hidden_columns['hist_numbers']" field="hist_numbers" header="<%= t("part.hist_numbers", count: 2) %>">
+			<template #body="props">
+				{{ props.data.hist_numbers?.map(el => `${el.number || "-"} (${el.year})`).join(", ") }}
+			</template>
+		</p-column>
+		<p-column sortable v-if="!hidden_columns['year']" field="year" header="<%= t("part.year") %>"></p-column>
+		<p-column sortable v-if="!hidden_columns['remarks']" field="remarks" :show-filter-match-modes="false"  header="<%= t("part.remarks") %>">
+			<template #body="props">
+				<span v-html="formatMarkdown(props.data.remarks)" class="text-wrap"/>
+			</template>
+			<template #filter="{ filterModel }">
+			    <p-inputtext v-model="filterModel.value" type="text" placeholder="Filter <%= t("part.remarks") %>"></p-inputtext>
+			</template>
+		</p-column>
+		<p-column sortable v-if="!hidden_columns['part_group.remarks']" field="part_group.remarks" :show-filter-match-modes="false" header="<%= t("part_group.remarks") %>">
+			<template #body="props">
+				<span v-html="formatMarkdown(props.data.part_group.remarks)" class="text-wrap"/>
+			</template>
+			<template #filter="{ filterModel }">
+			    <p-inputtext v-model="filterModel.value" type="text" placeholder="Filter <%= t("part_group.remarks") %>"></p-inputtext>
+			</template>
+		</p-column>
+		<p-column sortable v-if="!hidden_columns['part_group.weight']" field="part_group.weight" header="<%= t("part.weight") %>"></p-column>
+		<p-column v-if="!hidden_columns['colors']" field="colors" :show-filter-match-modes="false" header="<%= t("part.colors") %>">
+			<template #body="props">
+				<div v-for="color in props.data.colors">
+					<span class="badge rounded-pill" :style='"background-color: " + getColorBg(color) + " !important; color: " + getColorFg(color) + " !important;"'>
+						{{t(color, {scope: "colors"})}}
+					</span>
+				</div>
+			</template>
+			<template #filter="{ filterModel }">
+				<p-select v-model="filterModel.value" :options='colors.map(color => ({value: color, text: t(color, {scope: "colors"})})).sort((a, b) => {return a.text.localeCompare(b.text)})' option-label="text" option-value="value" placeholder="Filter <%= t("part.colors") %>" show-clear></p-select>
+			</template>
+		</p-column>
+		<p-column sortable v-if="!hidden_columns['bio']" field="bio" :show-filter-match-modes="false" header="<%= t("part.bio") %>">
+			<template #body="props">
+				{{ props.data.bio != null ? t(props.data.bio.toString(), {scope: "bio"}) : null }}
+			</template>
+			<template #filter="{ filterModel }">
+				<p-select v-model="filterModel.value" :options='[{value: "true", text: t("true", {scope: "bio"})}, {value: "false", text: t("false", {scope: "bio"})}]' option-label="text" option-value="value" placeholder="Filter <%= t("part.bio") %>" show-clear></p-select>
+			</template>
+		</p-column>
+		<p-column sortable v-if="!hidden_columns['language']" field="language" :show-filter-match-modes="false" header="<%= t("part.language") %>">
+			<template #body="props">
+				{{ props.data.language != null ? t(props.data.language, {scope: "languages"}) : null }}
+			</template>
+			<template #filter="{ filterModel }">
+				<p-select v-model="filterModel.value" :options='languages.map(lang => ({value: lang, text: t(lang, {scope: "languages"})})).sort((a, b) => {return a.text.localeCompare(b.text)})' option-label="text" option-value="value" placeholder="Filter <%= t("part.language") %>" show-clear></p-select>
+			</template>
+		</p-column>
+		<p-column v-if="!hidden_columns['part_group.length']" field="part_group.length" header="<%= t("part.length") %>"></p-column>
+		<% if !@user.nil? %>
+			<p-column v-if="!hidden_columns['articleCounts']" field="my_part.count" header="<%= t("part.articleCounts") %>">
+				<template #body="props">
+					<input type="number" v-bind:data-id="props.data.id" v-model="props.data.my_part.count" @input="articleCountsChanged" min="-9999" max="9999" title="<%=t('part.articleCountsDesc')%>">
+				</template>
+			</p-column>
+			<p-column v-if="!hidden_columns['mycomment']" field="my_part.comment" header="<%= t("part.mycomment") %>">
+				<template #body="props">
+					<textarea class="myComment" v-bind:data-id="props.data.id" v-model="props.data.my_part.comment" @blur="mycommentChanged" style="width:100%;" title="<%=t('part.myCommentDesc')%>">
+					</textarea>
+				</template>
+			</p-column>
+		<% end %>
+	</p-datatable>
 </div>
 
 <%= javascript_include_tag 'parts_vue' %>
