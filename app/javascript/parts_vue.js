@@ -178,7 +178,10 @@ document.addEventListener('DOMContentLoaded', () => {
 	app.component('p-multiselect', MultiSelect);
 	app.use(PrimeVue, {
 		theme: {
-			preset: Aura
+			preset: Aura,
+			options: {
+				darkModeSelector: false
+			}
 		}
 	});
 	app.mount('#app')
