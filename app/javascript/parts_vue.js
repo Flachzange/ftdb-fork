@@ -63,6 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		},
 		watch: {
 			lastSearchTerm(oldSearch, newSearch) {
+				this.updateCatLinks();
 				this.fetchDataTable();
 			},
 		},
