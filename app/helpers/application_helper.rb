@@ -18,8 +18,9 @@ module ApplicationHelper
 	end
 
 	def map_group(jwt_payload)
-		return :admin if jwt_payload["groups"]&.include? "/ftdb-admins"
-		return :editor if jwt_payload["groups"]&.include? "/ftdb-editoren"
+		roles = jwt_payload.dig("resource_access", "ftdb4", "roles")
+		return :admin if roles&.include? "admin"
+		return :editor if roles&.include? "editor"
 		return :user
 	end
 
