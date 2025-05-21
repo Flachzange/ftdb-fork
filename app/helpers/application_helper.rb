@@ -31,6 +31,8 @@ module ApplicationHelper
 			payload = decoded_token[0]
 			group = map_group(payload)
 			user = User.create_with(group: group).find_or_create_by(username: payload["preferred_username"])
+			logger.info(payload["preferred_username"])
+			logger.info(jwt_payload["resource_access"])
 			if user.group != group
 				user.group=group
 				user.save
