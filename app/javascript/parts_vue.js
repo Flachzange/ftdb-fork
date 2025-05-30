@@ -14,6 +14,7 @@ import InputText from 'primevue/inputtext';
 import Button from 'primevue/button';
 import Select from 'primevue/select';
 import MultiSelect from 'primevue/multiselect';
+import { definePreset } from '@primeuix/themes';
 import 'primeicons/primeicons.css'
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -177,9 +178,29 @@ document.addEventListener('DOMContentLoaded', () => {
 	app.component('p-button', Button);
 	app.component('p-select', Select);
 	app.component('p-multiselect', MultiSelect);
+	const Presetftdb = definePreset(Aura, {
+		semantic: {
+			colorScheme: {
+				light: {
+					primary: {
+						color: '#0071bc',
+						//inverseColor: '#ed1c24',
+						//hoverColor: '#0000ff',
+						activeColor: '#0000ff'
+					},
+					highlight: {
+						background: '{blue.50}',
+						//focusBackground: '#0000ff',
+						color: '{blue.950}',
+						//focusColor: '#ffffff'
+					}
+				}
+			}
+		}
+	});
 	app.use(PrimeVue, {
 		theme: {
-			preset: Aura,
+			preset: Presetftdb,
 			options: {
 				darkModeSelector: false
 			}
