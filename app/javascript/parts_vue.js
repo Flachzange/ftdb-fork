@@ -185,7 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
 					primary: {
 						color: '#0071bc',
 						//inverseColor: '#ed1c24',
-						//hoverColor: '#0000ff',
+						hoverColor: '{blue.500}',
 						activeColor: '#0000ff'
 					},
 					highlight: {
