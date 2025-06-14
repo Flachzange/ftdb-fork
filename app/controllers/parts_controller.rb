@@ -3,6 +3,7 @@ class PartsController < ApplicationController
 	before_action :signed_in_admin?,  only: [:restore]
 
 	def index
+		i18nColorsToKey = Part::COLORS.map {|col| [I18n.t(col, scope: "colors"), Part::COLORS.index(col)]}.to_h
 		respond_to do |format|
 			format.html do
 				@categories = Category.where(:parent => nil)
@@ -44,6 +45,11 @@ class PartsController < ApplicationController
 						searchCond = searchCond.or(Part.where('lower(part_groups.title) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.title'
 						searchCond = searchCond.or(Part.where('lower(parts.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'remarks'
 						searchCond = searchCond.or(Part.where('lower(part_groups.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.remarks'
+						color = i18nColorsToKey[s]
+						if !color.nil?
+							searchCond = searchCond.or(Part.where("color1 = ? or color2 = ? or color3 = ?", color, color, color))
+						end
+
 						parts = parts.merge(searchCond)
 					end
 				end
