@@ -105,7 +105,7 @@
 				<p-select v-model="filterModel.value" :options='languages.map(lang => ({value: lang, text: t(lang, {scope: "languages"})})).sort((a, b) => {return a.text.localeCompare(b.text)})' option-label="text" option-value="value" placeholder="Filter <%= t("part.language") %>" show-clear></p-select>
 			</template>
 		</p-column>
-		<p-column v-if="!hidden_columns['part_group.length']" field="part_group.length" header="<%= t("part.length") %>"></p-column>
+		<p-column sortable v-if="!hidden_columns['part_group.length']" field="part_group.length" header="<%= t("part.length") %>"></p-column>
 		<% if !@user.nil? %>
 			<p-column v-if="!hidden_columns['articleCounts']" field="my_part.count" header="<%= t("part.articleCounts") %>">
 				<template #body="props">
