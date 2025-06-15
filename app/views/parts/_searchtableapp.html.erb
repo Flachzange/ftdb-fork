@@ -76,7 +76,11 @@
 			    <p-inputtext v-model="filterModel.value" type="text" placeholder="Filter <%= t("part_group.remarks") %>"></p-inputtext>
 			</template>
 		</p-column>
-		<p-column sortable v-if="!hidden_columns['part_group.weight']" field="part_group.weight" header="<%= t("part.weight") %>"></p-column>
+		<p-column sortable v-if="!hidden_columns['part_group.weight']" field="part_group.weight" header="<%= t("part.weight") %>">
+			<template #body="props">
+				{{props.data.part_group.weight?.toLocaleString()}}
+			</template>
+		</p-column>
 		<p-column v-if="!hidden_columns['colors']" field="colors" :show-filter-match-modes="false" header="<%= t("part.colors") %>">
 			<template #body="props">
 				<div v-for="color in props.data.colors">
@@ -105,7 +109,11 @@
 				<p-select v-model="filterModel.value" :options='languages.map(lang => ({value: lang, text: t(lang, {scope: "languages"})})).sort((a, b) => {return a.text.localeCompare(b.text)})' option-label="text" option-value="value" placeholder="Filter <%= t("part.language") %>" show-clear></p-select>
 			</template>
 		</p-column>
-		<p-column sortable v-if="!hidden_columns['part_group.length']" field="part_group.length" header="<%= t("part.length") %>"></p-column>
+		<p-column sortable v-if="!hidden_columns['part_group.length']" field="part_group.length" header="<%= t("part.length") %>">
+			<template #body="props">
+				{{props.data.part_group.length?.toLocaleString()}}
+			</template>
+		</p-column>
 		<% if !@user.nil? %>
 			<p-column v-if="!hidden_columns['articleCounts']" field="my_part.count" header="<%= t("part.articleCounts") %>">
 				<template #body="props">
