@@ -35,7 +35,7 @@
 		<p-column field="image" header="<%= t("part.image") %>">
 			<template #body="props">
 				<a :href='props.data.ftdb30TicketNumber ? "/ft-article/" + props.data.ftdb30TicketNumber : "/parts/" + props.data.id'>
-					<img :src="props.data.image" v-if="props.data.image" style="max-width: 96px; max-height: 96px;" alt="image of part"/>
+					<img :src="props.data.image" v-if="props.data.image" style="max-width: 100%; max-height: 96px;" alt="image of part"/>
 				</a>
 			</template>
 		</p-column>
