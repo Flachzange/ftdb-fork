@@ -10,7 +10,10 @@ document.addEventListener('DOMContentLoaded', () => {
 		data() {
 			const hidden_columns = getPartListHiddenColums();
 			const rowsPerPage = parseInt(getLocalStorage('parts_row_num', '20'));
-			const initialSort = JSON.parse(getLocalStorage("parts_sort", '{"field": "current_number", "type": "none"}'));
+			let initialSort = JSON.parse(getLocalStorage("parts_sort", '{"field": "current_number", "type": "none"}'));
+			if (Array.isArray(this.sortOptions)) {
+				this.initialSort = initialSort[0];
+			}
 			const initialFiltersEnabled = getLocalStorage('parts_filters_enabled', 'false') === 'true';
 			const colors = JSON.parse(document.getElementById('app').dataset.colors);
 			const languages = JSON.parse(document.getElementById('app').dataset.languages);

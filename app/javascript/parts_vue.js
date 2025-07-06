@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			return {
 				data: {content: [], totalElements: 0},
 				pageOptions: {currentPage: 1, currentPerPage: rowsPerPage},
-				sortOptions: JSON.parse(getLocalStorage("parts_sort", '{"field": "current_number", "type": "none"}')),
+				sortOptions: JSON.parse(getLocalStorage("parts_sort", '[{"field": "year", "type": "asc"}]')),
 				filters: [],
 				pfilters: {
 					'part_group.title': {value: null},
@@ -47,10 +47,12 @@ document.addEventListener('DOMContentLoaded', () => {
 			}
 		},
 		mounted() {
-			if (this.hidden_columns[this.sortOptions.field]) {
+			if (!Array.isArray(this.sortOptions)) {
+				this.sortOptions = [this.sortOptions];
+			}
+			if (Object.entries(this.hidden_columns).filter(e => e[1]).map(e => e[0]).some(e => this.sortOptions.map(opt => opt.field).includes(e))) {
 				// reset to default sort column if field is not in columns
-				this.sortOptions.field = "year";
-				this.sortOptions.type = "desc";
+				this.sortOptions = [{field: "year", type: "desc"}];
 			}
 			this.updateCatLinks();
 			this.fetchDataTable();
@@ -76,10 +78,8 @@ document.addEventListener('DOMContentLoaded', () => {
 				url.searchParams.append('searchcolums', JSON.stringify(Object.entries(this.hidden_columns).filter(entry => !entry[1]).map(entry => entry[0]))); // only visible columns
 				url.searchParams.append('page', this.pageOptions.currentPage);
 				url.searchParams.append('size', size !== undefined ? size : this.pageOptions.currentPerPage);
-				url.searchParams.append('sortBy0', this.sortOptions.field);
-				if (['asc', 'desc'].includes(this.sortOptions.type)) {
-					url.searchParams.append('sortAsc0', this.sortOptions.type === 'asc');
-				}
+				url.searchParams.append('sortBy', this.sortOptions.map(sort => sort.field).join(","));
+				url.searchParams.append('sortAsc', this.sortOptions.map(sort => sort.type === "asc").join(","));
 				url.searchParams.append('filters', JSON.stringify(this.filters));
 				url.searchParams.append('include_my_parts', true);
 				if (this.category) {
@@ -103,7 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				});
 			},
 			isGrouping() {
-				return !['asc', 'desc'].includes(this.sortOptions.type);
+				return Object.keys(this.sortOptions).length === 0;
 			},
 			updateCatLinks() {
 				document.querySelectorAll(".catlink").forEach(catlink => {
@@ -124,7 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				this.fetchDataTable();
 			},
 			onSortChange(params) {
-				this.sortOptions = {field: params.sortField, type: params.sortOrder === 1 ? 'desc' : params.sortOrder === -1 ? 'asc' : undefined};
+				this.sortOptions = params.multiSortMeta.map(sort => ({field: sort.field, type: sort.order === 1 ? 'asc' : sort.order === -1 ? 'desc' : undefined}));
 				this.fetchDataTable();
 				window.localStorage.setItem('parts_sort', JSON.stringify(this.sortOptions));
 			},

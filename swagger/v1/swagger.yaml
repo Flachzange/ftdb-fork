@@ -45,13 +45,14 @@ paths:
         example: '100'
         schema:
           type: string
-      - name: sortBy0
+      - name: sortBy
         in: query
+        description: Comma separated list of fields
         schema:
           type: string
-      - name: sortAsc0
+      - name: sortAsc
         in: query
-        description: "'true' for asc, 'false' for desc. Default unsorted."
+        description: "'true' for asc, 'false' for desc. Default unsorted. Comma separated."
         schema:
           type: string
       responses:

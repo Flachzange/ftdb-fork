@@ -12,8 +12,8 @@ RSpec.describe 'api/parts', type: :request do
 			parameter name: :include_my_parts, in: :query, type: :boolean, description: "When _oauth2_proxy Cookie is sent and this parameter is true the user part count and comment is included. Defaults to false"
 			parameter name: :page, in: :query, type: :string
 			parameter name: :size, in: :query, type: :string, example: "100"
-			parameter name: :sortBy0, in: :query, type: :string
-			parameter name: :sortAsc0, in: :query, type: :string, description: "'true' for asc, 'false' for desc. Default unsorted."
+			parameter name: :sortBy, in: :query, type: :string, description: "Comma separated list of fields"
+			parameter name: :sortAsc, in: :query, type: :string, description: "'true' for asc, 'false' for desc. Default unsorted. Comma separated."
 
 			response '200', 'found' do
 				schema type: :object,

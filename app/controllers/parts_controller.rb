@@ -60,17 +60,22 @@ class PartsController < ApplicationController
 				if params[:size].to_i > 0
 					parts = parts.paginate(page: params[:page], per_page: params[:size])
 				end
-				sortBy0 = case params[:sortBy0]
-					when "remarks" then "parts.remarks"
-					when "year" then "parts.year"
-					when "changedate" then "parts.updated_at"
-					when "part_group.title" then "part_groups.title"
-					when "part_group.weight" then "part_groups.weight"
-					when "part_group.length" then "part_groups.length"
-					when "part_group.remarks" then "part_groups.remarks"
-					else params[:sortBy0] || "parts.id"
+				sort = {}
+				params[:sortBy].split(",").each_with_index do |sortBy, i|
+					sortBy = case sortBy
+						when "remarks" then "parts.remarks"
+						when "year" then "parts.year"
+						when "changedate" then "parts.updated_at"
+						when "part_group.title" then "part_groups.title"
+						when "part_group.weight" then "part_groups.weight"
+						when "part_group.length" then "part_groups.length"
+						when "part_group.remarks" then "part_groups.remarks"
+						else sortBy || "parts.id"
+					end
+					sortAsc = params[:sortAsc].split(",")[i] == 'false' ? :desc : :asc
+					sort[sortBy] = sortAsc
 				end
-				@parts = params[:sortAsc0].blank? ? parts : parts.order("#{sortBy0} #{params[:sortAsc0] == 'false' ? 'DESC' : 'ASC'}")
+				@parts = sort.length == 0 ? parts : parts.order(sort)
 				@totalElements = @parts.count
 				if @user and !params[:include_my_parts].blank?
 					@my_parts = @user.my_parts.includes(:part).where(:part => {id: @parts.pluck(:id)})

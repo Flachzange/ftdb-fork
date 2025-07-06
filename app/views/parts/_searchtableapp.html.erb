@@ -4,6 +4,7 @@
 		current-page-report-template="({currentPage} of {totalPages})"
 		filter-display="menu" v-model:filters="pfilters" @filter="onFilterChange($event)"
 		resizable-columns
+		sort-mode="multiple"
 		>
 		<template #header>
 			<div class="row">
