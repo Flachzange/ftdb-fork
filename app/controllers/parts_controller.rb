@@ -61,19 +61,21 @@ class PartsController < ApplicationController
 					parts = parts.paginate(page: params[:page], per_page: params[:size])
 				end
 				sort = {}
-				params[:sortBy].split(",").each_with_index do |sortBy, i|
-					sortBy = case sortBy
-						when "remarks" then "parts.remarks"
-						when "year" then "parts.year"
-						when "changedate" then "parts.updated_at"
-						when "part_group.title" then "part_groups.title"
-						when "part_group.weight" then "part_groups.weight"
-						when "part_group.length" then "part_groups.length"
-						when "part_group.remarks" then "part_groups.remarks"
-						else sortBy || "parts.id"
+				if !params[:sortBy].blank?
+					params[:sortBy].split(",").each_with_index do |sortBy, i|
+						sortBy = case sortBy
+							when "remarks" then "parts.remarks"
+							when "year" then "parts.year"
+							when "changedate" then "parts.updated_at"
+							when "part_group.title" then "part_groups.title"
+							when "part_group.weight" then "part_groups.weight"
+							when "part_group.length" then "part_groups.length"
+							when "part_group.remarks" then "part_groups.remarks"
+							else sortBy || "parts.id"
+						end
+						sortAsc = params[:sortAsc].split(",")[i] == 'false' ? :desc : :asc
+						sort[sortBy] = sortAsc
 					end
-					sortAsc = params[:sortAsc].split(",")[i] == 'false' ? :desc : :asc
-					sort[sortBy] = sortAsc
 				end
 				@parts = sort.length == 0 ? parts : parts.order(sort)
 				@totalElements = @parts.count
