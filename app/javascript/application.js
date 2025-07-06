@@ -139,7 +139,7 @@ window.loadParlistPartsSelect = () => {
 				data: (params) => {
 					return {
 						searchtext: params.term,
-						searchcolums: JSON.stringify(["part_group.title", "current_number"])
+						searchcolums: JSON.stringify(["part_group.title", "hist_numbers"])
 					};
 				},
 				cache: true,
