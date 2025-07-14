@@ -12,7 +12,14 @@ document.addEventListener('DOMContentLoaded', () => {
 			const common_columns = [
 				{ label: i18n.t('part.image'), field: 'image', sortable: false, hidden: hidden_columns['image'], width: '100px', tdClass: 'text-center' },
 				{ label: i18n.t('part.title'), field: 'part_group.title', hidden: hidden_columns['part_group.title'] },
-				{ label: i18n.t('part.current_number'), field: 'current_number', type: 'number', hidden: hidden_columns['current_number'] },
+				{ label: i18n.t('part.current_number'), field: 'current_number', type: 'number', hidden: hidden_columns['current_number'], sortFn: (x, y, col, rowX, row) => {
+					const a = parseInt(x);
+					const b = parseInt(y);
+					if (isNaN(a) || isNaN(b)) {
+						return x.localeCompare(y);
+					}
+					return a-b;
+				} },
 				{ label: i18n.t('part.hist_numbers', { count: 2 }), field: 'hist_numbers', sortable: false, hidden: hidden_columns['hist_numbers'], formatFn: (artvar) => artvar.map(el => `${el.number || "-"} (${el.year})`).join(", ") },
 				{ label: i18n.t('part.year'), field: 'year', type: 'number', hidden: hidden_columns['year'] },
 				{ label: i18n.t('part.remarks'), field: 'remarks', width: '50ch', hidden: hidden_columns['remarks']},
