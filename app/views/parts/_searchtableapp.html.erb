@@ -128,6 +128,13 @@
 				</template>
 			</p-column>
 		<% end %>
+		<p-column sortable v-if="!hidden_columns['part_group.category.title']" header="<%= t("part.category.title") %>">
+			<template #body="props">
+				<a :href='"/categories/" + props.data.part_group.category.id'>
+					{{props.data.part_group.category.title}}
+				</a>
+			</template>
+		</p-column>
 	</p-datatable>
 </div>
 

@@ -105,6 +105,9 @@
       "articleCountsSingle": "Bestand einzeln",
       "articleCountsTotal": "Bestand gesamt",
       "bio": "Bio",
+      "category": {
+        "title": "Kategorie"
+      },
       "color1": "Hauptfarbe",
       "color2": "Zweitfarbe",
       "color3": "Drittfarbe",

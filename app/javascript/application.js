@@ -50,6 +50,7 @@ window.getPartListHiddenColums = () => {
 			'part_group.length': true,
 			'articleCounts': false,
 			'mycomment': false,
+			'part_group.category.title': true,
 		},
 		...JSON.parse(getLocalStorage('parts_hidden_columns', "{}")),
 	};

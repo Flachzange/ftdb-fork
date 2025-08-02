@@ -25,6 +25,7 @@ json.part_group do
 	json.category do
 		json.id part.part_group.category&.id
 		json.sfpartsid part.part_group.category&.sfpartsid
+		json.title part.part_group.category&.title
 		json.full_title part.part_group.category&.full_title
 	end
 end

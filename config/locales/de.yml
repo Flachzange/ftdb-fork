@@ -60,6 +60,8 @@ de:
     sharedGroup: "%{name} (Geteilt für alle Varianten)"
     links: "Links"
     bio: 'Bio'
+    category:
+      title: 'Kategorie'
   bio:
     true: 'Ja'
     false: 'Nein'

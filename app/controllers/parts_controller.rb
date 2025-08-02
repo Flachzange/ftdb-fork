@@ -45,6 +45,7 @@ class PartsController < ApplicationController
 						searchCond = searchCond.or(Part.where('lower(part_groups.title) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.title'
 						searchCond = searchCond.or(Part.where('lower(parts.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'remarks'
 						searchCond = searchCond.or(Part.where('lower(part_groups.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.remarks'
+						searchCond = searchCond.or(Part.where('lower(categories.title) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.category.title'
 						if params[:searchcolums]&.include? 'colors'
 							i18nColorsToKey.keys().grep(/#{Regexp.quote(s)}/).map {|i18ncolor| i18nColorsToKey[i18ncolor]}.each do |color|
 								searchCond = searchCond.or(Part.where("color1 = ? or color2 = ? or color3 = ?", color, color, color))
@@ -71,6 +72,7 @@ class PartsController < ApplicationController
 							when "part_group.weight" then "part_groups.weight"
 							when "part_group.length" then "part_groups.length"
 							when "part_group.remarks" then "part_groups.remarks"
+							when "part_group.category.title" then "categories.title"
 							else sortBy || "parts.id"
 						end
 						sortAsc = params[:sortAsc].split(",")[i] == 'false' ? :desc : :asc
