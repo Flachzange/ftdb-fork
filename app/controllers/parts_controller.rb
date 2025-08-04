@@ -36,8 +36,8 @@ class PartsController < ApplicationController
 					end
 				end
 				if !params[:searchtext].blank?
-					params[:searchtext].split().each do |s|
-						s = s.downcase
+					params[:searchtext].split(/ (?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)/).each do |s| # https://stackoverflow.com/questions/18893390/splitting-on-comma-outside-quotes
+						s = s.remove('"').downcase
 
 						searchCond = Part.where("0=1")
 						searchCond = searchCond.or(Part.where('lower(current_number) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'current_number'
