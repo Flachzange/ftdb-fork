@@ -6,7 +6,18 @@ class PartsController < ApplicationController
 		i18nColorsToKey = Part::COLORS.map {|col| [I18n.t(col, scope: "colors").downcase, Part::COLORS.index(col)]}.to_h
 		respond_to do |format|
 			format.html do
-				@categories = Category.where(:parent => nil)
+				if !params[:number].blank?
+					number = params[:number]
+					year = params[:year].blank? ? Date.today.year : params[:year]
+					part = PartHistNumber.where("number = ? and year <= ?", number, year).order(year: :desc).limit(1).first&.part
+					if part.nil?
+						head :not_found
+					else
+						redirect_to part_path(part)
+					end
+				else
+					@categories = Category.where(:parent => nil)
+				end
 			end
 			format.json do
 				parts = Part.eager_all
