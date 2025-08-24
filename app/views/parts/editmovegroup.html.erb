@@ -9,7 +9,7 @@
 		<div class="col-lg-4">
 			<div class="mb-3">
 				<%= form.label :category_id, t('part.sharedGroup', name: t("category.one")), class: "form-label" %><br>
-				<%= form.select :part_group_id, PartGroup.all.map {|pg| [pg.title, pg.id]}, {selected: @part.part_group.id}, {class: "form-select select2"} %>
+				<%= form.select :part_group_id, Part.where(part_group: @part.part_group.category.part_groups.select {|pg| pg.id}).map {|p| [p.title, p.part_group.id]}, {selected: @part.part_group.id}, {class: "form-select select2"} %>
 				<% @part.errors.full_messages_for('part_group').each do |message| %>
 					<div class="text-danger"><%= message %></div>
 				<% end %>
