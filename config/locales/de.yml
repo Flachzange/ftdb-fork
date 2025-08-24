@@ -114,6 +114,7 @@ de:
     "ml": "mehrsprachig"
     "it": "italienisch"
   edit: "%{title} ändern"
+  movegroup: "%{title} in andere Artikelgruppe verschieben"
   new: "Neuer Artikel"
   new_variant: "Neue Artikelvariante"
   provider_search_link: "%{name} bei %{provider}"

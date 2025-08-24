@@ -1,0 +1,26 @@
+<% provide(:title, t(:movegroup, title: @part.title)) %>
+<div class="container-fluid">
+	<h1>
+		<%= t :movegroup, title: @part.title %>
+	</h1>
+
+<%= form_with model: @part, url: part_movegroup_path do |form| %>
+	<div class="row">
+		<div class="col-lg-4">
+			<div class="mb-3">
+				<%= form.label :category_id, t('part.sharedGroup', name: t("category.one")), class: "form-label" %><br>
+				<%= form.select :part_group_id, PartGroup.all.map {|pg| [pg.title, pg.id]}, {selected: @part.part_group.id}, {class: "form-select select2"} %>
+				<% @part.errors.full_messages_for('part_group').each do |message| %>
+					<div class="text-danger"><%= message %></div>
+				<% end %>
+			</div>
+		</div>
+	</div>
+	<div class="row">
+		<div class="col-lg-12">
+			<%= form.submit t(:save), :class => "btn btn-primary" %>
+			<%= link_to t(:cancel), @part.new_record? ? category_path(@part.part_group.category) : part_path(@part), class: "btn btn-secondary" %>
+		</div>
+	</div>
+<% end %>
+</div>

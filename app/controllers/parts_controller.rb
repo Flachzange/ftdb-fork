@@ -247,6 +247,27 @@ class PartsController < ApplicationController
 		end
 	end
 
+	def editmovegroup
+		@part = Part.find(params[:part_id])
+	end
+
+	def updatemovegroup
+		@part = Part.find(params[:part_id])
+		part_group = @part.part_group
+
+		if @part.update(params.require(:part).permit(:part_group_id))
+			if part_group.variants.count == 0
+				part_group.destroy
+			end
+			@part.create_snapshot!(user: @user)
+			flash[:success] = t('flash.update', name: @part.title)
+			redirect_to @part
+		else
+			flash[:danger] = t('flash.error')
+			render :edit, status: :unprocessable_entity
+		end
+	end
+
 	def destroy
 		@part = Part.find(params[:id])
 		part_group = @part.part_group

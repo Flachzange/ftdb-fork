@@ -19,6 +19,9 @@
 						<%= link_to edit_part_path(@part), class: "btn btn-primary", title: t(:edit, title: @part.title) do %>
 							<i class="bi bi-pencil"></i>
 						<% end %>
+						<%= link_to part_movegroup_path(@part), class: "btn btn-secondary", title: t(:movegroup, title: @part.title) do %>
+							<i class="bi bi-arrows"></i>
+						<% end %>
 						<%= link_to part_path(@part), method: :delete, data: {confirm: t('delete.confirm')}, class: "btn btn-danger " + (@part.contained.size > 0 ? "disabled" : ""), title: t('delete.name', title: @part.title) do %>
 							<i class="bi bi-trash"></i>
 						<% end %>

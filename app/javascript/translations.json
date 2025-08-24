@@ -90,6 +90,7 @@
     "login": "Anmelden",
     "loginhelp": "Melde dich mit deinem ftc-Konto an um deinen Teilebestand zu verwalten.",
     "matchMyParts": "Bestand abgleichen",
+    "movegroup": "%{title} in andere Artikelgruppe verschieben",
     "nav": {
       "about": "Danksagungen",
       "home": "Einzelteile",

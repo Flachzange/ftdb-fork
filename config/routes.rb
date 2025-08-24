@@ -22,6 +22,8 @@ Rails.application.routes.draw do
     get :newpartgroup
     get "showhist/:idx", to: "parts#showhist"
     get "partlisthist/:idx", to: "parts#partlisthist"
+    get "movegroup", to: "parts#editmovegroup"
+    patch "movegroup", to: "parts#updatemovegroup"
     delete "restore/:idx", to: "parts#restore"
   end
   resources :categories
