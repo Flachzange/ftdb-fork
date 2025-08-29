@@ -73,6 +73,7 @@
       "error": "Es sind Validierungsfehler aufgetreten.",
       "update": "%{name} wurde erfolgreich gespeichert."
     },
+    "group": "Artikelgruppe",
     "history": "Änderungshistorie",
     "languages": {
       "de": "deutsch",
