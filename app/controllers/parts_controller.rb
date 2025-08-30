@@ -212,6 +212,7 @@ class PartsController < ApplicationController
 		part_group = !group_params[:id].blank? ? PartGroup.find(group_params[:id]) : Category.find(group_params[:category_id]).part_groups.build(group_params)
 		@part = part_group.variants.build(params)
 		@category = @part.part_group.category
+		part_group.update(group_params)
 
 		if @part.save
 			@part.create_snapshot!(user: @user)
@@ -219,6 +220,7 @@ class PartsController < ApplicationController
 			redirect_to @part
 		else
 			flash[:danger] = t('flash.error')
+			flash[:danger] = @part.errors.messages[:part_group].to_sentence if @part.errors.messages.has_key? :part_group
 			render :new, status: :unprocessable_entity
 		end
 	end
@@ -243,6 +245,7 @@ class PartsController < ApplicationController
 			redirect_to @part
 		else
 			flash[:danger] = t('flash.error')
+			flash[:danger] = @part.errors.messages[:part_group].to_sentence if @part.errors.messages.has_key? :part_group
 			render :edit, status: :unprocessable_entity
 		end
 	end
@@ -264,6 +267,7 @@ class PartsController < ApplicationController
 			redirect_to @part
 		else
 			flash[:danger] = t('flash.error')
+			flash[:danger] = @part.errors.messages[:part_group].to_sentence if @part.errors.messages.has_key? :part_group
 			render :edit, status: :unprocessable_entity
 		end
 	end
