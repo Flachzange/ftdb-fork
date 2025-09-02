@@ -1,5 +1,5 @@
 class PartsController < ApplicationController
-	before_action :signed_in_editor?,  only: [:create, :update, :destroy, :newpartgroup]
+	before_action :signed_in_editor?,  only: [:create, :update, :destroy, :newpartgroup, :editmovegroup, :updatemovegroup]
 	before_action :signed_in_admin?,  only: [:restore]
 
 	def index
