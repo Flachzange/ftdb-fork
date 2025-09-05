@@ -108,7 +108,9 @@ class PartsController < ApplicationController
 						sort[sortBy] = sortAsc
 					end
 				end
-				@parts = sort.length == 0 ? parts : parts.order(sort)
+				parts = sort.length == 0 ? parts : parts.order(sort)
+				part_ids = parts.pluck(:id)
+				@parts = Part.where(id: part_ids)
 				@totalElements = @parts.count
 				if @user and !params[:include_my_parts].blank?
 					@my_parts = @user.my_parts.includes(:part).where(:part => {id: @parts.pluck(:id)})
