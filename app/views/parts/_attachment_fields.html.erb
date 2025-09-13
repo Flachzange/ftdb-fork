@@ -15,7 +15,7 @@
 	<div class="col-lg-5">
 		<% if f.object.new_record? %>
 			<%= f.label :file, t("attachment.file"), class: "form-label" %><br>
-			<%= f.file_field :file, class: "form-control", accept: ".jpg, .png, .jpeg, .pdf, .gif" %>
+			<%= f.file_field :file, class: "form-control", accept: ".jpg, .png, .jpeg, .pdf, .gif, .mp4" %>
 			<% errors&.full_messages_for("attachments[#{f.index}].file")&.each do |message| %>
 				<div class="text-danger"><%= message %></div>
 			<% end %>
