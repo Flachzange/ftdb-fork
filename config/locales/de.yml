@@ -137,6 +137,7 @@ de:
       hist_num_uniqueness: "Es gibt bereits diese Artikelnummer/Jahr Kombination"
       taken: "Ist bereits vorhanden"
       takenVariant: "Artikelvariante ist bereits vorhanden"
+      part_list_year: "Erscheinungsjahr Einzelteil vor Kasten"
   flash:
     update: "%{name} wurde erfolgreich gespeichert."
     destroy: "%{name} wurde gelöscht."

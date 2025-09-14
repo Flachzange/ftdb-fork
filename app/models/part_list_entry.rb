@@ -17,4 +17,12 @@ class PartListEntry < ApplicationRecord
 
 	validates :amount, numericality: { only_integer: true, greater_than_or_equal_to: 1 }, presence: true
 	validates_uniqueness_of :item, scope: :part_id
+	validate :year_validation
+
+	private
+		def year_validation
+			if !part.year.nil? && !item.year.nil? && item.year > part.year
+				errors.add(:item, I18n.t('errors.messages.part_list_year'))
+			end
+		end
 end
