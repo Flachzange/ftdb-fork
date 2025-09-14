@@ -46,7 +46,7 @@ class Part < ApplicationRecord
 	validate :color_validation
 	validates_uniqueness_of :part_group, :scope => [:color1, :color2, :color3, :language, :bio, :year], :message => I18n.t('errors.messages.takenVariant')
 
-	before_save :before_save
+	before_validation :before_save
 
 	has_snapshot_children do
 		### Executed in the context of the instance / self
