@@ -9,7 +9,11 @@
 		<div class="col-lg-4">
 			<div class="mb-3">
 				<%= form.label :category_id, t('group'), class: "form-label" %><br>
-				<%= form.select :part_group_id, Part.where(part_group: @part.part_group.category.part_groups.select {|pg| pg.id}).map {|p| [p.title, p.part_group.id]}, {selected: @part.part_group.id}, {class: "form-select select2"} %>
+				<% options = Part.where(part_group: @part.part_group.category.part_groups.select {|pg| pg.id}).map {|p| [p.title, p.part_group.id]} %>
+				<% if @part.part_group.variants.size > 1 %>
+					<% options.push([t(:new), 0]) %>
+				<% end %>
+				<%= form.select :part_group_id, options, {selected: @part.part_group.id}, {class: "form-select select2"} %>
 				<% @part.errors.full_messages_for('part_group').each do |message| %>
 					<div class="text-danger"><%= message %></div>
 				<% end %>

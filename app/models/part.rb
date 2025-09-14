@@ -44,7 +44,7 @@ class Part < ApplicationRecord
 
 	validates :year, numericality: { only_integer: true, greater_than_or_equal_to: 1960, allow_nil: true }
 	validate :color_validation
-	validates_uniqueness_of :part_group, :scope => [:color1, :color2, :color3, :language, :bio]
+	validates_uniqueness_of :part_group, :scope => [:color1, :color2, :color3, :language, :bio], :message => I18n.t('errors.messages.takenVariant')
 
 	before_save :before_save
 

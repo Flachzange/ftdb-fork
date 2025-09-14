@@ -260,7 +260,18 @@ class PartsController < ApplicationController
 		@part = Part.find(params[:part_id])
 		part_group = @part.part_group
 
-		if @part.update(params.require(:part).permit(:part_group_id))
+		update_param = params.require(:part).permit(:part_group_id)
+		if update_param["part_group_id"] == "0"
+			@part_group = @part.part_group.dup
+			if !@part_group.save
+				flash[:danger] = t('flash.error')
+				render :editmovegroup, status: :unprocessable_entity
+				return
+			end
+			update_param["part_group_id"] = @part_group.id
+		end
+
+		if @part.update(update_param)
 			if part_group.variants.count == 0
 				part_group.destroy
 			end
@@ -270,7 +281,7 @@ class PartsController < ApplicationController
 		else
 			flash[:danger] = t('flash.error')
 			flash[:danger] = @part.errors.messages[:part_group].to_sentence if @part.errors.messages.has_key? :part_group
-			render :edit, status: :unprocessable_entity
+			render :editmovegroup, status: :unprocessable_entity
 		end
 	end
 
