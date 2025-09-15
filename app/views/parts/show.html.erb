@@ -1,5 +1,5 @@
 <% provide(:title, @part.title) %>
-<div id="app" data-partid="<%=@part.id%>" data-parttitle="<%=@part.title%>" data-histidx="<%=params[:idx] if @snapshot%>">
+<div v-cloak id="app" data-partid="<%=@part.id%>" data-parttitle="<%=@part.title%>" data-histidx="<%=params[:idx] if @snapshot%>">
 	<div class="container-fluid">
 		<div class="row align-items-center">
 			<div class="col-lg-8 mb-2">

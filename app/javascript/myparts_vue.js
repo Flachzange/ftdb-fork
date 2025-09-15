@@ -144,7 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				window.localStorage.setItem('parts_filters_enabled', this.filtersEnabled);
 			},
 			isGrouping() {
-				return !['asc', 'desc'].includes(this.sortOptions.type);
+				return !['asc', 'desc'].includes(this.sortOptions?.type);
 			},
 		},
 	});
