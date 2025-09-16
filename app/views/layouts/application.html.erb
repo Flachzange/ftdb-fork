@@ -77,6 +77,9 @@
 		<% flash.each do |type, msg| %>
 			<%= content_tag(:div, msg, class: "alert alert-#{type}") %>
 		<% end %>
+		<noscript>
+			<div class="alert alert-danger" role="alert">Please enable javascript in your browser</div>
+		</noscript>
 		<%= yield %>
 		<div id="footer">
 			<div id="rowpopover" style="position: absolute;"></div>
