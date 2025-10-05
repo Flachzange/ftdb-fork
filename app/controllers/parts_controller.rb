@@ -195,7 +195,9 @@ class PartsController < ApplicationController
 		@part.hist_numbers.build
 		@part.attachments.build
 		@category = @part.part_group.category
-		100.times { |i| @part.part_list.build }
+		Part.find(params[:id]).part_list.each do |pl|
+			@part.part_list.build(item_id: pl.item_id, amount: pl.amount)
+		end
 	end
 
 	def newpartgroup
@@ -210,11 +212,15 @@ class PartsController < ApplicationController
 
 	def create
 		params = part_params
+		part_list_params = params.delete(:part_list_attributes)
 		group_params = params.delete(:part_group_attributes)
 		part_group = !group_params[:id].blank? ? PartGroup.find(group_params[:id]) : Category.find(group_params[:category_id]).part_groups.build(group_params)
 		@part = part_group.variants.build(params)
 		@category = @part.part_group.category
 		part_group.update(group_params)
+		part_list_params.values.each do |pl|
+			@part.part_list.build(item_id: pl["item_id"], amount: pl["amount"])
+		end
 
 		if @part.save
 			@part.create_snapshot!(user: @user)
