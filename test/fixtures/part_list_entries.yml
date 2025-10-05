@@ -2,12 +2,13 @@
 #
 # Table name: part_list_entries
 #
-#  id         :integer          not null, primary key
-#  part_id    :integer
-#  item_id    :integer
-#  amount     :integer
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
+#  id          :integer          not null, primary key
+#  part_id     :integer
+#  item_id     :integer
+#  amount      :integer
+#  created_at  :datetime         not null
+#  updated_at  :datetime         not null
+#  part_number :string
 #
 ---
 PartListEntry_1:

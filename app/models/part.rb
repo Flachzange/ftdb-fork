@@ -116,6 +116,10 @@ class Part < ApplicationRecord
 		return ret
 	end
 
+	def number_at(year = Date.today.year)
+		hist_numbers.where("year <= ?", year).last&.number
+	end
+
 	def image= (value)
 		if is_number? value
 			value = self.attachments[value.to_i]
@@ -148,6 +152,7 @@ class Part < ApplicationRecord
 		def before_save
 			update_number
 			update_year
+			update_number_at
 			if self.image.nil?
 				# if only one image attached set this as default
 				images = self.attachments.filter { |att| att.file.content_type.starts_with?('image/')}
@@ -169,6 +174,15 @@ class Part < ApplicationRecord
 			end
 			if !color3.nil? && (color3 == color1 || color3 == color2)
 				errors.add(:color3, I18n.t('errors.messages.color_uniq'))
+			end
+		end
+
+		def update_number_at
+			part_list.each do |e|
+				e.part_number = e.item.number_at(e.part.year)
+			end
+			contained.each do |pl|
+				e.part_number = e.item.number_at(e.part.year)
 			end
 		end
 end

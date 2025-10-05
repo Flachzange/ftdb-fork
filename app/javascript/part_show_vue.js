@@ -9,17 +9,18 @@ document.addEventListener('DOMContentLoaded', () => {
 	const app = createApp({
 		data() {
 			const hidden_columns = getPartListHiddenColums();
-			const common_columns = [
-				{ label: i18n.t('part.image'), field: 'image', sortable: false, hidden: hidden_columns['image'], width: '100px', tdClass: 'text-center' },
-				{ label: i18n.t('part.title'), field: 'part_group.title', hidden: hidden_columns['part_group.title'] },
-				{ label: i18n.t('part.current_number'), field: 'current_number', type: 'number', hidden: hidden_columns['current_number'], sortFn: (x, y, col, rowX, row) => {
+			const number_sort_fn = (x, y, col, rowX, row) => {
 					const a = parseInt(x);
 					const b = parseInt(y);
 					if (isNaN(a) || isNaN(b)) {
-						return x.localeCompare(y);
+						return x?.localeCompare(y);
 					}
 					return a-b;
-				} },
+			};
+			const current_number_column = { label: i18n.t('part.current_number'), field: 'current_number', type: 'number', hidden: hidden_columns['current_number'], sortFn: number_sort_fn };
+			const common_columns = [
+				{ label: i18n.t('part.image'), field: 'image', sortable: false, hidden: hidden_columns['image'], width: '100px', tdClass: 'text-center' },
+				{ label: i18n.t('part.title'), field: 'part_group.title', hidden: hidden_columns['part_group.title'] },
 				{ label: i18n.t('part.hist_numbers', { count: 2 }), field: 'hist_numbers', sortable: false, hidden: hidden_columns['hist_numbers'], formatFn: (artvar) => artvar.map(el => `${el.number || "-"} (${el.year})`).join(", ") },
 				{ label: i18n.t('part.year'), field: 'year', type: 'number', hidden: hidden_columns['year'] },
 				{ label: i18n.t('part.remarks'), field: 'remarks', width: '50ch', hidden: hidden_columns['remarks']},
@@ -38,12 +39,14 @@ document.addEventListener('DOMContentLoaded', () => {
 				common_columns: common_columns,
 				part_list_columns: [
 					...common_columns,
+					{ label: i18n.t('part.hist_numbers.one'), field: 'part_number', type: 'number', sortFn: number_sort_fn },
 					{ label: i18n.t('part_list_entry.amount'), field: 'amount', type: 'number'},
 					{ label: i18n.t('part.articleCounts'), field: "mypartcount", hidden: true, type: 'number'},
 				],
-				variants_columns: common_columns,
+				variants_columns: [...common_columns, current_number_column],
 				contained_columns: [
 					{ label: i18n.t('part_list_entry.amount'), field: 'amount', type: 'number'},
+					current_number_column,
 					...common_columns,
 				],
 				part_list_rows: [],
