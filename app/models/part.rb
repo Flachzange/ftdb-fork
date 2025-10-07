@@ -181,7 +181,7 @@ class Part < ApplicationRecord
 			part_list.each do |e|
 				e.part_number = e.item.number_at(e.part.year)
 			end
-			contained.each do |pl|
+			contained.each do |e|
 				e.part_number = e.item.number_at(e.part.year)
 			end
 		end
