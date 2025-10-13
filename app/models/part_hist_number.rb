@@ -17,8 +17,12 @@ class PartHistNumber < ApplicationRecord
 
 	private
 		def uniqueness_validation
-			if !number.blank? and PartHistNumber.where(number: number).where(year: year).where.not(id: id).exists?
-				errors.add(:number, I18n.t('errors.messages.hist_num_uniqueness'))
+			if !number.blank?
+				numbers = PartHistNumber.where(number: number).where(year: year)
+				numbers = numbers.where.not(id: id) if !id.nil?
+				if numbers.exists?
+					errors.add(:number, I18n.t('errors.messages.hist_num_uniqueness'))
+				end
 			end
 		end
 end

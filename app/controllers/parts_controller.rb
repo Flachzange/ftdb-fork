@@ -217,19 +217,21 @@ class PartsController < ApplicationController
 		part_group = !group_params[:id].blank? ? PartGroup.find(group_params[:id]) : Category.find(group_params[:category_id]).part_groups.build(group_params)
 		@part = part_group.variants.build(params)
 		@category = @part.part_group.category
-		part_group.update(group_params)
-		part_list_params.values.each do |pl|
-			@part.part_list.build(item_id: pl["item_id"], amount: pl["amount"])
-		end
+		ActiveRecord::Base.transaction do
+			part_group.update(group_params)
+			part_list_params.values.each do |pl|
+				@part.part_list.build(item_id: pl["item_id"], amount: pl["amount"]) if !pl["item_id"].blank? || !pl["amount"].blank?
+			end
 
-		if @part.save
-			@part.create_snapshot!(user: @user)
-			flash[:success] = t('flash.update', name: @part.title)
-			redirect_to @part
-		else
-			flash[:danger] = t('flash.error')
-			flash[:danger] = @part.errors.messages[:part_group].to_sentence if @part.errors.messages.has_key? :part_group
-			render :new, status: :unprocessable_entity
+			if @part.save
+				@part.create_snapshot!(user: @user)
+				flash[:success] = t('flash.update', name: @part.title)
+				redirect_to @part
+			else
+				flash[:danger] = t('flash.error')
+				flash[:danger] = @part.errors.messages[:part_group].to_sentence if @part.errors.messages.has_key? :part_group
+				render :new, status: :unprocessable_entity
+			end
 		end
 	end
 
