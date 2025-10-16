@@ -88,6 +88,9 @@ class PartsController < ApplicationController
 				if !params[:category].blank?
 					parts = parts.where(:part_groups => {:categories => {:id => Category.find_by_id(params[:category]).all_categories}})
 				end
+				if params[:size].to_i > 0
+					parts = parts.paginate(page: params[:page], per_page: params[:size])
+				end
 				sort = {}
 				if !params[:sortBy].blank?
 					params[:sortBy].split(",").each_with_index do |sortBy, i|
@@ -107,14 +110,11 @@ class PartsController < ApplicationController
 					end
 				end
 				parts = sort.length == 0 ? parts : parts.order(sort)
-				@totalElements = parts.count
-				if params[:size].to_i > 0
-					parts = parts.paginate(page: params[:page], per_page: params[:size])
-				end
+				@totalElements = parts.total_entries
 				part_ids = parts.pluck(:id)
 				@parts = Part.where(id: part_ids)
 				if @user and !params[:include_my_parts].blank?
-					@my_parts = @user.my_parts.includes(:part).where(:part => {id: @parts.pluck(:id)})
+					@my_parts = @user.my_parts.includes(:part).where(:part => {id: part_ids})
 				end
 			end
 		end
