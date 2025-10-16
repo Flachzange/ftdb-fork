@@ -26,7 +26,6 @@ document.addEventListener('DOMContentLoaded', () => {
 				data: {content: [], totalElements: 0},
 				pageOptions: {currentPage: 1, currentPerPage: rowsPerPage},
 				sortOptions: JSON.parse(getLocalStorage("parts_sort", '[{"field": "year", "type": "asc"}]')),
-				filters: [],
 				pfilters: {
 					'part_group.title': {value: null},
 					'current_number': {value: null},
@@ -80,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				url.searchParams.append('size', size !== undefined ? size : this.pageOptions.currentPerPage);
 				url.searchParams.append('sortBy', this.sortOptions.map(sort => sort.field).join(","));
 				url.searchParams.append('sortAsc', this.sortOptions.map(sort => sort.type === "asc").join(","));
-				url.searchParams.append('filters', JSON.stringify(this.filters));
+				url.searchParams.append('filters', JSON.stringify(this.getFilters()));
 				url.searchParams.append('include_my_parts', true);
 				if (this.category) {
 					url.searchParams.append('category', this.category);
@@ -114,13 +113,15 @@ document.addEventListener('DOMContentLoaded', () => {
 				this.pageOptions = {currentPage: params.page+1, currentPerPage: params.rows};
 				this.fetchDataTable();
 			},
-			onFilterChange(params) {
-				this.filters = Object.entries(params.filters).reduce((acc, entry) => {
+			getFilters() {
+				return Object.entries(this.pfilters).reduce((acc, entry) => {
 					if (entry[1].value) {
 						acc[entry[0]] = entry[1].value;
 					}
 					return acc;
 				}, {});
+			},
+			onFilterChange(params) {
 				this.fetchDataTable();
 			},
 			onSortChange(params) {

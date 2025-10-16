@@ -25,16 +25,17 @@ class PartsController < ApplicationController
 					JSON.parse(params[:filters]).each do |key, value|
 						next if value.blank?
 						next if !params[:searchcolums].blank? and !params[:searchcolums]&.include? key
-						value = value.downcase
+						value = value.downcase.gsub("*", "%")
+						value = "%" + value + "%" if !value.include? "%" # only do contains if this is not a wildcard search
 						case key
 						when "part_group.title"
-							parts = parts.where("lower(part_groups.title) LIKE ?", "%#{value}%")
+							parts = parts.where("lower(part_groups.title) LIKE ?", "#{value}")
 						when "current_number"
-							parts = parts.where("lower(current_number) LIKE ?", "%#{value}%")
+							parts = parts.where("lower(current_number) LIKE ?", "#{value}")
 						when "remarks"
-							parts = parts.where("lower(parts.remarks) LIKE ?", "%#{value}%")
+							parts = parts.where("lower(parts.remarks) LIKE ?", "#{value}")
 						when "part_group.remarks"
-							parts = parts.where("lower(part_groups.remarks) LIKE ?", "%#{value}%")
+							parts = parts.where("lower(part_groups.remarks) LIKE ?", "#{value}")
 						when "colors"
 							color = Part::COLORS.index(value.to_sym)
 							parts = parts.where("color1 = ? or color2 = ? or color3 = ?", color, color, color)
@@ -87,9 +88,6 @@ class PartsController < ApplicationController
 				if !params[:category].blank?
 					parts = parts.where(:part_groups => {:categories => {:id => Category.find_by_id(params[:category]).all_categories}})
 				end
-				if params[:size].to_i > 0
-					parts = parts.paginate(page: params[:page], per_page: params[:size])
-				end
 				sort = {}
 				if !params[:sortBy].blank?
 					params[:sortBy].split(",").each_with_index do |sortBy, i|
@@ -109,9 +107,12 @@ class PartsController < ApplicationController
 					end
 				end
 				parts = sort.length == 0 ? parts : parts.order(sort)
+				@totalElements = parts.count
+				if params[:size].to_i > 0
+					parts = parts.paginate(page: params[:page], per_page: params[:size])
+				end
 				part_ids = parts.pluck(:id)
 				@parts = Part.where(id: part_ids)
-				@totalElements = @parts.count
 				if @user and !params[:include_my_parts].blank?
 					@my_parts = @user.my_parts.includes(:part).where(:part => {id: @parts.pluck(:id)})
 				end
