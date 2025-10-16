@@ -219,8 +219,10 @@ class PartsController < ApplicationController
 		@category = @part.part_group.category
 		ActiveRecord::Base.transaction do
 			part_group.update(group_params)
-			part_list_params.values.each do |pl|
-				@part.part_list.build(item_id: pl["item_id"], amount: pl["amount"]) if !pl["item_id"].blank? || !pl["amount"].blank?
+			if not part_list_params.nil?
+				part_list_params.values.each do |pl|
+					@part.part_list.build(item_id: pl["item_id"], amount: pl["amount"]) if !pl["item_id"].blank? || !pl["amount"].blank?
+				end
 			end
 
 			if @part.save
