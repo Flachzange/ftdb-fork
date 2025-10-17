@@ -175,6 +175,9 @@ document.addEventListener('DOMContentLoaded', () => {
 			formatMarkdown(s) {
 				return s ? marked.parse(s) : s;
 			},
+			formatHistNumbers(histnums) {
+				return formatHistNumbers(histnums);
+			},
 		},
 	});
 	app.component('p-datatable', DataTable);

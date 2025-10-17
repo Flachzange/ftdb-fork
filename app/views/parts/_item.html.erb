@@ -2,5 +2,8 @@
 	<%= key %>
 </dt>
 <dd class="col-8">
-	<%= simple_format(value) %>
+	<%= simple_format(value) if defined?(value) %>
+	<% if defined?(vvalue) %>
+		<p style="white-space: pre;">{{<%=vvalue%>}}</p>
+	<% end %>
 </dd>

@@ -57,7 +57,7 @@
 		</p-column>
 		<p-column v-if="!hidden_columns['hist_numbers']" field="hist_numbers" header="<%= t("part.hist_numbers", count: 2) %>">
 			<template #body="props">
-				{{ props.data.hist_numbers?.map(el => `${el.number || "-"} (${el.year})`).join(", ") }}
+				{{ formatHistNumbers(props.data.hist_numbers) }}
 			</template>
 		</p-column>
 		<p-column sortable v-if="!hidden_columns['year']" field="year" header="<%= t("part.year") %>"></p-column>

@@ -63,7 +63,7 @@
 			<div class="col-lg-4">
 				<div class="row">
 					<%= render "item", key: t("part.current_number"), value: @part.current_number %>
-					<%= render "item", key: t("part.hist_numbers", count: @part.hist_numbers.size), value: @part.hist_numbers.map { |num| "#{num.number.blank? ? '-' : num.number} (#{num.year})" }.join(",\n") %>
+					<%= render "item", key: t("part.hist_numbers", count: @part.hist_numbers.size), vvalue: "formatHistNumbers(#{@part.hist_numbers.to_json})" %>
 					<%= render "item", key: t("part.color1"), value: t(@part.color1, scope: "colors") %>
 					<%= render "item", key: t("part.color2"), value: t(@part.color2, scope: "colors") %>
 					<%= render "item", key: t("part.color3"), value: t(@part.color3, scope: "colors") %>

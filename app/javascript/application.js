@@ -169,6 +169,10 @@ window.loadParlistPartsSelect = () => {
 	});
 };
 
+window.formatHistNumbers = (histnums) => {
+	return histnums?.map((hn, i, hns) => `${hn.number || "-"} (${hn.year}${i < hns.length-1 ? '-'+(hns[i+1].year-1) : ''})`).join(",\n");
+};
+
 document.addEventListener('DOMContentLoaded', () => {
 	const rowpopover = document.querySelector('#rowpopover');
 	partsPopover = new Popover(rowpopover, {

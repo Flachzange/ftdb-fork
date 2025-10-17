@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
 					{ label: i18n.t('part.image'), field: 'image', sortable: false, hidden: hidden_columns['image'], width: '100px', tdClass: 'text-center' },
 					{ label: i18n.t('part.title'), field: 'part_group.title', hidden: hidden_columns['part_group.title'], filterOptions: {enabled: initialFiltersEnabled} },
 					{ label: i18n.t('part.current_number'), field: 'current_number', type: 'number', hidden: hidden_columns['current_number'], filterOptions: {enabled: initialFiltersEnabled, filterFn: (data, filterString) => {return data?.includes(filterString);}} },
-					{ label: i18n.t('part.hist_numbers', { count: 2 }), field: 'hist_numbers', sortable: false, hidden: hidden_columns['hist_numbers'], formatFn: (artvar) => artvar.map(el => `${el.number || "-"} (${el.year})`).join(", ") },
+					{ label: i18n.t('part.hist_numbers', { count: 2 }), field: 'hist_numbers', sortable: false, hidden: hidden_columns['hist_numbers'], formatFn: formatHistNumbers },
 					{ label: i18n.t('part.year'), field: 'year', type: 'number', hidden: hidden_columns['year'] },
 					{ label: i18n.t('part.remarks'), field: 'remarks', width: '50ch', hidden: hidden_columns['remarks'], filterOptions: {enabled: initialFiltersEnabled} },
 					{ label: i18n.t('part_group.remarks'), field: 'part_group.remarks', width: '50ch', hidden: hidden_columns['part_group.remarks'], filterOptions: {enabled: initialFiltersEnabled} },
@@ -145,6 +145,9 @@ document.addEventListener('DOMContentLoaded', () => {
 			},
 			isGrouping() {
 				return !['asc', 'desc'].includes(this.sortOptions?.type);
+			},
+			formatHistNumbers(histnums) {
+				return formatHistNumbers(histnums);
 			},
 		},
 	});
