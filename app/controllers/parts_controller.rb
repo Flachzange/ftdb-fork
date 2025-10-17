@@ -25,17 +25,17 @@ class PartsController < ApplicationController
 					JSON.parse(params[:filters]).each do |key, value|
 						next if value.blank?
 						next if !params[:searchcolums].blank? and !params[:searchcolums]&.include? key
-						value = value.downcase.gsub("*", "%")
-						value = "%" + value + "%" if !value.include? "%" # only do contains if this is not a wildcard search
+						wildcardvalue = value.downcase.gsub("*", "%")
+						wildcardvalue = "%" + wildcardvalue + "%" if !wildcardvalue.include? "%" # only do contains if this is not a wildcard search
 						case key
 						when "part_group.title"
-							parts = parts.where("lower(part_groups.title) LIKE ?", "#{value}")
+							parts = parts.where("lower(part_groups.title) LIKE ?", "#{wildcardvalue}")
 						when "current_number"
-							parts = parts.where("lower(current_number) LIKE ?", "#{value}")
+							parts = parts.where("lower(current_number) LIKE ?", "#{wildcardvalue}")
 						when "remarks"
-							parts = parts.where("lower(parts.remarks) LIKE ?", "#{value}")
+							parts = parts.where("lower(parts.remarks) LIKE ?", "#{wildcardvalue}")
 						when "part_group.remarks"
-							parts = parts.where("lower(part_groups.remarks) LIKE ?", "#{value}")
+							parts = parts.where("lower(part_groups.remarks) LIKE ?", "#{wildcardvalue}")
 						when "colors"
 							color = Part::COLORS.index(value.to_sym)
 							parts = parts.where("color1 = ? or color2 = ? or color3 = ?", color, color, color)
