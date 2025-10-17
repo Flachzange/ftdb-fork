@@ -53,6 +53,11 @@ document.addEventListener('DOMContentLoaded', () => {
 				// reset to default sort column if field is not in columns
 				this.sortOptions = [{field: "year", type: "desc"}];
 			}
+			// reset filters on start
+			Object.keys(this.pfilters).forEach(key => {
+				this.pfilters[key].value = null;
+			});
+			this.$refs.dt.d_first = 0;
 			this.updateCatLinks();
 			this.fetchDataTable();
 			window.addEventListener("resize", () => this.tableHeight = `${window.innerHeight}px`);
@@ -110,7 +115,8 @@ document.addEventListener('DOMContentLoaded', () => {
 				});
 			},
 			onPageChange(params) {
-				this.pageOptions = {currentPage: params.page+1, currentPerPage: params.rows};
+				this.pageOptions.currentPage = params.page+1;
+				this.pageOptions.currentPerPage = params.rows;
 				this.fetchDataTable();
 			},
 			getFilters() {
