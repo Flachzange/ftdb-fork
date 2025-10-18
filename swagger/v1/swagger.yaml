@@ -4,6 +4,20 @@ info:
   title: API V1
   version: v1
 paths:
+  "/categories":
+    get:
+      summary: Retrieves categories
+      tags:
+      - Categories
+      responses:
+        '200':
+          description: found
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/category"
   "/parts":
     get:
       summary: Retrieves parts
@@ -230,6 +244,8 @@ components:
         remarks:
           type: string
           example: ''
+        parent_id:
+          type: integer
       required:
       - id
       - full_title

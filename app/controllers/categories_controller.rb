@@ -1,6 +1,10 @@
 class CategoriesController < ApplicationController
 	before_action :signed_in_editor?,  only: [:update]
 
+	def index
+		@categories = Category.all
+	end
+
 	def show
 		@category = Category.find(params[:id])
 	end
