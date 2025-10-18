@@ -147,6 +147,10 @@ class PartsController < ApplicationController
 		@partlist = PartListEntry.includes(:item_eager_all).where(:part_id => params[:part_id])
 	end
 
+	def attachments
+		@attachments = Attachment.where(:part_id => params[:part_id])
+	end
+
 	def restore
 		part = Part.find(params[:part_id])
 		snapshot = part.snapshots[params[:idx].to_i]
