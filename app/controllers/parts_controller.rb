@@ -110,7 +110,7 @@ class PartsController < ApplicationController
 					end
 				end
 				parts = sort.length == 0 ? parts : parts.order(sort)
-				@totalElements = parts.total_entries
+				@totalElements = params[:size].to_i > 0 ? parts.total_entries : parts.count
 				@parts = parts
 				part_ids = @parts.select { |part| part.id }
 				if @user and !params[:include_my_parts].blank?
