@@ -3,7 +3,7 @@ namespace :db do
 
 	task :importftdb => :environment do
 		require 'open-uri'
-		require 'pry'
+		#require 'pry'
 
 		MyPart.destroy_all
 		PartHistNumber.destroy_all
@@ -15,6 +15,8 @@ namespace :db do
 			Category.where.not(id: Category.pluck(:parent_id)).destroy_all
 		end
 
+		user = ENV.include?("DBUSER") ? User.find_by_username(ENV['DBUSER']) : nil
+
 		URI.open("https://ft-datenbank.de/categories", "accept" => "application/json") do |f|
 			jsoncategories = JSON.parse(f.readlines().join(""))
 			jsoncategories.each do |jsoncategory|
@@ -24,7 +26,7 @@ namespace :db do
 			end
 		end
 
-		URI.open("https://ft-datenbank.de/parts", "accept" => "application/json") do |f|
+		URI.open("https://ft-datenbank.de/parts?include_my_parts=true", "accept" => "application/json", "Cookie" => "_oauth2_proxy=#{ENV['OAUTH2_PROXY']}") do |f|
 			jsonparts = JSON.parse(f.readlines().join(""))["content"]
 			jsonparts.each do |jsonpart|
 				jsonpartgroup = jsonpart["part_group"]
@@ -52,7 +54,14 @@ namespace :db do
 					end
 				end
 
-				part.save!(validate: false)
+				if not part.save
+					part.save!(validate: false)
+				end
+
+				if not user.nil? and jsonpart.include?("my_part") && (not jsonpart["my_part"]["count"].blank? or not jsonpart["my_part"]["comment"].blank?)
+					MyPart.create!({user: user, part: part, count: jsonpart["my_part"]["count"], comment: jsonpart["my_part"]["comment"]})
+					#binding.pry
+				end
 			end
 
 			jsonparts.each do |jsonpart|
@@ -61,8 +70,10 @@ namespace :db do
 				URI.open("https://ft-datenbank.de/parts/#{jsonpart['id']}/partlist", "accept" => "application/json") do |f|
 					jsonpartlist = JSON.parse(f.readlines().join(""))
 					jsonpartlist.each do |jsonentry|
-						entry = PartListEntry.create!({part: Part.find(jsonpart['id']), item: Part.find(jsonentry["id"]), amount: jsonentry["amount"]})
-						#binding.pry
+						entry = PartListEntry.create({part: Part.find(jsonpart['id']), item: Part.find(jsonentry['id']), amount: jsonentry['amount']})
+						if not entry.save
+							entry.save!(validate: false)
+						end
 					end
 				end
 			end
