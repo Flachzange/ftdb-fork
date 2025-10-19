@@ -76,6 +76,11 @@ document.addEventListener('DOMContentLoaded', () => {
 		},
 		methods: {
 			fetchData(size, cb) {
+				if (!this.categories) {
+					(async () => {
+						this.categories = await fetchCategories();
+					})();
+				}
 				const url = new URL(window.location.href);
 				url.pathname = "/parts"
 				url.searchParams.append('searchtext', this.lastSearchTerm);
@@ -90,6 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
 					url.searchParams.append('category', this.category);
 				}
 				fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
+					data.content.forEach(part => part.part_group.category.full_title = this.categories[part.part_group.category.id].full_title);
 					cb(data);
 				}).catch(error => {
 					console.error(error);

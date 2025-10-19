@@ -56,9 +56,13 @@ document.addEventListener('DOMContentLoaded', () => {
 			}
 		},
 		created() {
+			(async () => {
+				this.categories = await fetchCategories();
+			})();
 			const url = new URL(window.location.href);
 			url.pathname = `/my_parts`
 			fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
+				data.forEach(part => part.part_group.category.full_title = this.categories[part.part_group.category.id].full_title);
 				this.initial_rows = data;
 				this.update_rows();
 				this.isLoading = false;

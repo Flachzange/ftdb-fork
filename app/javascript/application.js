@@ -178,6 +178,26 @@ window.formatHistNumbers = (histnums) => {
 	}).filter(hn => hn != null).join(",\n");
 };
 
+window.fetchCategories = async () => {
+	const url = new URL(window.location.href);
+	url.pathname = "/categories"
+	return fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
+		const categories = data.reduce((acc, cur) => {acc[cur.id] = cur; return acc;}, {});
+		const all_parents = (cat) => {
+			const l = [];
+			while(cat) {
+				l.push(cat);
+				cat = categories[cat.parent_id];
+			}
+			return l.reverse();
+		};
+		data.forEach(cur => cur.full_title = all_parents(cur).map(cat => cat.title).join(" / "));
+		return categories;
+	}).catch(error => {
+		console.error(error);
+	});
+};
+
 document.addEventListener('DOMContentLoaded', () => {
 	const rowpopover = document.querySelector('#rowpopover');
 	partsPopover = new Popover(rowpopover, {

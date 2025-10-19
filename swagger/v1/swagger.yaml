@@ -235,9 +235,6 @@ components:
         title:
           type: string
           example: Einzelteile
-        full_title:
-          type: string
-          example: Einzelteile / Bausteine + Gelenke / Baustein
         sfpartsid:
           type: string
           example: ''
