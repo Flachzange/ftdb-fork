@@ -92,22 +92,21 @@ class PartsController < ApplicationController
 					parts = parts.paginate(page: params[:page], per_page: params[:size])
 				end
 				sort = {}
-				if !params[:sortBy].blank?
-					params[:sortBy].split(",").each_with_index do |sortBy, i|
-						sortBy = case sortBy
-							when "remarks" then "parts.remarks"
-							when "year" then "parts.year"
-							when "changedate" then "parts.updated_at"
-							when "part_group.title" then "part_groups.title"
-							when "part_group.weight" then "part_groups.weight"
-							when "part_group.length" then "part_groups.length"
-							when "part_group.remarks" then "part_groups.remarks"
-							when "part_group.category.title" then "categories.title"
-							else sortBy || "parts.id"
-						end
-						sortAsc = params[:sortAsc].split(",")[i] == 'false' ? :desc : :asc
-						sort[sortBy] = sortAsc
+				params[:sortBy] = "id" if params[:sortBy].blank?
+				params[:sortBy].split(",").each_with_index do |sortBy, i|
+					sortBy = case sortBy
+						when "remarks" then "parts.remarks"
+						when "year" then "parts.year"
+						when "changedate" then "parts.updated_at"
+						when "part_group.title" then "part_groups.title"
+						when "part_group.weight" then "part_groups.weight"
+						when "part_group.length" then "part_groups.length"
+						when "part_group.remarks" then "part_groups.remarks"
+						when "part_group.category.title" then "categories.title"
+						else sortBy || "parts.id"
 					end
+					sortAsc = params[:sortAsc]&.split(",")&.dig(i) == 'false' ? :desc : :asc
+					sort[sortBy] = sortAsc
 				end
 				parts = sort.length == 0 ? parts : parts.order(sort)
 				@totalElements = params[:size].to_i > 0 ? parts.total_entries : parts.count
