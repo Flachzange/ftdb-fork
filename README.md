@@ -5,7 +5,12 @@ Website for https://ft-datenbank.de/ with Ruby on Rails, Vue.js and vue-good-tab
 ## Import from sfparts
 ```sh
 export IMPORT_ROOT=/home/Downloads/ftdb/import/SFParts-2024-05-10a
-bundle exec rake db:importsfpartscsv
+rake db:importsfpartscsv
+```
+
+## Import from ft-datenbank.de
+```sh
+rake db:importftdb
 ```
 
 ## Helpful commands

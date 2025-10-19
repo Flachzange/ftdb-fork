@@ -4,7 +4,6 @@ namespace :db do
 	task :importsfpartscsv => :environment do
 		require 'open-uri'
 		require 'csv'
-		require 'open-uri'
 		#require 'pry'
 
 		p "Category.."
@@ -73,7 +72,7 @@ namespace :db do
 		PartHistNumber.destroy_all
 		CSV.foreach("#{ENV['IMPORT_ROOT']}/10-ArticleNumber.csv", col_sep: ";", encoding: "UTF-8", headers: true) do |row|
 			part = Part.find_by_sfpartsid(row[1])
-			part.hist_numbers.build().update!({year: row[2] || 1960, number: row[3] || "-"})
+			part.hist_numbers.build().update!({year: row[2] || 1960, number: row[3]})
 			part.save
 		end
 

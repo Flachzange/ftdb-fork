@@ -1,0 +1,76 @@
+namespace :db do
+	desc "Import ftdb 4.0."
+
+	task :importftdb => :environment do
+		require 'open-uri'
+		require 'pry'
+
+		MyPart.destroy_all
+		PartHistNumber.destroy_all
+		PartListEntry.destroy_all
+		Attachment.destroy_all
+		Part.destroy_all
+		PartGroup.destroy_all
+		while Category.count > 0 do
+			Category.where.not(id: Category.pluck(:parent_id)).destroy_all
+		end
+
+		URI.open("https://ft-datenbank.de/categories", "accept" => "application/json") do |f|
+			jsoncategories = JSON.parse(f.readlines().join(""))
+			jsoncategories.each do |jsoncategory|
+				if !Category.exists?(jsoncategory["id"])
+					Category.create!({:id => jsoncategory["id"], :title => jsoncategory["title"], :sfpartsid => jsoncategory["sfpartsid"], :parent_id => jsoncategory["parent_id"], :remarks => jsoncategory["remarks"]})
+				end
+			end
+		end
+
+		URI.open("https://ft-datenbank.de/parts", "accept" => "application/json") do |f|
+			jsonparts = JSON.parse(f.readlines().join(""))["content"]
+			jsonparts.each do |jsonpart|
+				jsonpartgroup = jsonpart["part_group"]
+				jsoncategory = jsonpartgroup["category"]
+				p "Importing Part #{jsonpart["id"]} (#{jsonpartgroup["title"]})..."
+				if !PartGroup.exists?(jsonpartgroup["id"])
+					PartGroup.create!({:id => jsonpartgroup["id"], :title => jsonpartgroup["title"], :remarks => jsonpartgroup["remarks"], :weight => jsonpartgroup[":weight"], :length => jsonpartgroup[":length"], :category => Category.find(jsoncategory["id"])})
+				end
+				part = Part.create({:id => jsonpart["id"], :part_group => PartGroup.find(jsonpartgroup["id"]), :color1 => jsonpart["color1"], :color2 => jsonpart["color2"], :color3 => jsonpart["color3"], :language => jsonpart["language"], :sfpartsid => jsonpart["sfpartsid"], :remarks => jsonpart["remarks"], :ftdb30TicketNumber => jsonpart["ftdb30TicketNumber"]})
+				jsonpart["hist_numbers"].each do |jsonhistnumber|
+					histnumber = part.hist_numbers.build({number: jsonhistnumber["number"], year: jsonhistnumber["year"]})
+					histnumber.save!(validate: false)
+				end
+
+				URI.open("https://ft-datenbank.de/parts/#{jsonpart['id']}/attachments", "accept" => "application/json") do |f|
+					jsonattachments = JSON.parse(f.readlines().join(""))
+					jsonattachments.each do |jsonattachment|
+						attachment = part.attachments.build
+						attachment.update(title: jsonattachment["title"])
+						img = URI("https://ft-datenbank.de" + jsonattachment["path"]).open
+						attachment.file.attach(io: img, filename: File.basename(jsonattachment["path"]))
+						if jsonattachment["image"] == jsonpart["path"]
+							part.image = attachment
+						end
+					end
+				end
+
+				part.save!(validate: false)
+			end
+
+			jsonparts.each do |jsonpart|
+				jsonpartgroup = jsonpart["part_group"]
+				p "Importing Partlist #{jsonpart["id"]} (#{jsonpartgroup["title"]})..."
+				URI.open("https://ft-datenbank.de/parts/#{jsonpart['id']}/partlist", "accept" => "application/json") do |f|
+					jsonpartlist = JSON.parse(f.readlines().join(""))
+					jsonpartlist.each do |jsonentry|
+						entry = PartListEntry.create!({part: Part.find(jsonpart['id']), item: Part.find(jsonentry["id"]), amount: jsonentry["amount"]})
+						#binding.pry
+					end
+				end
+			end
+		end
+
+		ActiveRecord::Base.connection.tables.each do |t|
+			ActiveRecord::Base.connection.reset_sequence!(t, :id)
+		end
+	end
+end
+
