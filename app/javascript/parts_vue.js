@@ -76,11 +76,6 @@ document.addEventListener('DOMContentLoaded', () => {
 		},
 		methods: {
 			fetchData(size, cb) {
-				if (!this.categories) {
-					(async () => {
-						this.categories = await fetchCategories();
-					})();
-				}
 				const url = new URL(window.location.href);
 				url.pathname = "/parts"
 				url.searchParams.append('searchtext', this.lastSearchTerm);
@@ -105,12 +100,18 @@ document.addEventListener('DOMContentLoaded', () => {
 			fetchDataTable() {
 				this.isLoading = true;
 				const searchTerm = this.lastSearchTerm;
-				this.fetchData(undefined, (res, err) => {
-					if (searchTerm === this.lastSearchTerm) {
-						this.isLoading = false;
-						this.data = res;
+				(async () => {
+					if (!this.categories) {
+						this.categories = await fetchCategories();
 					}
-				});
+
+					this.fetchData(undefined, (res, err) => {
+						if (searchTerm === this.lastSearchTerm) {
+							this.isLoading = false;
+							this.data = res;
+						}
+					});
+				})();
 			},
 			isGrouping() {
 				return Object.keys(this.sortOptions).length === 0;
