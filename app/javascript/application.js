@@ -122,7 +122,7 @@ const partlistPartsTemplate = (repo) => {
 	$container.find(".select2-result-repository__title").text(repo.hist_numbers?.map(el => `${el.number || "-"} (${el.year})`).join(", "));
 	const color = repo.color1 ? i18n.t(repo.color1, {scope: "colors"}) : '';
 	$container.find(".select2-result-repository__description").text(repo.part_group.title + ' ' + color);
-	$container.find(".select2-result-repository__cat").append(repo.part_group.category.full_title);
+	$container.find(".select2-result-repository__cat").append(repo.part_group.category.title);
 	$container.find(".select2-result-repository__statistics").append(repo.remarks);
 	return $container;
 };
