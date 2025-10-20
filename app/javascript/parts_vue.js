@@ -185,6 +185,11 @@ document.addEventListener('DOMContentLoaded', () => {
 			formatHistNumbers(histnums) {
 				return formatHistNumbers(histnums);
 			},
+			exportCsv() {
+				this.fetchData(-1, (res, err) => {
+					this.$refs.dt.exportCSV({}, res.content);
+				});
+			},
 		},
 	});
 	app.component('p-datatable', DataTable);
