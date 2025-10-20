@@ -5,7 +5,7 @@
 		filter-display="menu" v-model:filters="pfilters" @filter="onFilterChange($event)"
 		resizable-columns
 		sort-mode="multiple"
-		csv-separator=";"
+		csv-separator=";" :export-function="csvExportFormat"
 		>
 		<template #header>
 			<div class="row">

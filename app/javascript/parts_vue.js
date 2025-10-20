@@ -192,6 +192,14 @@ document.addEventListener('DOMContentLoaded', () => {
 					this.$refs.dt.exportCSV({}, res.content);
 				});
 			},
+			csvExportFormat({data, field}) {
+				switch (field) {
+					case 'hist_numbers':
+						return data.map(el => `${el.number || "-"} (${el.year})`).join(", ");
+					default:
+						return String(data).replace(/"/g, '""')
+				}
+			},
 		},
 	});
 	app.component('p-datatable', DataTable);
