@@ -2,7 +2,10 @@ class CategoriesController < ApplicationController
 	before_action :signed_in_editor?,  only: [:update]
 
 	def index
-		@categories = Category.all
+		@categories = Rails.cache.fetch ["categories", Category.maximum(:updated_at)] do
+			Category.all.to_json
+		end
+		render json: @categories
 	end
 
 	def show
