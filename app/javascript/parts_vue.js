@@ -186,7 +186,9 @@ document.addEventListener('DOMContentLoaded', () => {
 				return formatHistNumbers(histnums);
 			},
 			exportCsv() {
+				this.isLoading = true;
 				this.fetchData(-1, (res, err) => {
+					this.isLoading = false;
 					this.$refs.dt.exportCSV({}, res.content);
 				});
 			},
