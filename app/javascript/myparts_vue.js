@@ -33,8 +33,8 @@ document.addEventListener('DOMContentLoaded', () => {
 					{ label: i18n.t('part.bio'), field: 'bio', type: 'boolean', filterOptions: {enabled: initialFiltersEnabled, filterDropdownItems: [{value: "true", text: i18n.t("true", {scope: "bio"})}, {value: "false", text: i18n.t("false", {scope: "bio"})}]}, hidden: hidden_columns['bio'], formatFn: bio => bio != null ? i18n.t(bio.toString(), {scope: "bio"}) : null },
 					{ label: i18n.t('part.language'), field: 'language', hidden: hidden_columns['language'], formatFn: lang => lang != null ? i18n.t(lang, {scope: "languages"}) : null, filterOptions: {enabled: initialFiltersEnabled, filterDropdownItems: languages.map(lang => ({value: lang, text: i18n.t(lang, {scope: "languages"})})).sort((a, b) => {return a.text.localeCompare(b.text)})} },
 					{ label: i18n.t('part.length'), field: 'part_group.length', type: 'number', hidden: hidden_columns['part_group.length'], formatFn: length => length?.toLocaleString() },
-					{ label: i18n.t('part.articleCounts'), field: 'my_part.count', type: 'number' },
-					{ label: i18n.t('part.mycomment'), field: 'my_part.comment', sortable: false },
+					{ label: i18n.t('part.articleCounts'), field: 'my_part.count', type: 'number', hidden: hidden_columns['my_part.count'] },
+					{ label: i18n.t('part.mycomment'), field: 'my_part.comment', sortable: false, hidden: hidden_columns['my_part.comment'] },
 				],
 				searchOptions: {
 					enabled: true,

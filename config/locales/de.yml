@@ -62,6 +62,9 @@ de:
     bio: 'Bio'
     category:
       title: 'Kategorie'
+  my_part:
+    count: "Bestand"
+    comment: "Eigener Kommentar"
   bio:
     true: 'Ja'
     false: 'Nein'

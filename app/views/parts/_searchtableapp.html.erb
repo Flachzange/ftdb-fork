@@ -117,12 +117,12 @@
 			</template>
 		</p-column>
 		<% if !@user.nil? %>
-			<p-column v-if="!hidden_columns['articleCounts']" field="my_part.count" header="<%= t("part.articleCounts") %>">
+			<p-column v-if="!hidden_columns['my_part.count']" field="my_part.count" header="<%= t("part.articleCounts") %>">
 				<template #body="props">
 					<input type="number" v-bind:data-id="props.data.id" v-model="props.data.my_part.count" @input="articleCountsChanged" min="-9999" max="9999" title="<%=t('part.articleCountsDesc')%>">
 				</template>
 			</p-column>
-			<p-column v-if="!hidden_columns['mycomment']" field="my_part.comment" header="<%= t("part.mycomment") %>">
+			<p-column v-if="!hidden_columns['my_part.comment']" field="my_part.comment" header="<%= t("part.mycomment") %>">
 				<template #body="props">
 					<textarea class="myComment" v-bind:data-id="props.data.id" v-model="props.data.my_part.comment" @blur="mycommentChanged" style="width:100%;" title="<%=t('part.myCommentDesc')%>">
 					</textarea>
