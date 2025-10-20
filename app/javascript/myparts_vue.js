@@ -137,7 +137,9 @@ document.addEventListener('DOMContentLoaded', () => {
 			onSortChange(params) {
 				this.sortOptions = params[0];
 				this.update_rows();
-				window.localStorage.setItem('parts_sort', JSON.stringify(this.sortOptions));
+				if (this.sortOptions) {
+					window.localStorage.setItem('parts_sort', JSON.stringify(this.sortOptions));
+				}
 			},
 			toggleFilters() {
 				this.filtersEnabled = !this.filtersEnabled;

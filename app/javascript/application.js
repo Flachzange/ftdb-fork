@@ -33,6 +33,11 @@ window.getLocalStorage = (key, defaultValue) => {
 	return defaultValue;
 }
 
+
+if (getLocalStorage("parts_sort", '{"field": "current_number", "type": "none"}') === "undefined") {
+	console.warn("Fixing parts_sort undefined", window.localStorage.removeItem("parts_sort"));
+}
+
 window.getPartListHiddenColums = () => {
 	return {
 		...{
