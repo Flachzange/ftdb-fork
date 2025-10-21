@@ -50,11 +50,9 @@ de:
     search:
       title: "Teilesuche"
       description: "Suche in Name, Artikelnummern und Beschreibungen"
-    articleCounts: "Bestand"
     articleCountsSingle: "Bestand einzeln"
     articleCountsPartlist: "Bestand aus Baukästen"
     articleCountsTotal: "Bestand gesamt"
-    mycomment: "Eigener Kommentar"
     articleCountsDesc: "Anzahl im Bestand"
     myCommentDesc: "z.B. Lagerort"
     sharedGroup: "%{name} (Geteilt für alle Varianten)"

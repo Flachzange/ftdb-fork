@@ -107,7 +107,6 @@
     "new": "Neuer Artikel",
     "new_variant": "Neue Artikelvariante",
     "part": {
-      "articleCounts": "Bestand",
       "articleCountsDesc": "Anzahl im Bestand",
       "articleCountsPartlist": "Bestand aus Baukästen",
       "articleCountsSingle": "Bestand einzeln",
@@ -131,7 +130,6 @@
       "length": "Länge (mm)",
       "links": "Links",
       "myCommentDesc": "z.B. Lagerort",
-      "mycomment": "Eigener Kommentar",
       "one": "Einzelteil",
       "other": "Einzelteile",
       "part_list": "Stückliste",

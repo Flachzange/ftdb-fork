@@ -33,8 +33,8 @@ document.addEventListener('DOMContentLoaded', () => {
 					{ label: i18n.t('part.bio'), field: 'bio', type: 'boolean', filterOptions: {enabled: initialFiltersEnabled, filterDropdownItems: [{value: "true", text: i18n.t("true", {scope: "bio"})}, {value: "false", text: i18n.t("false", {scope: "bio"})}]}, hidden: hidden_columns['bio'], formatFn: bio => bio != null ? i18n.t(bio.toString(), {scope: "bio"}) : null },
 					{ label: i18n.t('part.language'), field: 'language', hidden: hidden_columns['language'], formatFn: lang => lang != null ? i18n.t(lang, {scope: "languages"}) : null, filterOptions: {enabled: initialFiltersEnabled, filterDropdownItems: languages.map(lang => ({value: lang, text: i18n.t(lang, {scope: "languages"})})).sort((a, b) => {return a.text.localeCompare(b.text)})} },
 					{ label: i18n.t('part.length'), field: 'part_group.length', type: 'number', hidden: hidden_columns['part_group.length'], formatFn: length => length?.toLocaleString() },
-					{ label: i18n.t('part.articleCounts'), field: 'my_part.count', type: 'number', hidden: hidden_columns['my_part.count'] },
-					{ label: i18n.t('part.mycomment'), field: 'my_part.comment', sortable: false, hidden: hidden_columns['my_part.comment'] },
+					{ label: i18n.t('my_part.count'), field: 'my_part.count', type: 'number', hidden: hidden_columns['my_part.count'] },
+					{ label: i18n.t('my_part.comment'), field: 'my_part.comment', sortable: false, hidden: hidden_columns['my_part.comment'] },
 				],
 				searchOptions: {
 					enabled: true,
@@ -106,7 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
 						const blob = new Blob([csv], {type: "text/plain;charset=utf-8"});
 						saveAs(blob, "myparts_export.csv");
 					}
-				}, {expandArrayObjects: true, emptyFieldValue: '', keys: ['id', {field: 'current_number', title: 'number'}, {field: 'part_group.title', title: 'title'}, {field: 'part_group.category.full_title', title: 'category'}, 'year', 'color1', 'color2', 'color3', 'language', 'remarks', {field: 'part_group.weight', title: 'weight'}, {field: 'part_group.length', title: 'length'}, {field: 'part_group.remarks', title: 'remarks (Group)'}, {field: 'my_part.count', title: 'count'}]});
+				}, {expandArrayObjects: true, emptyFieldValue: '', delimiter: {field: ';'}, keys: ['id', {field: 'current_number', title: 'number'}, {field: 'part_group.title', title: 'title'}, {field: 'part_group.category.full_title', title: 'category'}, 'year', 'color1', 'color2', 'color3', 'language', 'remarks', {field: 'part_group.weight', title: 'weight'}, {field: 'part_group.length', title: 'length'}, {field: 'part_group.remarks', title: 'remarks (Group)'}, {field: 'my_part.count', title: 'count'}]});
 			},
 			showPartsPopover(id) {
 				showPartsPopover(id);

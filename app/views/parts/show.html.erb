@@ -98,7 +98,7 @@
 						<dd class="col-8">
 							<input id="my_part_total_count" type="number" class="form-control" disabled>
 						</dd>
-						<label for="mycomment" class="form-label"><%= t("part.mycomment") %></label>
+						<label for="mycomment" class="form-label"><%= t("my_part.comment") %></label>
 						<textarea class="form-control myComment" id="mycomment" v-bind:data-id="<%=@part.id%>" @blur="mycommentChanged"><%=my_part&.comment%></textarea>
 					<% end %>
 				</div>

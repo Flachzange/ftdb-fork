@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
 						const blob = new Blob([csv], {type: "text/plain;charset=utf-8"});
 						saveAs(blob, filename);
 					}
-				}, {expandArrayObjects: true, emptyFieldValue: ''});
+				}, {expandArrayObjects: true, emptyFieldValue: '', delimiter: {field: ';'}});
 			},
 			downloadPartListCsv() {
 				this.downloadCsv(this.part_list_rows, `partlist_${document.getElementById('app').dataset.parttitle}_export.csv`);
