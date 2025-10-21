@@ -61,6 +61,14 @@ window.getPartListHiddenColums = () => {
 	};
 }
 
+{
+	// cleanup old entry names
+	const hidden_columns = getPartListHiddenColums();
+	delete hidden_columns["articleCounts"];
+	delete hidden_columns["mycomment"];
+	window.localStorage.setItem('parts_hidden_columns', JSON.stringify(hidden_columns));
+}
+
 let partsPopoverShow = false;
 let partsPopoverContent;
 let partsPopoverTitle;
