@@ -118,7 +118,7 @@ de:
   movegroup: "%{title} in andere Artikelgruppe verschieben"
   group: "Artikelgruppe"
   new: "Neuer Artikel"
-  new_variant: "Neue Artikelvariante"
+  new_variant: "Neue Variante von diesem Artikel"
   provider_search_link: "%{name} bei %{provider}"
   save: "Speichern"
   cancel: "Abbrechen"
@@ -137,7 +137,7 @@ de:
       color_gap2: "Bitte zuerst Zweitfarbe setzen"
       hist_num_uniqueness: "Es gibt bereits diese Artikelnummer/Jahr Kombination"
       taken: "Ist bereits vorhanden"
-      takenVariant: "Artikelvariante ist bereits vorhanden"
+      takenVariant: "Variante ist in dieser Artikelgruppe bereits vorhanden"
       part_list_year: "Erscheinungsjahr Einzelteil vor Kasten"
   flash:
     update: "%{name} wurde erfolgreich gespeichert."

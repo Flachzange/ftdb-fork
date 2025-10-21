@@ -65,7 +65,7 @@
         "part_list_year": "Erscheinungsjahr Einzelteil vor Kasten",
         "required": "erforderlich",
         "taken": "Ist bereits vorhanden",
-        "takenVariant": "Artikelvariante ist bereits vorhanden"
+        "takenVariant": "Variante ist in dieser Artikelgruppe bereits vorhanden"
       }
     },
     "existsGroupTitle": "Hinweis: Es existiert bereits eine Artikelgruppe mit dem Namen %{title}",
@@ -105,7 +105,7 @@
       "myparts": "Meine Teile"
     },
     "new": "Neuer Artikel",
-    "new_variant": "Neue Artikelvariante",
+    "new_variant": "Neue Variante von diesem Artikel",
     "part": {
       "articleCountsDesc": "Anzahl im Bestand",
       "articleCountsPartlist": "Bestand aus Baukästen",
