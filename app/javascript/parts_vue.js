@@ -196,6 +196,10 @@ document.addEventListener('DOMContentLoaded', () => {
 				switch (field) {
 					case 'hist_numbers':
 						return data.map(el => `${el.number || "-"} (${el.year})`).join(", ");
+					case 'image':
+						const url = new URL(window.location.href);
+						url.pathname = data;
+						return url.href;
 					default:
 						return String(data).replace(/"/g, '""')
 				}
