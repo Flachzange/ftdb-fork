@@ -48,7 +48,7 @@ namespace :db do
 						attachment.update(title: jsonattachment["title"])
 						img = URI("https://ft-datenbank.de" + jsonattachment["path"]).open
 						attachment.file.attach(io: img, filename: File.basename(jsonattachment["path"]))
-						if jsonattachment["image"] == jsonpart["path"]
+						if jsonattachment["path"] == jsonpart["image"]
 							part.image = attachment
 						end
 					end
