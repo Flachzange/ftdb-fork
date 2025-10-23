@@ -335,7 +335,7 @@ DEPENDENCIES
   jsbundling-rails
   jwt
   listen
-  pg
+  pg (~> 1.5)
   puma
   rack-mini-profiler
   rails (~> 7.2)

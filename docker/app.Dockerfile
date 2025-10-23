@@ -5,7 +5,7 @@ ENV SECRET_KEY_BASE=$SECRET_KEY_BASE
 
 ENV RAILS_ENV=production BUNDLE_APP_CONFIG=/srv/app/.bundle
 
-RUN apk add --no-cache build-base libpq-dev imagemagick-libs vips tzdata gcompat
+RUN apk add --no-cache build-base libpq-dev imagemagick-libs vips tzdata
 
 WORKDIR /srv/app
 
