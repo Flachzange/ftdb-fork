@@ -21,7 +21,15 @@
 require "test_helper"
 
 class PartTest < ActiveSupport::TestCase
-  # test "the truth" do
-  #   assert true
-  # end
+	test "title" do
+		assert_equal "Aluprofil 300", Part.create({part_group_attributes: {title: "Aluprofil 300"}}).title
+		assert_equal "Start 100 (30141, 1981)", Part.create({part_group_attributes: {title: "Start 100"}, hist_numbers_attributes: [{number: "30141", year: 1981}]}).title
+		assert_equal "Baustein 30 schwarz", Part.create({part_group_attributes: {title: "Baustein 30"}, color1: :black}).title
+		assert_equal "Baustein 30 schwarz (32879, 1989)", Part.create({part_group_attributes: {title: "Baustein 30"}, color1: :black, hist_numbers_attributes: [{number: "32879", year: 1989}]}).title
+		assert_equal "Figur weiß/blau/schwarz (191509, 2022)", Part.create({part_group_attributes: {title: "Figur"}, color1: :white, color2: :blue, color3: :black, hist_numbers_attributes: [{number: "191509", year: 2022}]}).title
+		assert_equal "Computing Experimental IBM deutsch (39510, 1989)", Part.create({part_group_attributes: {title: "Computing Experimental IBM"}, language: :de, hist_numbers_attributes: [{number: "39510", year: 1989}]}).title
+		assert_equal "Baustein 5 grün bio (189524, 2022)", Part.create({part_group_attributes: {title: "Baustein 5"}, color1: :green, bio: true, hist_numbers_attributes: [{number: "189524", year: 2022}]}).title
+		assert_equal "Poster Profi (2008)", Part.create({part_group_attributes: {title: "Poster Profi"}, hist_numbers_attributes: [{year: 2008}]}).title
+		assert_equal "Poster Profi (2008)", Part.create({part_group_attributes: {title: "Poster Profi"}, hist_numbers_attributes: [{number: "", year: 2008}]}).title
+	end
 end

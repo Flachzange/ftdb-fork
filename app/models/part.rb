@@ -112,7 +112,7 @@ class Part < ApplicationRecord
 		ret += " #{colors.map { |color| I18n.t(color, scope: "colors")}.join('/') }" if !colors.blank?
 		ret += " #{I18n.t(language, scope: "languages")}" if !language.blank?
 		ret += " #{I18n.t("bio", scope: "part")}".downcase if bio
-		ret += " (#{current_number})" if !current_number.blank?
+		ret += " (#{[current_number.presence, year].compact.join(", ")})" if !current_number.blank? or !year.blank?
 		return ret
 	end
 
