@@ -14,6 +14,7 @@ import InputText from 'primevue/inputtext';
 import Button from 'primevue/button';
 import Select from 'primevue/select';
 import MultiSelect from 'primevue/multiselect';
+import { FilterMatchMode } from '@primevue/core/api';
 import { definePreset } from '@primeuix/themes';
 import 'primeicons/primeicons.css'
 
@@ -22,27 +23,30 @@ document.addEventListener('DOMContentLoaded', () => {
 		data() {
 			const url = new URL(window.location);
 			const rowsPerPage = parseInt(getLocalStorage('parts_row_num', '20'));
+			const app = document.getElementById('app');
 			return {
 				data: {content: [], totalElements: 0},
 				pageOptions: {currentPage: 1, currentPerPage: rowsPerPage},
 				sortOptions: JSON.parse(getLocalStorage("parts_sort", '[{"field": "year", "type": "asc"}]')),
-				pfilters: {
-					'part_group.title': {value: null},
-					'current_number': {value: null},
-					'remarks': {value: null},
-					'part_group.remarks': {value: null},
-					'colors': {value: null},
-					'bio': {value: null},
-					'language': {value: null},
+				filters: {
+					'global': {value: null, matchMode: FilterMatchMode.CONTAINS},
+					'part_group.title': {value: null, matchMode: FilterMatchMode.CONTAINS},
+					'current_number': {value: null, matchMode: FilterMatchMode.CONTAINS},
+					'remarks': {value: null, matchMode: FilterMatchMode.CONTAINS},
+					'part_group.remarks': {value: null, matchMode: FilterMatchMode.CONTAINS},
+					'colors': {value: null, matchMode: FilterMatchMode.EQUALS},
+					'bio': {value: null, matchMode: FilterMatchMode.EQUALS},
+					'language': {value: null, matchMode: FilterMatchMode.EQUALS},
 				},
 				isLoading: true,
 				lastSearchTerm: url.searchParams.get("keyword") || url.searchParams.get("fulltext")?.replace(/["]+/g, '') || "",
-				category: parseInt(document.getElementById('app').dataset.category) || undefined,
+				category: parseInt(app.dataset.category) || undefined,
 				myCommentOptions: [...document.querySelectorAll("#myCommentOptions option")].map(opt => opt.value),
 				hidden_columns: getPartListHiddenColums(),
-				colors: JSON.parse(document.getElementById('app').dataset.colors),
-				languages: JSON.parse(document.getElementById('app').dataset.languages),
+				colors: JSON.parse(app.dataset.colors),
+				languages: JSON.parse(app.dataset.languages),
 				tableHeight: `${window.innerHeight}px`,
+				urlpath: app.dataset.urlpath,
 			}
 		},
 		mounted() {
@@ -54,8 +58,8 @@ document.addEventListener('DOMContentLoaded', () => {
 				this.sortOptions = [{field: "year", type: "desc"}];
 			}
 			// reset filters on start
-			Object.keys(this.pfilters).forEach(key => {
-				this.pfilters[key].value = null;
+			Object.keys(this.filters).forEach(key => {
+				this.filters[key].value = null;
 			});
 			this.$refs.dt.d_first = 0;
 			this.updateCatLinks();
@@ -105,12 +109,22 @@ document.addEventListener('DOMContentLoaded', () => {
 						this.categories = await fetchCategories();
 					}
 
-					this.fetchData(undefined, (res, err) => {
-						if (searchTerm === this.lastSearchTerm) {
+					if (this.urlpath) {
+						const url = new URL(window.location.href);
+						url.pathname = this.urlpath;
+						fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
+							this.data.content = data;
+							this.data.totalElements = data.length;
 							this.isLoading = false;
-							this.data = res;
-						}
-					});
+						});
+					} else {
+						this.fetchData(undefined, (res, err) => {
+							if (searchTerm === this.lastSearchTerm) {
+								this.isLoading = false;
+								this.data = res;
+							}
+						});
+					}
 				})();
 			},
 			isGrouping() {
@@ -127,7 +141,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				this.fetchDataTable();
 			},
 			getFilters() {
-				return Object.entries(this.pfilters).reduce((acc, entry) => {
+				return Object.entries(this.filters).reduce((acc, entry) => {
 					if (entry[1].value) {
 						acc[entry[0]] = entry[1].value;
 					}
@@ -186,11 +200,15 @@ document.addEventListener('DOMContentLoaded', () => {
 				return formatHistNumbers(histnums);
 			},
 			exportCsv() {
-				this.isLoading = true;
-				this.fetchData(-1, (res, err) => {
-					this.isLoading = false;
-					this.$refs.dt.exportCSV({}, res.content);
-				});
+				if (this.urlpath) {
+					this.$refs.dt.exportCSV();
+				} else {
+					this.isLoading = true;
+					this.fetchData(-1, (res, err) => {
+						this.isLoading = false;
+						this.$refs.dt.exportCSV({}, res.content);
+					});
+				}
 			},
 			csvExportFormat({data, field}) {
 				switch (field) {

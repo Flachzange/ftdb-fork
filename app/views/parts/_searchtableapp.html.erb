@@ -1,8 +1,11 @@
-<div v-cloak id="app" data-category="<%= category&.id %>" data-colors="<%=Part::COLORS.to_json%>" data-languages="<%=Part::LANGUAGES.to_json%>">
-	<p-datatable ref="dt" lazy :value="data.content" striped-rows removable-sort :sort-field="sortOptions.field" :sort-order="sortOptions.type == 'desc' ? 1 : -1" scrollable :scroll-height="tableHeight" state-key="dt-searchtable" state-storage="local" reorderable-columns="true" paginator :rows="pageOptions.currentPerPage" :rows-per-page-options="[10, 20, 50, 100]" :loading="isLoading" :total-records="data.totalElements" @page="onPageChange($event)" @sort="onSortChange($event)" :row-group-mode="isGrouping() ? 'subheader' : undefined" :group-rows-by="isGrouping() ? 'part_group.category.full_title' : undefined"
+<div v-cloak id="app" data-category="<%= category&.id %>" data-colors="<%=Part::COLORS.to_json%>" data-languages="<%=Part::LANGUAGES.to_json%>" data-urlpath="<%=urlpath if defined? urlpath %>">
+	<p-datatable ref="dt" :value="data.content" striped-rows removable-sort :sort-field="sortOptions.field" :sort-order="sortOptions.type == 'desc' ? 1 : -1" scrollable :scroll-height="tableHeight" state-key="dt-searchtable" state-storage="local" reorderable-columns="true" paginator :rows="pageOptions.currentPerPage" :rows-per-page-options="[10, 20, 50, 100]" :loading="isLoading" :total-records="data.totalElements" :row-group-mode="isGrouping() ? 'subheader' : undefined" :group-rows-by="isGrouping() ? 'part_group.category.full_title' : undefined"
+		<%= "lazy" if serverside %>
+		<%= "@page=onPageChange($event) @sort=onSortChange($event)" if serverside %>
 		paginator-template="RowsPerPageDropdown FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
 		current-page-report-template="({currentPage} of {totalPages})"
-		filter-display="menu" v-model:filters="pfilters" @filter="onFilterChange($event)"
+		filter-display="menu" v-model:filters="filters"
+		<%= '@filter=onFilterChange($event)' if serverside %>
 		resizable-columns
 		sort-mode="multiple"
 		csv-separator=";" :export-function="csvExportFormat"
@@ -12,7 +15,7 @@
 				<div class="col-lg-10">
 					<p-iconfield>
 						<p-inputicon class="pi pi-search"></p-inputicon>
-						<p-inputtext v-model="lastSearchTerm" placeholder="<%= t('part.search.description') %>" title="&quot;Baustein 30&quot; -Bohrung schwarz" fluid autofocus></p-inputtext>
+						<p-inputtext v-model="<%= serverside ? "lastSearchTerm" : "filters['global'].value".html_safe %>" placeholder="<%= t('part.search.description') %>" title="&quot;Baustein 30&quot; -Bohrung schwarz" fluid autofocus></p-inputtext>
 					</p-iconfield>
 				</div>
 				<div class="col-lg-2 text-end">
@@ -119,7 +122,11 @@
 		<% if !@user.nil? %>
 			<p-column v-if="!hidden_columns['my_part.count']" field="my_part.count" header="<%= t("my_part.count") %>">
 				<template #body="props">
-					<input type="number" v-bind:data-id="props.data.id" v-model="props.data.my_part.count" @input="articleCountsChanged" min="-9999" max="9999" title="<%=t('part.articleCountsDesc')%>">
+					<% if not defined?(editCount) or editCount %>
+						<input type="number" v-bind:data-id="props.data.id" v-model="props.data.my_part.count" @input="articleCountsChanged" min="-9999" max="9999" title="<%=t('part.articleCountsDesc')%>">
+					<% else %>
+						{{props.data.my_part.count?.toLocaleString()}}
+					<% end %>
 				</template>
 			</p-column>
 			<p-column v-if="!hidden_columns['my_part.comment']" field="my_part.comment" header="<%= t("my_part.comment") %>">

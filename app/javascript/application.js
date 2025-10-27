@@ -37,6 +37,11 @@ window.getLocalStorage = (key, defaultValue) => {
 if (getLocalStorage("parts_sort", '{"field": "current_number", "type": "none"}') === "undefined") {
 	console.warn("Fixing parts_sort undefined", window.localStorage.removeItem("parts_sort"));
 }
+const searchtable = getLocalStorage("dt-searchtable")
+if (searchtable && !JSON.parse(searchtable)["filters"]["global"]) {
+	console.warn("resetting dt-searchtable");
+	window.localStorage.removeItem("dt-searchtable")
+}
 
 window.getPartListHiddenColums = () => {
 	return {
