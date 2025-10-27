@@ -62,4 +62,26 @@ class PartsControllerTest < ActionDispatch::IntegrationTest
 		assert_equal 1, body["content"].size
 		assert_equal "Baustein 30", body["content"][0]["part_group"]["title"]
 	end
+
+	test "get index sort" do
+		cat = Category.create!({title: "Testcategory"})
+		Part.create!({part_group_attributes: {title: "Baustein 30", category: cat}, color1: :grey, hist_numbers_attributes: [{number: "31003", year: 1996}]})
+		Part.create!({part_group_attributes: {title: "Start 100", category: cat}, hist_numbers_attributes: [{number: "30141", year: 1981}]})
+
+		get parts_url, params: {sortBy: "current_number", sortAsc: "true"}, as: :json
+		assert_response :success
+		assert_equal "application/json", @response.media_type
+		body = JSON.parse(@response.body)
+		assert_equal 2, body["content"].size
+		assert_equal "Start 100", body["content"][0]["part_group"]["title"]
+		assert_equal "Baustein 30", body["content"][1]["part_group"]["title"]
+
+		get parts_url, params: {sortBy: "current_number", sortAsc: "false"}, as: :json
+		assert_response :success
+		assert_equal "application/json", @response.media_type
+		body = JSON.parse(@response.body)
+		assert_equal 2, body["content"].size
+		assert_equal "Baustein 30", body["content"][0]["part_group"]["title"]
+		assert_equal "Start 100", body["content"][1]["part_group"]["title"]
+	end
 end
