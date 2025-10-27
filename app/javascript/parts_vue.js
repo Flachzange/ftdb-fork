@@ -37,6 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
 					'colors': {value: null, matchMode: FilterMatchMode.EQUALS},
 					'bio': {value: null, matchMode: FilterMatchMode.EQUALS},
 					'language': {value: null, matchMode: FilterMatchMode.EQUALS},
+					'my_part.comment': {value: null, matchMode: FilterMatchMode.CONTAINS},
 				},
 				isLoading: true,
 				lastSearchTerm: url.searchParams.get("keyword") || url.searchParams.get("fulltext")?.replace(/["]+/g, '') || "",
