@@ -1,7 +1,7 @@
 <div v-cloak id="app" data-category="<%= category&.id %>" data-colors="<%=Part::COLORS.to_json%>" data-languages="<%=Part::LANGUAGES.to_json%>" data-urlpath="<%=urlpath if defined? urlpath %>">
-	<p-datatable ref="dt" :value="data.content" striped-rows removable-sort :sort-field="sortOptions.field" :sort-order="sortOptions.type == 'desc' ? 1 : -1" scrollable :scroll-height="tableHeight" state-key="dt-searchtable" state-storage="local" reorderable-columns="true" paginator :rows="pageOptions.currentPerPage" :rows-per-page-options="[10, 20, 50, 100]" :loading="isLoading" :total-records="data.totalElements" :row-group-mode="isGrouping() ? 'subheader' : undefined" :group-rows-by="isGrouping() ? 'part_group.category.full_title' : undefined"
+	<p-datatable ref="dt" :value="data.content" striped-rows removable-sort :sort-field="sortOptions.field" :sort-order="sortOptions.type == 'desc' ? 1 : -1" scrollable :scroll-height="tableHeight" state-key="dt-searchtable" state-storage="local" reorderable-columns="true" paginator :rows="pageOptions.currentPerPage" :rows-per-page-options="[10, 20, 50, 100]" :loading="isLoading" :total-records="data.totalElements" :row-group-mode="isGrouping() ? 'subheader' : undefined" :group-rows-by="isGrouping() ? 'part_group.category.full_title' : undefined" @sort="onSortChange($event, <%= serverside ? true : false %>)"
 		<%= "lazy" if serverside %>
-		<%= "@page=onPageChange($event) @sort=onSortChange($event)" if serverside %>
+		<%= "@page=onPageChange($event)" if serverside %>
 		paginator-template="RowsPerPageDropdown FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
 		current-page-report-template="({currentPage} of {totalPages})"
 		filter-display="menu" v-model:filters="filters"

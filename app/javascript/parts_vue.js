@@ -113,6 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
 						const url = new URL(window.location.href);
 						url.pathname = this.urlpath;
 						fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
+							data.forEach(part => part.part_group.category.full_title = this.categories[part.part_group.category.id].full_title);
 							this.data.content = data;
 							this.data.totalElements = data.length;
 							this.isLoading = false;
@@ -151,9 +152,11 @@ document.addEventListener('DOMContentLoaded', () => {
 			onFilterChange(params) {
 				this.fetchDataTable();
 			},
-			onSortChange(params) {
+			onSortChange(params, fetchData) {
 				this.sortOptions = params.multiSortMeta.map(sort => ({field: sort.field, type: sort.order === 1 ? 'asc' : sort.order === -1 ? 'desc' : undefined}));
-				this.fetchDataTable();
+				if (fetchData) {
+					this.fetchDataTable();
+				}
 				window.localStorage.setItem('parts_sort', JSON.stringify(this.sortOptions));
 			},
 			toggleColumn(event) {
