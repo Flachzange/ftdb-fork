@@ -88,6 +88,22 @@
 				</div>
 
 				<div class="mb-3">
+					<%= grpform.label :width, t('part.sharedGroup', name: t('part.width')), class: "form-label" %><br>
+					<%= grpform.number_field :width, class: "form-control", step: 0.1 %>
+					<% part.errors.full_messages_for('part_group.width').each do |message| %>
+						<div class="text-danger"><%= message %></div>
+					<% end %>
+				</div>
+
+				<div class="mb-3">
+					<%= grpform.label :height, t('part.sharedGroup', name: t('part.height')), class: "form-label" %><br>
+					<%= grpform.number_field :height, class: "form-control", step: 0.1 %>
+					<% part.errors.full_messages_for('part_group.height').each do |message| %>
+						<div class="text-danger"><%= message %></div>
+					<% end %>
+				</div>
+
+				<div class="mb-3">
 					<%= grpform.label :remarks, t('part.sharedGroup', name: t('part.remarks')), class: "form-label" %><br>
 					<%= grpform.text_area :remarks, class: "form-control", title: "Markdown supported" %>
 					<% part.errors.full_messages_for('part_group.remarks').each do |message| %>

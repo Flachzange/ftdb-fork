@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2025_10_05_193047) do
+ActiveRecord::Schema[7.2].define(version: 2025_10_27_183321) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -75,6 +75,8 @@ ActiveRecord::Schema[7.2].define(version: 2025_10_05_193047) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.float "length"
+    t.float "width"
+    t.float "height"
   end
 
   create_table "part_hist_numbers", force: :cascade do |t|

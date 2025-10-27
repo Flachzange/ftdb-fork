@@ -11,6 +11,8 @@
 #  created_at  :datetime         not null
 #  updated_at  :datetime         not null
 #  length      :float
+#  width       :float
+#  height      :float
 #
 require "test_helper"
 

@@ -270,6 +270,10 @@ components:
           type: number
         length:
           type: number
+        width:
+          type: number
+        height:
+          type: number
         category:
           "$ref": "#/components/schemas/category"
       required:

@@ -40,6 +40,8 @@ de:
     colors: "Farbe"
     language: "Sprache"
     length: "Länge (mm)"
+    width: "Breite (mm)"
+    height: "Höhe (mm)"
     weight: "Gewicht (g)"
     variants: "Varianten"
     variants_of: "Varianten %{name}"

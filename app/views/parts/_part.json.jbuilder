@@ -22,6 +22,8 @@ json.part_group do
 	json.remarks part.part_group.remarks
 	json.weight part.part_group.weight
 	json.length part.part_group.length
+	json.width part.part_group.width
+	json.height part.part_group.height
 	json.category do
 		json.partial! 'categories/category', category: part.part_group.category
 	end

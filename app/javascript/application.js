@@ -58,6 +58,8 @@ window.getPartListHiddenColums = () => {
 			'bio': true,
 			'language': true,
 			'part_group.length': true,
+			'part_group.width': true,
+			'part_group.height': true,
 			'my_part.count': false,
 			'my_part.comment': false,
 			'part_group.category.title': true,

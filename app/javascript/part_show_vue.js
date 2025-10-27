@@ -30,6 +30,8 @@ document.addEventListener('DOMContentLoaded', () => {
 				{ label: i18n.t('part.bio'), field: 'bio', type: 'boolean', hidden: hidden_columns['bio'], formatFn: bio => bio != null ? i18n.t(bio.toString(), {scope: "bio"}) : null },
 				{ label: i18n.t('part.language'), field: 'language', hidden: hidden_columns['language'], formatFn: lang => lang != null ? i18n.t(lang, {scope: "languages"}) : null  },
 				{ label: i18n.t('part.length'), field: 'part_group.length', type: 'number', hidden: hidden_columns['part_group.length'], formatFn: length => length?.toLocaleString() },
+				{ label: i18n.t('part.width'), field: 'part_group.width', type: 'number', hidden: hidden_columns['part_group.width'], formatFn: width => width?.toLocaleString() },
+				{ label: i18n.t('part.height'), field: 'part_group.height', type: 'number', hidden: hidden_columns['part_group.height'], formatFn: height => height?.toLocaleString() },
 			];
 			let initialSort = JSON.parse(getLocalStorage("parts_sort", '{"field": "year", "type": "asc"}'));
 			if (Array.isArray(this.sortOptions)) {

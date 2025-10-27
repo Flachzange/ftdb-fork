@@ -119,6 +119,16 @@
 				{{props.data.part_group.length?.toLocaleString()}}
 			</template>
 		</p-column>
+		<p-column sortable v-if="!hidden_columns['part_group.width']" field="part_group.width" header="<%= t("part.width") %>">
+			<template #body="props">
+				{{props.data.part_group.width?.toLocaleString()}}
+			</template>
+		</p-column>
+		<p-column sortable v-if="!hidden_columns['part_group.height']" field="part_group.height" header="<%= t("part.height") %>">
+			<template #body="props">
+				{{props.data.part_group.height?.toLocaleString()}}
+			</template>
+		</p-column>
 		<% if !@user.nil? %>
 			<p-column v-if="!hidden_columns['my_part.count']" field="my_part.count" header="<%= t("my_part.count") %>">
 				<template #body="props">

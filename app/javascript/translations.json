@@ -121,6 +121,7 @@
       "colors": "Farbe",
       "contained": "Enthalten in",
       "current_number": "Aktuelle Nummer",
+      "height": "Höhe (mm)",
       "hist_numbers": {
         "one": "Artikelnummer",
         "other": "Artikelnummern"
@@ -143,6 +144,7 @@
       "variants": "Varianten",
       "variants_of": "Varianten %{name}",
       "weight": "Gewicht (g)",
+      "width": "Breite (mm)",
       "year": "Erscheinungsjahr"
     },
     "part_group": {

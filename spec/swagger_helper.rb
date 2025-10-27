@@ -82,6 +82,8 @@ RSpec.configure do |config|
 							remarks: { type: :string, example: "" },
 							weight: { type: :number },
 							length: { type: :number },
+							width: { type: :number },
+							height: { type: :number },
 							category: { '$ref' => '#/components/schemas/category' }
 						},
 						required: [ 'title' ]
