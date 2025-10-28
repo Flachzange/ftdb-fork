@@ -71,7 +71,7 @@
 					<%= render "item", key: t("part.language"), value: t(@part.language, scope: "languages") %>
 					<%= render "item", key: t("part.year"), value: @part.year.to_s %>
 					<%= render "item", key: t("part.weight"), value: number_to_human(@part.part_group.weight, units: { unit: "g", thousand: "kg" }) %>
-					<%= render "item", key: t("part.dimensions"), value: [@part.part_group.length, @part.part_group.width, @part.part_group.height].compact.map{|f| number_to_human(f)}.join("x") %>
+					<%= render "item", key: t("part.dimensions"), vvalue: "formatDimensions(#{[@part.part_group.length, @part.part_group.width, @part.part_group.height].compact})" %>
 					<% if !@user.nil? %>
 						<% my_part = @user.my_parts.includes(:part).find_by_part_id(@part.id)%>
 						<% my_part_included_count = 0 %>

@@ -186,6 +186,9 @@ document.addEventListener('DOMContentLoaded', () => {
 			formatHistNumbers(histnums) {
 				return formatHistNumbers(histnums);
 			},
+			formatDimensions(dim) {
+				return dim.map(f => f.toLocaleString()).join("x");
+			},
 		},
 	});
 	app.use(VueGoodTablePlugin);
