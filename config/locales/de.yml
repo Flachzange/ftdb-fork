@@ -42,6 +42,7 @@ de:
     length: "Länge (mm)"
     width: "Breite (mm)"
     height: "Höhe (mm)"
+    dimensions: "Abmessungen (mm)"
     weight: "Gewicht (g)"
     variants: "Varianten"
     variants_of: "Varianten %{name}"
