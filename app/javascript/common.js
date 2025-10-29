@@ -1,23 +1,8 @@
-import Aura from '@primeuix/themes/aura';
-import { definePreset } from '@primeuix/themes';
-
-export const Presetftdb = definePreset(Aura, {
-	semantic: {
-		colorScheme: {
-			light: {
-				primary: {
-					color: '#0071bc',
-					//inverseColor: '#ed1c24',
-					hoverColor: '{blue.500}',
-					activeColor: '#0000ff'
-				},
-				highlight: {
-					background: '{blue.50}',
-					//focusBackground: '#0000ff',
-					color: '{blue.950}',
-					//focusColor: '#ffffff'
-				}
-			}
-		}
-	}
-});
+export const formatHistNumbers = (histnums) => {
+	return histnums?.sort((a,b) => a.year-b.year).map((hn, i, hns) => {
+		const until = i < hns.length-1 ? hns[i+1].year-1 : undefined;
+		const lastIsEmpty = i === hns.length-1 && (!hn.number || hn.number === '-');
+		if (lastIsEmpty) return null;
+		return `${hn.number || "-"} (${hn.year}${until && until !== hn.year ? ('-' + until) : ''})`;
+	}).filter(hn => hn != null).join(",\n");
+};

@@ -6,7 +6,8 @@ import FileSaver from 'file-saver';
 import { marked } from 'marked';
 import PrimeVue from 'primevue/config'
 import SearchTable from './searchtablecomponent.vue'
-import {Presetftdb} from './common.js'
+import {Presetftdb} from './theme.js'
+import {formatHistNumbers} from './common.js'
 
 document.addEventListener('DOMContentLoaded', () => {
 	const app = createApp({

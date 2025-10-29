@@ -95,6 +95,7 @@ class PartsController < ApplicationController
 				params[:sortBy] = "id" if params[:sortBy].blank?
 				params[:sortBy].split(",").each_with_index do |sortBy, i|
 					sortBy = case sortBy
+						when "amount" then next
 						when "remarks" then "parts.remarks"
 						when "year" then "parts.year"
 						when "changedate" then "parts.updated_at"

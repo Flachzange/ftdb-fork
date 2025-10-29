@@ -10,7 +10,8 @@ import Select from 'primevue/select';
 import MultiSelect from 'primevue/multiselect';
 import { FilterMatchMode } from '@primevue/core/api';
 import { marked } from 'marked';
-import 'primeicons/primeicons.css'
+import { formatHistNumbers } from './common.js';
+import 'primeicons/primeicons.css';
 
 export default {
 	components: {
@@ -201,9 +202,6 @@ export default {
 		formatMarkdown(s) {
 			return s ? marked.parse(s) : s;
 		},
-		formatHistNumbers(histnums) {
-			return formatHistNumbers(histnums);
-		},
 		exportCsv() {
 			if (!this.serverside) {
 				this.$refs.dt.exportCSV();
@@ -232,7 +230,7 @@ export default {
 </script>
 
 <template>
-	<DataTable ref="dt" :value="data.content" striped-rows removable-sort :sort-field="sortOptions.field" :sort-order="sortOptions.type == 'desc' ? 1 : -1" scrollable state-key="dt-searchtable" state-storage="local" reorderable-columns="true" paginator :rows="pageOptions.currentPerPage" :rows-per-page-options="[10, 20, 50, 100]" :loading="isLoading" :total-records="data.totalElements" :row-group-mode="isGrouping() ? 'subheader' : undefined" :group-rows-by="isGrouping() ? 'part_group.category.full_title' : undefined" @sort="onSortChange($event, serverside ? true : false)"
+	<DataTable ref="dt" :value="data.content" striped-rows removable-sort :sort-field="sortOptions.field" :sort-order="sortOptions.type == 'desc' ? 1 : -1" scrollable :scroll-height="tableHeight" state-key="dt-searchtable" state-storage="local" reorderable-columns="true" paginator :rows="pageOptions.currentPerPage" :rows-per-page-options="[10, 20, 50, 100]" :loading="isLoading" :total-records="data.totalElements" :row-group-mode="isGrouping() ? 'subheader' : undefined" :group-rows-by="isGrouping() ? 'part_group.category.full_title' : undefined" @sort="onSortChange($event, serverside ? true : false)"
 		:lazy="serverside"
 		@page="serverside && onPageChange($event)"
 		paginator-template="RowsPerPageDropdown FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
