@@ -191,7 +191,7 @@
 								</button>
 							</h2>
 							<div id="collapseVariants" class="accordion-collapse collapse show" aria-labelledby="headingVariants" data-bs-parent="#accordionPartsShow">
-								<search-table ref="variantstable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath=<%="/parts/#{@part.id}/variants"%> :serverside="false"/>
+								<search-table ref="variantstable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath=<%="/parts/#{@part.id}/variants"%> :serverside="false" state-key="dt-variantstable"/>
 							</div>
 						</div>
 					</div>
@@ -203,7 +203,7 @@
 								</button>
 							</h2>
 							<div id="collapseContained" class="accordion-collapse collapse" aria-labelledby="headingContained" data-bs-parent="#accordionPartsShow">
-								<search-table ref="containedtable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath=<%="/parts/#{@part.id}/contained"%> :serverside="false" :has_amount="true"/>
+								<search-table ref="containedtable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath=<%="/parts/#{@part.id}/contained"%> :serverside="false" :has_amount="true" state-key="dt-containedtable"/>
 							</div>
 						</div>
 					</div>

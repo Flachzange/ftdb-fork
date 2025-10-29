@@ -26,6 +26,7 @@ export default {
 		'has_user': {type: Boolean, default: false},
 		'edit_count': {type: Boolean, default: true},
 		'has_amount': {type: Boolean, default: false},
+		'stateKey': {type: String, default: "dt-searchtable"},
 	},
 	data() {
 		const url = new URL(window.location);
@@ -49,7 +50,6 @@ export default {
 			lastSearchTerm: url.searchParams.get("keyword") || url.searchParams.get("fulltext")?.replace(/["]+/g, '') || "",
 			myCommentOptions: [...document.querySelectorAll("#myCommentOptions option")].map(opt => opt.value),
 			hidden_columns: getPartListHiddenColums(),
-			tableHeight: `${window.innerHeight}px`,
 		}
 	},
 	mounted() {
@@ -67,7 +67,6 @@ export default {
 		this.$refs.dt.d_first = 0;
 		this.updateCatLinks();
 		this.fetchDataTable();
-		window.addEventListener("resize", () => this.tableHeight = `${window.innerHeight}px`);
 	},
 	updated() {
 		$(".myComment").autocomplete({
@@ -230,7 +229,7 @@ export default {
 </script>
 
 <template>
-	<DataTable ref="dt" :value="data.content" striped-rows removable-sort :sort-field="sortOptions.field" :sort-order="sortOptions.type == 'desc' ? 1 : -1" scrollable :scroll-height="tableHeight" state-key="dt-searchtable" state-storage="local" reorderable-columns="true" paginator :rows="pageOptions.currentPerPage" :rows-per-page-options="[10, 20, 50, 100]" :loading="isLoading" :total-records="data.totalElements" :row-group-mode="isGrouping() ? 'subheader' : undefined" :group-rows-by="isGrouping() ? 'part_group.category.full_title' : undefined" @sort="onSortChange($event, serverside ? true : false)"
+	<DataTable ref="dt" :value="data.content" striped-rows removable-sort :sort-field="sortOptions.field" :sort-order="sortOptions.type == 'desc' ? 1 : -1" scrollable scroll-height="90vh" :state-key="stateKey" state-storage="local" reorderable-columns="true" paginator :rows="pageOptions.currentPerPage" :rows-per-page-options="[10, 20, 50, 100]" :loading="isLoading" :total-records="data.totalElements" :row-group-mode="isGrouping() ? 'subheader' : undefined" :group-rows-by="isGrouping() ? 'part_group.category.full_title' : undefined" @sort="onSortChange($event, serverside ? true : false)"
 		:lazy="serverside"
 		@page="serverside && onPageChange($event)"
 		paginator-template="RowsPerPageDropdown FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
@@ -269,19 +268,19 @@ export default {
 				{{ props.data.part_group.category.full_title }}
 			</a>
 		</template>
-		<Column sortable v-if="has_amount" field="amount" :header="t('part_list_entry.amount')">
+		<Column sortable v-if="has_amount" field="amount" :header="t('part_list_entry.amount')" style="min-width: 10vw;">
 			<template #body="props">
 				{{props.data.amount?.toLocaleString()}}
 			</template>
 		</Column>
-		<Column field="image" :header="t('part.image')">
+		<Column field="image" :header="t('part.image')" style="min-width: 10vw;">
 			<template #body="props">
 				<a :href='props.data.ftdb30TicketNumber ? "/ft-article/" + props.data.ftdb30TicketNumber : "/parts/" + props.data.id'>
 					<img :src="props.data.image" v-if="props.data.image" style="max-width: 100%; max-height: 96px;" alt="image of part"/>
 				</a>
 			</template>
 		</Column>
-		<Column sortable field="part_group.title" :show-filter-match-modes="false" :header="t('part.title')">
+		<Column sortable field="part_group.title" :show-filter-match-modes="false" :header="t('part.title')" style="min-width: 10vw;">
 			<template #body="props">
 				<a :href='props.data.ftdb30TicketNumber ? "/ft-article/" + props.data.ftdb30TicketNumber : "/parts/" + props.data.id' @mouseover='showPartsPopover(props.data.id)' @mouseleave='hidePartsPopover()' title="t('titlehelp')">
 					{{props.data.part_group.title}}
@@ -291,18 +290,18 @@ export default {
 			    <InputText v-model="filterModel.value" type="text" :placeholder="t('filter') + ' ' + t('part.title')"></InputText>
 			</template>
 		</Column>
-		<Column sortable v-if="!hidden_columns['current_number']" :show-filter-match-modes="false" field="current_number" :header="t('part.current_number')">
+		<Column sortable v-if="!hidden_columns['current_number']" :show-filter-match-modes="false" field="current_number" :header="t('part.current_number')" style="min-width: 10vw;">
 			<template #filter="{ filterModel }">
 			    <InputText v-model="filterModel.value" type="text" :placeholder="t('filter') + ' ' + t('part.current_number')"></InputText>
 			</template>
 		</Column>
-		<Column v-if="!hidden_columns['hist_numbers']" field="hist_numbers" :header="t('part.hist_numbers', {count: 2})">
+		<Column v-if="!hidden_columns['hist_numbers']" field="hist_numbers" :header="t('part.hist_numbers', {count: 2})" style="min-width: 10vw;">
 			<template #body="props">
 				{{ formatHistNumbers(props.data.hist_numbers) }}
 			</template>
 		</Column>
-		<Column sortable v-if="!hidden_columns['year']" field="year" :header="t('part.year')"></Column>
-		<Column sortable v-if="!hidden_columns['remarks']" field="remarks" :show-filter-match-modes="false" :header="t('part.remarks')">
+		<Column sortable v-if="!hidden_columns['year']" field="year" :header="t('part.year')" style="min-width: 10vw;"></Column>
+		<Column sortable v-if="!hidden_columns['remarks']" field="remarks" :show-filter-match-modes="false" :header="t('part.remarks')" style="min-width: 10vw;">
 			<template #body="props">
 				<span v-html="formatMarkdown(props.data.remarks)" class="text-wrap"/>
 			</template>
@@ -310,7 +309,7 @@ export default {
 			    <InputText v-model="filterModel.value" type="text" :placeholder="t('filter') + ' ' + t('part.remarks')"></InputText>
 			</template>
 		</Column>
-		<Column sortable v-if="!hidden_columns['part_group.remarks']" field="part_group.remarks" :show-filter-match-modes="false" :header="t('part_group.remarks')">
+		<Column sortable v-if="!hidden_columns['part_group.remarks']" field="part_group.remarks" :show-filter-match-modes="false" :header="t('part_group.remarks')" style="min-width: 10vw;">
 			<template #body="props">
 				<span v-html="formatMarkdown(props.data.part_group.remarks)" class="text-wrap"/>
 			</template>
@@ -318,12 +317,12 @@ export default {
 			    <InputText v-model="filterModel.value" type="text" :placeholder="t('filter') + ' ' + ('part_group.remarks')"></InputText>
 			</template>
 		</Column>
-		<Column sortable v-if="!hidden_columns['part_group.weight']" field="part_group.weight" :header="t('part.weight')">
+		<Column sortable v-if="!hidden_columns['part_group.weight']" field="part_group.weight" :header="t('part.weight')" style="min-width: 10vw;">
 			<template #body="props">
 				{{props.data.part_group.weight?.toLocaleString()}}
 			</template>
 		</Column>
-		<Column v-if="!hidden_columns['colors']" field="colors" :show-filter-match-modes="false" :header="t('part.colors')">
+		<Column v-if="!hidden_columns['colors']" field="colors" :show-filter-match-modes="false" :header="t('part.colors')" style="min-width: 10vw;">
 			<template #body="props">
 				<div v-for="color in props.data.colors">
 					<span class="badge rounded-pill" :style='"background-color: " + getColorBg(color) + " !important; color: " + getColorFg(color) + " !important;"'>
@@ -335,7 +334,7 @@ export default {
 				<Select v-model="filterModel.value" :options='colors.map(color => ({value: color, text: t(color, {scope: "colors"})})).sort((a, b) => {return a.text.localeCompare(b.text)})' option-label="text" option-value="value" :placeholder="t('filter') + ' ' + t('part.colors')" show-clear></Select>
 			</template>
 		</Column>
-		<Column sortable v-if="!hidden_columns['bio']" field="bio" :show-filter-match-modes="false" :header="t('part.bio')">
+		<Column sortable v-if="!hidden_columns['bio']" field="bio" :show-filter-match-modes="false" :header="t('part.bio')" style="min-width: 10vw;">
 			<template #body="props">
 				{{ props.data.bio != null ? t(props.data.bio.toString(), {scope: "bio"}) : null }}
 			</template>
@@ -343,7 +342,7 @@ export default {
 				<Select v-model="filterModel.value" :options='[{value: "true", text: t("true", {scope: "bio"})}, {value: "false", text: t("false", {scope: "bio"})}]' option-label="text" option-value="value" :placeholder="t('filter') + ' ' + t('part.bio')" show-clear></Select>
 			</template>
 		</Column>
-		<Column sortable v-if="!hidden_columns['language']" field="language" :show-filter-match-modes="false" :header="t('part.language')">
+		<Column sortable v-if="!hidden_columns['language']" field="language" :show-filter-match-modes="false" :header="t('part.language')" style="min-width: 10vw;">
 			<template #body="props">
 				{{ props.data.language != null ? t(props.data.language, {scope: "languages"}) : null }}
 			</template>
@@ -351,22 +350,22 @@ export default {
 				<Select v-model="filterModel.value" :options='languages.map(lang => ({value: lang, text: t(lang, {scope: "languages"})})).sort((a, b) => {return a.text.localeCompare(b.text)})' option-label="text" option-value="value" :placeholder="t('filter') + ' ' + t('part.language')" show-clear></Select>
 			</template>
 		</Column>
-		<Column sortable v-if="!hidden_columns['part_group.length']" field="part_group.length" :header="t('part.length')">
+		<Column sortable v-if="!hidden_columns['part_group.length']" field="part_group.length" :header="t('part.length')" style="min-width: 10vw;">
 			<template #body="props">
 				{{props.data.part_group.length?.toLocaleString()}}
 			</template>
 		</Column>
-		<Column sortable v-if="!hidden_columns['part_group.width']" field="part_group.width" :header="t('part.width')">
+		<Column sortable v-if="!hidden_columns['part_group.width']" field="part_group.width" :header="t('part.width')" style="min-width: 10vw;">
 			<template #body="props">
 				{{props.data.part_group.width?.toLocaleString()}}
 			</template>
 		</Column>
-		<Column sortable v-if="!hidden_columns['part_group.height']" field="part_group.height" :header="t('part.height')">
+		<Column sortable v-if="!hidden_columns['part_group.height']" field="part_group.height" :header="t('part.height')" style="min-width: 10vw;">
 			<template #body="props">
 				{{props.data.part_group.height?.toLocaleString()}}
 			</template>
 		</Column>
-		<Column v-if="has_user && !hidden_columns['my_part.count']" field="my_part.count" :header="t('my_part.count')">
+		<Column v-if="has_user && !hidden_columns['my_part.count']" field="my_part.count" :header="t('my_part.count')"  style="min-width: 10vw;">
 			<template #body="props">
 				<input type="number" v-if="edit_count" v-bind:data-id="props.data.id" v-model="props.data.my_part.count" @input="articleCountsChanged" min="-9999" max="9999" title="t('part.articleCountsDesc')">
 				<span v-if="!edit_count">
@@ -374,13 +373,13 @@ export default {
 				</span>
 			</template>
 		</Column>
-		<Column v-if="has_user && !hidden_columns['my_part.comment']" field="my_part.comment" :header="t('my_part.comment')">
+		<Column v-if="has_user && !hidden_columns['my_part.comment']" field="my_part.comment" :header="t('my_part.comment')" style="min-width: 10vw;">
 			<template #body="props">
 				<textarea class="myComment" v-bind:data-id="props.data.id" v-model="props.data.my_part.comment" @blur="mycommentChanged" style="width:100%;" title="t('part.myCommentDesc')">
 				</textarea>
 			</template>
 		</Column>
-		<Column sortable v-if="!hidden_columns['part_group.category.title']" :header="t('part.category.title')">
+		<Column sortable v-if="!hidden_columns['part_group.category.title']" :header="t('part.category.title')" style="min-width: 10vw;">
 			<template #body="props">
 				<a :href='"/categories/" + props.data.part_group.category.id'>
 					{{props.data.part_group.category.title}}

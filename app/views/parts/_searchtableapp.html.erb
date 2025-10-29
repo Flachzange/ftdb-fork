@@ -1,5 +1,5 @@
 <div  id="app" v-cloak>
-	<search-table category="<%= category&.id %>" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath="<%=urlpath if defined? urlpath %>" :serverside="<%= not defined? urlpath %>" :has_user="<%= !@user.nil? %>" :edit_count="false"/>
+	<search-table category="<%= category&.id %>" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath="<%=urlpath if defined? urlpath %>" :serverside="<%= not defined? urlpath %>" :has_user="<%= !@user.nil? %>" :edit_count="<%= not defined?(editCount) or editCount %>"/>
 </div>
 
 <%= javascript_include_tag 'parts_vue' %>
