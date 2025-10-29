@@ -48,3 +48,7 @@ a.disabled {
 	background-color: #f88;
 }
 [v-cloak] { display: none }
+.hide {
+    visibility: hidden !important;
+    display: none;
+}

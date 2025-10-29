@@ -7,6 +7,7 @@ const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 // Removes exported JavaScript files from CSS-only entries
 // in this example, entry.custom will create a corresponding empty custom.js file
 const RemoveEmptyScriptsPlugin = require('webpack-remove-empty-scripts');
+const { VueLoaderPlugin } = require('vue-loader');
 
 module.exports = {
   mode: mode,
@@ -32,6 +33,10 @@ module.exports = {
         test: /\.(?:sa|sc|c)ss$/i,
         use: [MiniCssExtractPlugin.loader, 'css-loader', 'sass-loader'],
       },
+      {
+        test: /\.vue$/,
+        loader: 'vue-loader'
+      }
     ],
   },
   resolve: {
@@ -42,5 +47,6 @@ module.exports = {
     // Include plugins
     new RemoveEmptyScriptsPlugin(),
     new MiniCssExtractPlugin(),
+    new VueLoaderPlugin(),
   ],
 }

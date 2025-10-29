@@ -4,6 +4,9 @@ import 'vue-good-table-next/dist/vue-good-table-next.css'
 const csvConverter = require('json-2-csv');
 import FileSaver from 'file-saver';
 import { marked } from 'marked';
+import PrimeVue from 'primevue/config'
+import SearchTable from './searchtablecomponent.vue'
+import {Presetftdb} from './common.js'
 
 document.addEventListener('DOMContentLoaded', () => {
 	const app = createApp({
@@ -45,29 +48,18 @@ document.addEventListener('DOMContentLoaded', () => {
 					{ label: i18n.t('part_list_entry.amount'), field: 'amount', type: 'number'},
 					{ label: i18n.t('part.articleCounts'), field: "mypartcount", hidden: true, type: 'number'},
 				],
-				variants_columns: [...common_columns, current_number_column],
-				contained_columns: [
-					{ label: i18n.t('part_list_entry.amount'), field: 'amount', type: 'number'},
-					current_number_column,
-					...common_columns,
-				],
 				part_list_rows: [],
-				variants_rows: [],
-				contained_rows: [],
 				searchOptions: {
 					enabled: true,
 					placeholder: i18n.t('part.search.description'),
 				},
 				sortOptions: initialSort,
-				contained_sortOptions: {field: 'amount', type: 'desc'},
 				isLoading: true,
 				mypartsloaded: false,
 			}
 		},
 		created() {
 			this.fetchPartList();
-			this.fetchVariants();
-			this.fetchContained();
 		},
 		mounted() {
 			$(".myComment").autocomplete({
@@ -90,22 +82,6 @@ document.addEventListener('DOMContentLoaded', () => {
 					this.isLoading = false;
 				});
 			},
-			fetchVariants() {
-				const url = new URL(window.location.href);
-				url.pathname = `/parts/${document.getElementById('app').dataset.partid}/variants`
-				fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
-					this.variants_rows = data;
-					this.isLoading = false;
-				});
-			},
-			fetchContained() {
-				const url = new URL(window.location.href);
-				url.pathname = `/parts/${document.getElementById('app').dataset.partid}/contained`
-				fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
-					this.contained_rows = data;
-					this.isLoading = false;
-				});
-			},
 			toggleColumn(index, event) {
 				this.common_columns[index].hidden = !this.common_columns[index].hidden;
 				const hidden_columns = this.common_columns.reduce((acc, col) => {acc[col.field] = !!col.hidden; return acc;}, {});
@@ -123,12 +99,6 @@ document.addEventListener('DOMContentLoaded', () => {
 			},
 			downloadPartListCsv() {
 				this.downloadCsv(this.part_list_rows, `partlist_${document.getElementById('app').dataset.parttitle}_export.csv`);
-			},
-			downloadVariantsCsv() {
-				this.downloadCsv(this.variants_rows, `variants_${document.getElementById('app').dataset.parttitle}_export.csv`);
-			},
-			downloadContainedCsv() {
-				this.downloadCsv(this.contained_rows, `contained_${document.getElementById('app').dataset.parttitle}_export.csv`);
 			},
 			showPartsPopover(id) {
 				showPartsPopover(id);
@@ -191,6 +161,15 @@ document.addEventListener('DOMContentLoaded', () => {
 			},
 		},
 	});
+	app.component('search-table', SearchTable);
 	app.use(VueGoodTablePlugin);
+	app.use(PrimeVue, {
+		theme: {
+			preset: Presetftdb,
+			options: {
+				darkModeSelector: false
+			}
+		}
+	});
 	app.mount('#app')
 })

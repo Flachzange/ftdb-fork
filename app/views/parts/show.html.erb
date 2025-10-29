@@ -183,7 +183,7 @@
 							</dd>
 						</div>
 					</div>
-					<div v-if="variants_rows.length > 1">
+					<div :class="{hide: this.$refs.variantstable?.data?.content?.length <= 1}">
 						<div class="accordion-item">
 							<h2 class="accordion-header" id="headingVariants">
 								<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseVariants" aria-expanded="true" aria-controls="collapseVariants">
@@ -191,26 +191,11 @@
 								</button>
 							</h2>
 							<div id="collapseVariants" class="accordion-collapse collapse show" aria-labelledby="headingVariants" data-bs-parent="#accordionPartsShow">
-								<vue-good-table styleClass="accordion-body" :columns="variants_columns" :rows="variants_rows" :search-options="searchOptions" :sort-options="{initialSortBy: sortOptions}">
-									<template #table-actions>
-										<div class="btn-group" role="group">
-											<button type="button" class="btn btn-default btn-sm" @click="downloadVariantsCsv" title="<%= t(:csvExport) %>">
-												<i class="bi bi-download"></i>
-											</button>
-											<%= render "show_columns_toggle" %>
-										</div>
-									</template>
-									<template #table-row="props">
-										<%= render "image" %>
-										<%= render "title" %>
-										<%= render "color" %>
-										<%= render "remarks" %>
-									</template>
-								</vue-good-table>
+								<search-table ref="variantstable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath=<%="/parts/#{@part.id}/variants"%> :serverside="false"/>
 							</div>
 						</div>
 					</div>
-					<div v-if="contained_rows.length > 0">
+					<div :class="{hide: this.$refs.containedtable?.data?.content?.length == 0}">
 						<div class="accordion-item">
 							<h2 class="accordion-header" id="headingContained">
 								<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseContained" aria-expanded="false" aria-controls="collapseContained">
@@ -218,22 +203,7 @@
 								</button>
 							</h2>
 							<div id="collapseContained" class="accordion-collapse collapse" aria-labelledby="headingContained" data-bs-parent="#accordionPartsShow">
-								<vue-good-table styleClass="accordion-body" :columns="contained_columns" :rows="contained_rows" :search-options="searchOptions" :sort-options="{initialSortBy: contained_sortOptions}">
-									<template #table-actions>
-										<div class="btn-group" role="group">
-											<button type="button" class="btn btn-default btn-sm" @click="downloadContainedCsv" title="<%= t(:csvExport) %>">
-												<i class="bi bi-download"></i>
-											</button>
-											<%= render "show_columns_toggle" %>
-										</div>
-									</template>
-									<template #table-row="props">
-										<%= render "image" %>
-										<%= render "title" %>
-										<%= render "color" %>
-										<%= render "remarks" %>
-									</template>
-								</vue-good-table>
+								<search-table ref="containedtable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath=<%="/parts/#{@part.id}/contained"%> :serverside="false" :has_amount="true"/>
 							</div>
 						</div>
 					</div>

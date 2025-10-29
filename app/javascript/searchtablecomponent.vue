@@ -1,0 +1,393 @@
+<script>
+// https://primevue.org/datatable/
+import DataTable from 'primevue/datatable';
+import Column from 'primevue/column';
+import IconField from 'primevue/iconfield';
+import InputIcon from 'primevue/inputicon';
+import InputText from 'primevue/inputtext';
+import Button from 'primevue/button';
+import Select from 'primevue/select';
+import MultiSelect from 'primevue/multiselect';
+import { FilterMatchMode } from '@primevue/core/api';
+import { marked } from 'marked';
+import 'primeicons/primeicons.css'
+
+export default {
+	components: {
+		DataTable, Column, IconField, InputIcon, InputText, Button, Select, MultiSelect
+	},
+	props: {
+		'serverside': {type: Boolean, default: true},
+		'category': {type: String, default: undefined},
+		'colors': {type: Array, default: []},
+		'languages': {type: Array, default: []},
+		'urlpath': {type: String, default: "/parts"},
+		'has_user': {type: Boolean, default: false},
+		'edit_count': {type: Boolean, default: true},
+		'has_amount': {type: Boolean, default: false},
+	},
+	data() {
+		const url = new URL(window.location);
+		const rowsPerPage = parseInt(getLocalStorage('parts_row_num', '20'));
+		return {
+			data: {content: [], totalElements: 0},
+			pageOptions: {currentPage: 1, currentPerPage: rowsPerPage},
+			sortOptions: JSON.parse(getLocalStorage("parts_sort", '[{"field": "year", "type": "asc"}]')),
+			filters: {
+				'global': {value: null, matchMode: FilterMatchMode.CONTAINS},
+				'part_group.title': {value: null, matchMode: FilterMatchMode.CONTAINS},
+				'current_number': {value: null, matchMode: FilterMatchMode.CONTAINS},
+				'remarks': {value: null, matchMode: FilterMatchMode.CONTAINS},
+				'part_group.remarks': {value: null, matchMode: FilterMatchMode.CONTAINS},
+				'colors': {value: null, matchMode: FilterMatchMode.EQUALS},
+				'bio': {value: null, matchMode: FilterMatchMode.EQUALS},
+				'language': {value: null, matchMode: FilterMatchMode.EQUALS},
+				'my_part.comment': {value: null, matchMode: FilterMatchMode.CONTAINS},
+			},
+			isLoading: true,
+			lastSearchTerm: url.searchParams.get("keyword") || url.searchParams.get("fulltext")?.replace(/["]+/g, '') || "",
+			myCommentOptions: [...document.querySelectorAll("#myCommentOptions option")].map(opt => opt.value),
+			hidden_columns: getPartListHiddenColums(),
+			tableHeight: `${window.innerHeight}px`,
+		}
+	},
+	mounted() {
+		if (!Array.isArray(this.sortOptions)) {
+			this.sortOptions = [this.sortOptions];
+		}
+		if (Object.entries(this.hidden_columns).filter(e => e[1]).map(e => e[0]).some(e => this.sortOptions.map(opt => opt.field).includes(e))) {
+			// reset to default sort column if field is not in columns
+			this.sortOptions = [{field: "year", type: "desc"}];
+		}
+		// reset filters on start
+		Object.keys(this.filters).forEach(key => {
+			this.filters[key].value = null;
+		});
+		this.$refs.dt.d_first = 0;
+		this.updateCatLinks();
+		this.fetchDataTable();
+		window.addEventListener("resize", () => this.tableHeight = `${window.innerHeight}px`);
+	},
+	updated() {
+		$(".myComment").autocomplete({
+			source: this.myCommentOptions
+		});
+		$(".myComment").removeClass("myComment"); // init only once
+	},
+	watch: {
+		lastSearchTerm(oldSearch, newSearch) {
+			this.updateCatLinks();
+			this.fetchDataTable();
+		},
+	},
+	methods: {
+		fetchServerSideData(size, cb) {
+			const url = new URL(window.location.href);
+			url.pathname = this.urlpath;
+			url.searchParams.append('searchtext', this.lastSearchTerm);
+			url.searchParams.append('searchcolums', JSON.stringify(Object.entries(this.hidden_columns).filter(entry => !entry[1]).map(entry => entry[0]))); // only visible columns
+			url.searchParams.append('page', this.pageOptions.currentPage);
+			url.searchParams.append('size', size !== undefined ? size : this.pageOptions.currentPerPage);
+			url.searchParams.append('sortBy', this.sortOptions.map(sort => sort.field).join(","));
+			url.searchParams.append('sortAsc', this.sortOptions.map(sort => sort.type === "asc").join(","));
+			url.searchParams.append('filters', JSON.stringify(this.getFilters()));
+			url.searchParams.append('include_my_parts', true);
+			if (this.category) {
+				url.searchParams.append('category', this.category);
+			}
+			fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
+				data.content.forEach(part => part.part_group.category.full_title = this.categories[part.part_group.category.id].full_title);
+				cb(data);
+			}).catch(error => {
+				console.error(error);
+				cb(undefined, error);
+			});
+		},
+		fetchDataTable() {
+			this.isLoading = true;
+			const searchTerm = this.lastSearchTerm;
+			(async () => {
+				if (!this.categories) {
+					this.categories = await fetchCategories();
+				}
+
+				if (!this.serverside) {
+					const url = new URL(window.location.href);
+					url.pathname = this.urlpath;
+					fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
+						data.forEach(part => part.part_group.category.full_title = this.categories[part.part_group.category.id].full_title);
+						this.data.content = data;
+						this.data.totalElements = data.length;
+						this.isLoading = false;
+					});
+				} else {
+					this.fetchServerSideData(undefined, (res, err) => {
+						if (searchTerm === this.lastSearchTerm) {
+							this.isLoading = false;
+							this.data = res;
+						}
+					});
+				}
+			})();
+		},
+		isGrouping() {
+			return Object.keys(this.sortOptions).length === 0;
+		},
+		updateCatLinks() {
+			document.querySelectorAll(".catlink").forEach(catlink => {
+				catlink.href = catlink.dataset.orighref + (this.lastSearchTerm ? ('&keyword=' + this.lastSearchTerm) : '');
+			});
+		},
+		onPageChange(params) {
+			this.pageOptions.currentPage = params.page+1;
+			this.pageOptions.currentPerPage = params.rows;
+			this.fetchDataTable();
+		},
+		getFilters() {
+			return Object.entries(this.filters).reduce((acc, entry) => {
+				if (entry[1].value) {
+					acc[entry[0]] = entry[1].value;
+				}
+				return acc;
+			}, {});
+		},
+		onFilterChange(params) {
+			this.fetchDataTable();
+		},
+		onSortChange(params, fetchData) {
+			this.sortOptions = params.multiSortMeta.map(sort => ({field: sort.field, type: sort.order === 1 ? 'asc' : sort.order === -1 ? 'desc' : undefined}));
+			if (fetchData) {
+				this.fetchDataTable();
+			}
+			window.localStorage.setItem('parts_sort', JSON.stringify(this.sortOptions));
+		},
+		toggleColumn(event) {
+			const visible = event.value;
+			Object.keys(this.hidden_columns).forEach(col => {
+				this.hidden_columns[col] = !visible.includes(col);
+			});
+			this.fetchDataTable(); // we search on all visible fields, so update results if visible fields change
+			window.localStorage.setItem('parts_hidden_columns', JSON.stringify(this.hidden_columns));
+		},
+		showPartsPopover(id) {
+			showPartsPopover(id);
+		},
+		hidePartsPopover() {
+			hidePartsPopover();
+		},
+		t(scope, options) {
+			return i18n.t(scope, options);
+		},
+		getColorBg(color) {
+			return COLOR_MAP[color]?.bg || color;
+		},
+		getColorFg(color) {
+			return COLOR_MAP[color]?.fg || "#fff";
+		},
+		articleCountsChanged(event) {
+			fetch('/my_parts', {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({my_part: {part_id: event.target.dataset.id, count: event.target.value}})}).catch(error => {
+				alert("Failed to save!");
+			});
+		},
+		mycommentChanged(event) {
+			const comment = event.target.value;
+			if (comment && !this.myCommentOptions.includes(comment)) {
+				this.myCommentOptions.push(comment);
+			}
+			fetch('/my_parts', {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({my_part: {part_id: event.target.dataset.id, comment: comment}})}).catch(error => {
+				alert("Failed to save!");
+			});
+		},
+		formatMarkdown(s) {
+			return s ? marked.parse(s) : s;
+		},
+		formatHistNumbers(histnums) {
+			return formatHistNumbers(histnums);
+		},
+		exportCsv() {
+			if (!this.serverside) {
+				this.$refs.dt.exportCSV();
+			} else {
+				this.isLoading = true;
+				this.fetchServerSideData(-1, (res, err) => {
+					this.isLoading = false;
+					this.$refs.dt.exportCSV({}, res.content);
+				});
+			}
+		},
+		csvExportFormat({data, field}) {
+			switch (field) {
+				case 'hist_numbers':
+					return data.map(el => `${el.number || "-"} (${el.year})`).join(", ");
+				case 'image':
+					const url = new URL(window.location.href);
+					url.pathname = data;
+					return url.href;
+				default:
+					return String(data).replace(/"/g, '""')
+			}
+		},
+	},
+}
+</script>
+
+<template>
+	<DataTable ref="dt" :value="data.content" striped-rows removable-sort :sort-field="sortOptions.field" :sort-order="sortOptions.type == 'desc' ? 1 : -1" scrollable state-key="dt-searchtable" state-storage="local" reorderable-columns="true" paginator :rows="pageOptions.currentPerPage" :rows-per-page-options="[10, 20, 50, 100]" :loading="isLoading" :total-records="data.totalElements" :row-group-mode="isGrouping() ? 'subheader' : undefined" :group-rows-by="isGrouping() ? 'part_group.category.full_title' : undefined" @sort="onSortChange($event, serverside ? true : false)"
+		:lazy="serverside"
+		@page="serverside && onPageChange($event)"
+		paginator-template="RowsPerPageDropdown FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
+		current-page-report-template="({currentPage} of {totalPages})"
+		filter-display="menu" v-model:filters="filters"
+		@filter="serverside && onFilterChange($event)"
+		resizable-columns
+		sort-mode="multiple"
+		csv-separator=";" :export-function="csvExportFormat"
+		>
+		<template #header>
+			<div class="row">
+				<div class="col-lg-10">
+					<IconField>
+						<InputIcon class="pi pi-search"></InputIcon>
+						<InputText v-if="serverside" v-model="lastSearchTerm" :placeholder="t('part.search.description')" title="&quot;Baustein 30&quot; -Bohrung schwarz" fluid autofocus></InputText>
+						<InputText v-if="!serverside" v-model="filters['global'].value" :placeholder="t('part.search.description')" title="&quot;Baustein 30&quot; -Bohrung schwarz" fluid autofocus></InputText>
+					</IconField>
+				</div>
+				<div class="col-lg-2 text-end">
+					<div class="btn-group" role="group">
+						<Button icon="pi pi-download" title="t(:csvExport)" @click="this.exportCsv()" class="btn"></Button>
+						<MultiSelect :options="Object.entries(hidden_columns).map(entry => ({value: entry[0], text: t((entry[0].startsWith('part_group') ? '' : 'part.') + entry[0], { count: 2, defaultValue: t(entry[0].replace('part_group', 'part')) })}))" option-label="text" option-value="value" :show-toggle-all="false" placeholder="t(:columnsDisplay)" class="btn"
+							:default-value="Object.entries(hidden_columns).filter(entry => !entry[1]).map(entry => entry[0])"
+							title="t(:columnsDisplay)" @change="toggleColumn($event)">
+							<template #value>
+								<i class="pi pi-sliders-h"></i>
+							</template>
+						</MultiSelect>
+					</div>
+				</div>
+			</div>
+		</template>
+		<template #groupheader="props">
+			<a :href='(props.data.part_group.category.sfpartsid ? "categories.php?id=" + props.data.part_group.category.sfpartsid : "categories/" + props.data.part_group.category.id + "?") + "&keyword=" + this.lastSearchTerm' class="link-dark" >
+				{{ props.data.part_group.category.full_title }}
+			</a>
+		</template>
+		<Column sortable v-if="has_amount" field="amount" :header="t('part_list_entry.amount')">
+			<template #body="props">
+				{{props.data.amount?.toLocaleString()}}
+			</template>
+		</Column>
+		<Column field="image" :header="t('part.image')">
+			<template #body="props">
+				<a :href='props.data.ftdb30TicketNumber ? "/ft-article/" + props.data.ftdb30TicketNumber : "/parts/" + props.data.id'>
+					<img :src="props.data.image" v-if="props.data.image" style="max-width: 100%; max-height: 96px;" alt="image of part"/>
+				</a>
+			</template>
+		</Column>
+		<Column sortable field="part_group.title" :show-filter-match-modes="false" :header="t('part.title')">
+			<template #body="props">
+				<a :href='props.data.ftdb30TicketNumber ? "/ft-article/" + props.data.ftdb30TicketNumber : "/parts/" + props.data.id' @mouseover='showPartsPopover(props.data.id)' @mouseleave='hidePartsPopover()' title="t('titlehelp')">
+					{{props.data.part_group.title}}
+				</a>
+			</template>
+			<template #filter="{ filterModel }">
+			    <InputText v-model="filterModel.value" type="text" :placeholder="t('filter') + ' ' + t('part.title')"></InputText>
+			</template>
+		</Column>
+		<Column sortable v-if="!hidden_columns['current_number']" :show-filter-match-modes="false" field="current_number" :header="t('part.current_number')">
+			<template #filter="{ filterModel }">
+			    <InputText v-model="filterModel.value" type="text" :placeholder="t('filter') + ' ' + t('part.current_number')"></InputText>
+			</template>
+		</Column>
+		<Column v-if="!hidden_columns['hist_numbers']" field="hist_numbers" :header="t('part.hist_numbers', {count: 2})">
+			<template #body="props">
+				{{ formatHistNumbers(props.data.hist_numbers) }}
+			</template>
+		</Column>
+		<Column sortable v-if="!hidden_columns['year']" field="year" :header="t('part.year')"></Column>
+		<Column sortable v-if="!hidden_columns['remarks']" field="remarks" :show-filter-match-modes="false" :header="t('part.remarks')">
+			<template #body="props">
+				<span v-html="formatMarkdown(props.data.remarks)" class="text-wrap"/>
+			</template>
+			<template #filter="{ filterModel }">
+			    <InputText v-model="filterModel.value" type="text" :placeholder="t('filter') + ' ' + t('part.remarks')"></InputText>
+			</template>
+		</Column>
+		<Column sortable v-if="!hidden_columns['part_group.remarks']" field="part_group.remarks" :show-filter-match-modes="false" :header="t('part_group.remarks')">
+			<template #body="props">
+				<span v-html="formatMarkdown(props.data.part_group.remarks)" class="text-wrap"/>
+			</template>
+			<template #filter="{ filterModel }">
+			    <InputText v-model="filterModel.value" type="text" :placeholder="t('filter') + ' ' + ('part_group.remarks')"></InputText>
+			</template>
+		</Column>
+		<Column sortable v-if="!hidden_columns['part_group.weight']" field="part_group.weight" :header="t('part.weight')">
+			<template #body="props">
+				{{props.data.part_group.weight?.toLocaleString()}}
+			</template>
+		</Column>
+		<Column v-if="!hidden_columns['colors']" field="colors" :show-filter-match-modes="false" :header="t('part.colors')">
+			<template #body="props">
+				<div v-for="color in props.data.colors">
+					<span class="badge rounded-pill" :style='"background-color: " + getColorBg(color) + " !important; color: " + getColorFg(color) + " !important;"'>
+						{{t(color, {scope: "colors"})}}
+					</span>
+				</div>
+			</template>
+			<template #filter="{ filterModel }">
+				<Select v-model="filterModel.value" :options='colors.map(color => ({value: color, text: t(color, {scope: "colors"})})).sort((a, b) => {return a.text.localeCompare(b.text)})' option-label="text" option-value="value" :placeholder="t('filter') + ' ' + t('part.colors')" show-clear></Select>
+			</template>
+		</Column>
+		<Column sortable v-if="!hidden_columns['bio']" field="bio" :show-filter-match-modes="false" :header="t('part.bio')">
+			<template #body="props">
+				{{ props.data.bio != null ? t(props.data.bio.toString(), {scope: "bio"}) : null }}
+			</template>
+			<template #filter="{ filterModel }">
+				<Select v-model="filterModel.value" :options='[{value: "true", text: t("true", {scope: "bio"})}, {value: "false", text: t("false", {scope: "bio"})}]' option-label="text" option-value="value" :placeholder="t('filter') + ' ' + t('part.bio')" show-clear></Select>
+			</template>
+		</Column>
+		<Column sortable v-if="!hidden_columns['language']" field="language" :show-filter-match-modes="false" :header="t('part.language')">
+			<template #body="props">
+				{{ props.data.language != null ? t(props.data.language, {scope: "languages"}) : null }}
+			</template>
+			<template #filter="{ filterModel }">
+				<Select v-model="filterModel.value" :options='languages.map(lang => ({value: lang, text: t(lang, {scope: "languages"})})).sort((a, b) => {return a.text.localeCompare(b.text)})' option-label="text" option-value="value" :placeholder="t('filter') + ' ' + t('part.language')" show-clear></Select>
+			</template>
+		</Column>
+		<Column sortable v-if="!hidden_columns['part_group.length']" field="part_group.length" :header="t('part.length')">
+			<template #body="props">
+				{{props.data.part_group.length?.toLocaleString()}}
+			</template>
+		</Column>
+		<Column sortable v-if="!hidden_columns['part_group.width']" field="part_group.width" :header="t('part.width')">
+			<template #body="props">
+				{{props.data.part_group.width?.toLocaleString()}}
+			</template>
+		</Column>
+		<Column sortable v-if="!hidden_columns['part_group.height']" field="part_group.height" :header="t('part.height')">
+			<template #body="props">
+				{{props.data.part_group.height?.toLocaleString()}}
+			</template>
+		</Column>
+		<Column v-if="has_user && !hidden_columns['my_part.count']" field="my_part.count" :header="t('my_part.count')">
+			<template #body="props">
+				<input type="number" v-if="edit_count" v-bind:data-id="props.data.id" v-model="props.data.my_part.count" @input="articleCountsChanged" min="-9999" max="9999" title="t('part.articleCountsDesc')">
+				<span v-if="!edit_count">
+					{{props.data.my_part.count?.toLocaleString()}}
+				</span>
+			</template>
+		</Column>
+		<Column v-if="has_user && !hidden_columns['my_part.comment']" field="my_part.comment" :header="t('my_part.comment')">
+			<template #body="props">
+				<textarea class="myComment" v-bind:data-id="props.data.id" v-model="props.data.my_part.comment" @blur="mycommentChanged" style="width:100%;" title="t('part.myCommentDesc')">
+				</textarea>
+			</template>
+		</Column>
+		<Column sortable v-if="!hidden_columns['part_group.category.title']" :header="t('part.category.title')">
+			<template #body="props">
+				<a :href='"/categories/" + props.data.part_group.category.id'>
+					{{props.data.part_group.category.title}}
+				</a>
+			</template>
+		</Column>
+	</DataTable>
+</template>
