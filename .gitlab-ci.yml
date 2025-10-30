@@ -19,7 +19,7 @@ build-ruby:
     - yarn test
     - export BUNDLE_APP_CONFIG=$(pwd)/.bundle
     - bundle config --local deployment true
-    - bundle config --local without development:test
+    - bundle config --local without development
     - bundle install
     - bundle exec rake assets:precompile
     - bundle exec rails test
