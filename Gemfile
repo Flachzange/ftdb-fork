@@ -73,7 +73,7 @@ end
 
 group :production do
   # Use postgresql as the database for Active Record
-  gem 'pg', '~> 1.5.9'
+  gem 'pg'
 end
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
