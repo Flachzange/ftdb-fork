@@ -16,11 +16,13 @@ build-ruby:
   script:
     - apk add --no-cache build-base libpq-dev imagemagick-libs vips tzdata yarn
     - yarn install --frozen-lockfile
+    - yarn test
     - export BUNDLE_APP_CONFIG=$(pwd)/.bundle
     - bundle config --local deployment true
     - bundle config --local without development:test
     - bundle install
     - bundle exec rake assets:precompile
+    - bundle exec rails test
   artifacts:
     name: "$CI_JOB_STAGE-$CI_COMMIT_REF_NAME"
     paths:
