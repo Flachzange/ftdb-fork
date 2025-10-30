@@ -11,6 +11,7 @@ import MultiSelect from 'primevue/multiselect';
 import { FilterMatchMode } from '@primevue/core/api';
 import { marked } from 'marked';
 import { formatHistNumbers, getLocalStorage } from './common.js';
+import { Popover } from 'bootstrap';
 import 'primeicons/primeicons.css';
 
 const getPartListHiddenColums = () => {
@@ -47,6 +48,97 @@ const getPartListHiddenColums = () => {
 		window.localStorage.setItem('parts_hidden_columns', JSON.stringify(hidden_columns));
 	} catch (e) {
 		console.error("parts_hidden_columns cleanup failed", e);
+	}
+}
+
+// https://webaim.org/resources/contrastchecker/
+const COLOR_MAP = {
+	'pink': {fg: "black"},
+	'silver': {fg: "black"},
+	'white': {fg: "black"},
+	'orange': {fg: "black"},
+	'transparent': {fg: "black", bg: "#f0f0f0"},
+	'yellow': {fg: "#000"},
+	'metallic': {fg: "black", bg: "#b6b6b6"},
+	'chrome': {fg: "black", bg: "#d8dbde"},
+	'greywhite': {fg: "black", bg: "#efefef"}
+};
+
+const fetchCategories = async () => {
+	const url = new URL(window.location.href);
+	url.pathname = "/categories"
+	return fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
+		const categories = data.reduce((acc, cur) => {acc[cur.id] = cur; return acc;}, {});
+		const all_parents = (cat) => {
+			const l = [];
+			while(cat) {
+				l.push(cat);
+				cat = categories[cat.parent_id];
+			}
+			return l.reverse();
+		};
+		data.forEach(cur => cur.full_title = all_parents(cur).map(cat => cat.title).join(" / "));
+		return categories;
+	}).catch(error => {
+		console.error(error);
+	});
+};
+
+class PartsPopover {
+	constructor(element) {
+		this.partsPopoverShow = false;
+		this.partsPopoverContent = undefined;
+		this.partsPopoverTitle = undefined;
+		this.mouse_x = undefined;
+		this.mouse_y = undefined;
+
+		this.partsPopover = new Popover(element, {
+			container: 'body',
+			trigger: 'manual',
+			html: true,
+			offset: [0, 30],
+			animation: false,
+			title: () => this.partsPopoverTitle,
+			content: () => this.partsPopoverContent,
+			placement: 'bottom',
+		});
+
+		document.addEventListener('mousemove', ({ pageX, pageY, clientX, clientY }) => {
+			this.mouse_x = pageX;
+			this.mouse_y = pageY;
+		});
+	}
+
+	show(id) {
+		this.partsPopoverShow = true;
+		const url = new URL(window.location.href);
+		url.pathname = `/parts/${id}/overlay`
+		this.partsPopoverTitle = null;
+		this.partsPopoverContent = null;
+		fetch(url.href, {cache: "force-cache"}).then(response => response.text()).then(data => {
+			const parser = new DOMParser();
+			const overlay = parser.parseFromString(data, "text/html");
+			const a = document.querySelector("tr > :hover a");
+			const rowpopover = document.querySelector('#rowpopover');
+			if (this.partsPopoverShow && overlay.querySelector("#body") && a) {
+				const y = window.pageYOffset + a.getBoundingClientRect().bottom; // position on lower edge of current row
+				rowpopover.style.setProperty("left", `${this.mouse_x}px`);
+				rowpopover.style.setProperty("top", `${y}px`);
+				this.partsPopoverTitle = overlay.querySelector("#title").innerHTML;
+				this.partsPopoverContent = overlay.querySelector("#body").innerHTML;
+				this.partsPopover.show();
+			} else {
+				this.hide();
+			}
+		}).catch(error => {
+			console.error("Failed to fetch", error);
+			this.hide();
+		});
+	}
+
+	hide() {
+		this.partsPopoverShow = false;
+		this.partsPopover.hide();
 	}
 }
 
@@ -109,6 +201,7 @@ export default {
 		this.$refs.dt.d_first = 0;
 		this.updateCatLinks();
 		this.fetchDataTable();
+		this.partsPopover = new PartsPopover(document.querySelector('#rowpopover'));
 	},
 	updated() {
 		$(".myComment").autocomplete({
@@ -208,14 +301,16 @@ export default {
 			Object.keys(this.hidden_columns).forEach(col => {
 				this.hidden_columns[col] = !visible.includes(col);
 			});
-			this.fetchDataTable(); // we search on all visible fields, so update results if visible fields change
+			if (this.serverside) {
+				this.fetchDataTable(); // we search on all visible fields, so update results if visible fields change
+			}
 			window.localStorage.setItem('parts_hidden_columns', JSON.stringify(this.hidden_columns));
 		},
 		showPartsPopover(id) {
-			showPartsPopover(id);
+			this.partsPopover.show(id);
 		},
 		hidePartsPopover() {
-			hidePartsPopover();
+			this.partsPopover.hide();
 		},
 		t(scope, options) {
 			return i18n.t(scope, options);
@@ -328,7 +423,7 @@ export default {
 		</Column>
 		<Column sortable field="part_group.title" :show-filter-match-modes="false" :header="t('part.title')" style="min-width: 10vw;">
 			<template #body="props">
-				<a :href='props.data.ftdb30TicketNumber ? "/ft-article/" + props.data.ftdb30TicketNumber : "/parts/" + props.data.id' @mouseover='showPartsPopover(props.data.id)' @mouseleave='hidePartsPopover()' title="t('titlehelp')">
+				<a :href='props.data.ftdb30TicketNumber ? "/ft-article/" + props.data.ftdb30TicketNumber : "/parts/" + props.data.id' @mouseover='showPartsPopover(props.data.id)' @mouseleave='hidePartsPopover()' :title="t('titlehelp')">
 					{{props.data.part_group.title}}
 				</a>
 			</template>
@@ -413,7 +508,7 @@ export default {
 		</Column>
 		<Column v-if="(hasCount || hasUser) && !hidden_columns['my_part.count']" field="my_part.count" :header="t('my_part.count')"  style="min-width: 10vw;">
 			<template #body="props">
-				<input type="number" v-if="editCount" v-bind:data-id="props.data.id" v-model="props.data.my_part.count" @input="articleCountsChanged" min="-9999" max="9999" title="t('part.articleCountsDesc')">
+				<input type="number" v-if="editCount" v-bind:data-id="props.data.id" v-model="props.data.my_part.count" @input="articleCountsChanged" min="-9999" max="9999" :title="t('part.articleCountsDesc')">
 				<span v-if="!editCount">
 					{{props.data.my_part.count?.toLocaleString()}}
 				</span>
@@ -421,7 +516,7 @@ export default {
 		</Column>
 		<Column v-if="hasUser && !hidden_columns['my_part.comment']" field="my_part.comment" :header="t('my_part.comment')" style="min-width: 10vw;">
 			<template #body="props">
-				<textarea class="myComment" v-bind:data-id="props.data.id" v-model="props.data.my_part.comment" @blur="mycommentChanged" style="width:100%;" title="t('part.myCommentDesc')">
+				<textarea class="myComment" v-bind:data-id="props.data.id" v-model="props.data.my_part.comment" @blur="mycommentChanged" style="width:100%;" :title="t('part.myCommentDesc')">
 				</textarea>
 			</template>
 		</Column>
