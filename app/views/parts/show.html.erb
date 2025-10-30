@@ -127,7 +127,7 @@
 		<div class="row">
 			<div class="col-lg-12">
 				<div class="accordion" id="accordionPartsShow">
-					<div v-if="part_list_rows.length > 0">
+					<div v-show="partlisttable?.data?.content?.length > 0">
 						<div class="accordion-item">
 							<h2 class="accordion-header" id="headingPartList">
 								<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapsePartList" aria-expanded="true" aria-controls="collapsePartList">
@@ -135,27 +135,13 @@
 								</button>
 							</h2>
 							<div id="collapsePartList" class="accordion-collapse collapse show" aria-labelledby="headingPartList" data-bs-parent="#accordionPartsShow">
-								<vue-good-table styleClass="accordion-body" :columns="part_list_columns" :rows="part_list_rows" :search-options="searchOptions" :sort-options="{initialSortBy: sortOptions}" :select-options="{enabled: true, selectionText: '<%= t(:partsSelected) %>', clearSelectionText: '<%= t(:clear) %>'}" :is-loading="isLoading" :row-style-class="partlistRowStyleClass">
-									<template #table-actions>
-										<div class="btn-group" role="group">
-											<button type="button" class="btn btn-default btn-sm" @click="downloadPartListCsv" title="<%= t(:csvExport) %>">
-												<i class="bi bi-download"></i>
-											</button>
-											<%= render "show_columns_toggle" %>
-											<% if !@user.nil? %>
-												<button type="button" class="btn btn-default btn-sm" @click="matchMyParts" title="<%= t(:matchMyParts) %>">
-													<i class="bi bi-subtract"></i>
-												</button>
-											<% end %>
-										</div>
-									</template>
-									<template #table-row="props">
-										<%= render "image" %>
-										<%= render "title" %>
-										<%= render "color" %>
-										<%= render "remarks" %>
-									</template>
-								</vue-good-table>
+								<search-table ref="partlisttable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath=<%="/parts/#{@part.id}/partlist"%> :serverside="false" state-key="dt-partlisttable" selectable :row-class="partlistRowStyleClass" :has-count="mypartsloaded" :edit-count="false" :loading="isLoading" :has-amount="true"/>
+									<% if !@user.nil? %>
+										<template #headerbutton>
+											<p-button icon="pi pi-calculator" :title="t('matchMyParts')" @click="this.matchMyParts()" class="btn" :disabled="mypartsloaded"></p-button>
+										</template>
+									<% end %>
+								</search-table>
 							</div>
 						</div>
 						<div class="row">
@@ -163,7 +149,7 @@
 								<%= t("part_list.total_amount") %>
 							</dt>
 							<dd class="col-1 text-end">
-								{{(part_list_rows.length || 0).toLocaleString()}}
+								{{(partlisttable?.data?.content?.length || 0).toLocaleString()}}
 							</dd>
 						</div>
 						<div class="row">
@@ -171,7 +157,7 @@
 								<%= t("part_list.total_size") %>
 							</dt>
 							<dd class="col-1 text-end">
-								{{part_list_rows.reduce((sum, part) => sum + part.amount, 0).toLocaleString()}}
+								{{partlisttable?.data?.content?.reduce((sum, part) => sum + part.amount, 0).toLocaleString()}}
 							</dd>
 						</div>
 						<div class="row">
@@ -179,11 +165,11 @@
 								<%= t("part_list.total_weight") %>
 							</dt>
 							<dd class="col-1 text-end">
-								{{part_list_rows.reduce((sum, part) => sum + (part.part_group.weight || 0) * part.amount, 0).toLocaleString() + ' g'}}
+								{{partlisttable?.data?.content?.reduce((sum, part) => sum + (part.part_group.weight || 0) * part.amount, 0).toLocaleString() + ' g'}}
 							</dd>
 						</div>
 					</div>
-					<div :class="{hide: this.$refs.variantstable?.data?.content?.length <= 1}">
+					<div v-show="variantstable?.data?.content?.length > 1">
 						<div class="accordion-item">
 							<h2 class="accordion-header" id="headingVariants">
 								<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseVariants" aria-expanded="true" aria-controls="collapseVariants">
@@ -195,7 +181,7 @@
 							</div>
 						</div>
 					</div>
-					<div :class="{hide: this.$refs.containedtable?.data?.content?.length == 0}">
+					<div v-show="containedtable?.data?.content?.length > 0">
 						<div class="accordion-item">
 							<h2 class="accordion-header" id="headingContained">
 								<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseContained" aria-expanded="false" aria-controls="collapseContained">
@@ -203,7 +189,7 @@
 								</button>
 							</h2>
 							<div id="collapseContained" class="accordion-collapse collapse" aria-labelledby="headingContained" data-bs-parent="#accordionPartsShow">
-								<search-table ref="containedtable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath=<%="/parts/#{@part.id}/contained"%> :serverside="false" :has_amount="true" state-key="dt-containedtable"/>
+								<search-table ref="containedtable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath=<%="/parts/#{@part.id}/contained"%> :serverside="false" :has-amount="true" state-key="dt-containedtable"/>
 							</div>
 						</div>
 					</div>

@@ -6,3 +6,12 @@ export const formatHistNumbers = (histnums) => {
 		return `${hn.number || "-"} (${hn.year}${until && until !== hn.year ? ('-' + until) : ''})`;
 	}).filter(hn => hn != null).join(",\n");
 };
+
+export const getLocalStorage = (key, defaultValue) => {
+	try {
+		return window.localStorage.getItem(key) || defaultValue;
+	} catch(err) {
+		console.error(err);
+	}
+	return defaultValue;
+}

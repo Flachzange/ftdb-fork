@@ -16,6 +16,8 @@ import translations from "./translations.json";
 import 'select2';
 import { marked } from 'marked';
 
+import { getLocalStorage } from './common.js';
+
 // https://www.npmjs.com/package/i18n-js
 window.i18n = new I18n(translations);
 window.i18n.locale = document.documentElement.lang;
@@ -24,16 +26,6 @@ window.i18n.missingBehavior = "guess";
 Rails.start()
 ActiveStorage.start()
 
-window.getLocalStorage = (key, defaultValue) => {
-	try {
-		return window.localStorage.getItem(key) || defaultValue;
-	} catch(err) {
-		console.error(err);
-	}
-	return defaultValue;
-}
-
-
 if (getLocalStorage("parts_sort", '{"field": "current_number", "type": "none"}') === "undefined") {
 	console.warn("Fixing parts_sort undefined", window.localStorage.removeItem("parts_sort"));
 }
@@ -41,43 +33,6 @@ const searchtable = getLocalStorage("dt-searchtable")
 if (searchtable && !JSON.parse(searchtable)["filters"]["global"]) {
 	console.warn("resetting dt-searchtable");
 	window.localStorage.removeItem("dt-searchtable")
-}
-
-window.getPartListHiddenColums = () => {
-	return {
-		...{
-			'part_group.title': false,
-			'current_number': true,
-			'hist_numbers': false,
-			'year': true,
-			'remarks': true,
-			'part_group.remarks': true,
-			'remarks': true,
-			'part_group.weight': true,
-			'colors': false,
-			'bio': true,
-			'language': true,
-			'part_group.length': true,
-			'part_group.width': true,
-			'part_group.height': true,
-			'my_part.count': false,
-			'my_part.comment': false,
-			'part_group.category.title': true,
-		},
-		...JSON.parse(getLocalStorage('parts_hidden_columns', "{}")),
-	};
-}
-
-{
-	try {
-		// cleanup old entry names
-		const hidden_columns = getPartListHiddenColums();
-		delete hidden_columns["articleCounts"];
-		delete hidden_columns["mycomment"];
-		window.localStorage.setItem('parts_hidden_columns', JSON.stringify(hidden_columns));
-	} catch (e) {
-		console.error("parts_hidden_columns cleanup failed", e);
-	}
 }
 
 let partsPopoverShow = false;

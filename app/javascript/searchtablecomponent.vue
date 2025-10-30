@@ -10,8 +10,45 @@ import Select from 'primevue/select';
 import MultiSelect from 'primevue/multiselect';
 import { FilterMatchMode } from '@primevue/core/api';
 import { marked } from 'marked';
-import { formatHistNumbers } from './common.js';
+import { formatHistNumbers, getLocalStorage } from './common.js';
 import 'primeicons/primeicons.css';
+
+const getPartListHiddenColums = () => {
+	return {
+		...{
+			'part_group.title': false,
+			'current_number': true,
+			'hist_numbers': false,
+			'year': true,
+			'remarks': true,
+			'part_group.remarks': true,
+			'remarks': true,
+			'part_group.weight': true,
+			'colors': false,
+			'bio': true,
+			'language': true,
+			'part_group.length': true,
+			'part_group.width': true,
+			'part_group.height': true,
+			'my_part.count': false,
+			'my_part.comment': false,
+			'part_group.category.title': true,
+		},
+		...JSON.parse(getLocalStorage('parts_hidden_columns', "{}")),
+	};
+}
+
+{
+	try {
+		// cleanup old entry names
+		const hidden_columns = getPartListHiddenColums();
+		delete hidden_columns["articleCounts"];
+		delete hidden_columns["mycomment"];
+		window.localStorage.setItem('parts_hidden_columns', JSON.stringify(hidden_columns));
+	} catch (e) {
+		console.error("parts_hidden_columns cleanup failed", e);
+	}
+}
 
 export default {
 	components: {
@@ -23,10 +60,14 @@ export default {
 		'colors': {type: Array, default: []},
 		'languages': {type: Array, default: []},
 		'urlpath': {type: String, default: "/parts"},
-		'has_user': {type: Boolean, default: false},
-		'edit_count': {type: Boolean, default: true},
-		'has_amount': {type: Boolean, default: false},
+		'hasUser': {type: Boolean, default: false},
+		'editCount': {type: Boolean, default: true},
+		'hasAmount': {type: Boolean, default: false},
 		'stateKey': {type: String, default: "dt-searchtable"},
+		'selectable': {type: Boolean, default: false},
+		'rowClass': {default: undefined},
+		'hasCount': {type: Boolean, default: false},
+		'loading': {type: Boolean, default: false},
 	},
 	data() {
 		const url = new URL(window.location);
@@ -50,6 +91,7 @@ export default {
 			lastSearchTerm: url.searchParams.get("keyword") || url.searchParams.get("fulltext")?.replace(/["]+/g, '') || "",
 			myCommentOptions: [...document.querySelectorAll("#myCommentOptions option")].map(opt => opt.value),
 			hidden_columns: getPartListHiddenColums(),
+			selected: null,
 		}
 	},
 	mounted() {
@@ -229,7 +271,7 @@ export default {
 </script>
 
 <template>
-	<DataTable ref="dt" :value="data.content" striped-rows removable-sort :sort-field="sortOptions.field" :sort-order="sortOptions.type == 'desc' ? 1 : -1" scrollable scroll-height="90vh" :state-key="stateKey" state-storage="local" reorderable-columns="true" paginator :rows="pageOptions.currentPerPage" :rows-per-page-options="[10, 20, 50, 100]" :loading="isLoading" :total-records="data.totalElements" :row-group-mode="isGrouping() ? 'subheader' : undefined" :group-rows-by="isGrouping() ? 'part_group.category.full_title' : undefined" @sort="onSortChange($event, serverside ? true : false)"
+	<DataTable ref="dt" :value="data.content" striped-rows removable-sort :sort-field="sortOptions.field" :sort-order="sortOptions.type == 'desc' ? 1 : -1" scrollable scroll-height="90vh" :state-key="stateKey" state-storage="local" reorderable-columns="true" paginator :rows="pageOptions.currentPerPage" :rows-per-page-options="[10, 20, 50, 100]" :loading="isLoading || loading" :total-records="data.totalElements" :row-group-mode="isGrouping() ? 'subheader' : undefined" :group-rows-by="isGrouping() ? 'part_group.category.full_title' : undefined" @sort="onSortChange($event, serverside ? true : false)"
 		:lazy="serverside"
 		@page="serverside && onPageChange($event)"
 		paginator-template="RowsPerPageDropdown FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
@@ -239,6 +281,8 @@ export default {
 		resizable-columns
 		sort-mode="multiple"
 		csv-separator=";" :export-function="csvExportFormat"
+		v-model:selection="selected"
+		:row-class="rowClass"
 		>
 		<template #header>
 			<div class="row">
@@ -251,24 +295,26 @@ export default {
 				</div>
 				<div class="col-lg-2 text-end">
 					<div class="btn-group" role="group">
-						<Button icon="pi pi-download" title="t(:csvExport)" @click="this.exportCsv()" class="btn"></Button>
-						<MultiSelect :options="Object.entries(hidden_columns).map(entry => ({value: entry[0], text: t((entry[0].startsWith('part_group') ? '' : 'part.') + entry[0], { count: 2, defaultValue: t(entry[0].replace('part_group', 'part')) })}))" option-label="text" option-value="value" :show-toggle-all="false" placeholder="t(:columnsDisplay)" class="btn"
+						<Button icon="pi pi-download" :title="t('csvExport')" @click="this.exportCsv()" class="btn"></Button>
+						<MultiSelect :options="Object.entries(hidden_columns).map(entry => ({value: entry[0], text: t((entry[0].startsWith('part_group') ? '' : 'part.') + entry[0], { count: 2, defaultValue: t(entry[0].replace('part_group', 'part')) })}))" option-label="text" option-value="value" :show-toggle-all="false" :placeholder="t('columnsDisplay')" class="btn"
 							:default-value="Object.entries(hidden_columns).filter(entry => !entry[1]).map(entry => entry[0])"
-							title="t(:columnsDisplay)" @change="toggleColumn($event)">
+							:title="t('columnsDisplay')" @change="toggleColumn($event)">
 							<template #value>
 								<i class="pi pi-sliders-h"></i>
 							</template>
 						</MultiSelect>
+						<slot name="headerbutton"></slot>
 					</div>
 				</div>
 			</div>
 		</template>
 		<template #groupheader="props">
-			<a :href='(props.data.part_group.category.sfpartsid ? "categories.php?id=" + props.data.part_group.category.sfpartsid : "categories/" + props.data.part_group.category.id + "?") + "&keyword=" + this.lastSearchTerm' class="link-dark" >
+			<a :href='(props.data.part_group.category.sfpartsid ? "categories.php?id=" + props.data.part_group.category.sfpartsid : "categories/" + props.data.part_group.category.id + "?") + "&keyword=" + this.lastSearchTerm' class="link-dark">
 				{{ props.data.part_group.category.full_title }}
 			</a>
 		</template>
-		<Column sortable v-if="has_amount" field="amount" :header="t('part_list_entry.amount')" style="min-width: 10vw;">
+		<Column field="check" v-if="selectable" selectionMode="multiple" header-style="width: 3rem"></Column>
+		<Column sortable v-if="hasAmount" field="amount" :header="t('part_list_entry.amount')" style="min-width: 10vw;">
 			<template #body="props">
 				{{props.data.amount?.toLocaleString()}}
 			</template>
@@ -365,15 +411,15 @@ export default {
 				{{props.data.part_group.height?.toLocaleString()}}
 			</template>
 		</Column>
-		<Column v-if="has_user && !hidden_columns['my_part.count']" field="my_part.count" :header="t('my_part.count')"  style="min-width: 10vw;">
+		<Column v-if="(hasCount || hasUser) && !hidden_columns['my_part.count']" field="my_part.count" :header="t('my_part.count')"  style="min-width: 10vw;">
 			<template #body="props">
-				<input type="number" v-if="edit_count" v-bind:data-id="props.data.id" v-model="props.data.my_part.count" @input="articleCountsChanged" min="-9999" max="9999" title="t('part.articleCountsDesc')">
-				<span v-if="!edit_count">
+				<input type="number" v-if="editCount" v-bind:data-id="props.data.id" v-model="props.data.my_part.count" @input="articleCountsChanged" min="-9999" max="9999" title="t('part.articleCountsDesc')">
+				<span v-if="!editCount">
 					{{props.data.my_part.count?.toLocaleString()}}
 				</span>
 			</template>
 		</Column>
-		<Column v-if="has_user && !hidden_columns['my_part.comment']" field="my_part.comment" :header="t('my_part.comment')" style="min-width: 10vw;">
+		<Column v-if="hasUser && !hidden_columns['my_part.comment']" field="my_part.comment" :header="t('my_part.comment')" style="min-width: 10vw;">
 			<template #body="props">
 				<textarea class="myComment" v-bind:data-id="props.data.id" v-model="props.data.my_part.comment" @blur="mycommentChanged" style="width:100%;" title="t('part.myCommentDesc')">
 				</textarea>

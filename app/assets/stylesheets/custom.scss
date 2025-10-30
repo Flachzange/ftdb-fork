@@ -42,13 +42,9 @@ a.disabled {
 }
 
 .partlistok {
-	background-color: #8f8;
+	background-color: #8f8 !important;
 }
 .partlistmissing {
-	background-color: #f88;
+	background-color: #f88 !important;
 }
 [v-cloak] { display: none }
-.hide {
-    visibility: hidden !important;
-    display: none;
-}
