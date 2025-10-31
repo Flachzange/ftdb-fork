@@ -135,7 +135,7 @@
 								</button>
 							</h2>
 							<div id="collapsePartList" class="accordion-collapse collapse show" aria-labelledby="headingPartList" data-bs-parent="#accordionPartsShow">
-								<search-table ref="partlisttable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath=<%="/parts/#{@part.id}/partlist"%> :serverside="false" state-key="dt-partlisttable" selectable :row-class="partlistRowStyleClass" :has-count="mypartsloaded" :edit-count="false" :loading="isLoading" :has-amount="true"/>
+								<search-table ref="partlisttable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath=<%="/parts/#{@part.id}/partlist"%> :serverside="false" state-key="dt-partlisttable" selectable :row-class="partlistRowStyleClass" :has-count="mypartsloaded" :edit-count="false" :loading="isLoading" :has-amount="true" :paged="false"/>
 									<% if !@user.nil? %>
 										<template #headerbutton>
 											<p-button icon="pi pi-calculator" :title="t('matchMyParts')" @click="this.matchMyParts()" class="btn" :disabled="mypartsloaded"></p-button>
@@ -177,7 +177,7 @@
 								</button>
 							</h2>
 							<div id="collapseVariants" class="accordion-collapse collapse show" aria-labelledby="headingVariants" data-bs-parent="#accordionPartsShow">
-								<search-table ref="variantstable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath=<%="/parts/#{@part.id}/variants"%> :serverside="false" state-key="dt-variantstable"/>
+								<search-table ref="variantstable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath=<%="/parts/#{@part.id}/variants"%> :serverside="false" state-key="dt-variantstable" :paged="false"/>
 							</div>
 						</div>
 					</div>
@@ -189,7 +189,7 @@
 								</button>
 							</h2>
 							<div id="collapseContained" class="accordion-collapse collapse" aria-labelledby="headingContained" data-bs-parent="#accordionPartsShow">
-								<search-table ref="containedtable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath=<%="/parts/#{@part.id}/contained"%> :serverside="false" :has-amount="true" state-key="dt-containedtable"/>
+								<search-table ref="containedtable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath=<%="/parts/#{@part.id}/contained"%> :serverside="false" :has-amount="true" state-key="dt-containedtable" :paged="false"/>
 							</div>
 						</div>
 					</div>
