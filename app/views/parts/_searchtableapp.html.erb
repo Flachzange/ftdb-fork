@@ -1,5 +1,5 @@
 <div id="app" v-cloak>
-	<div :style="{height: tableheight}">
+	<div :style="{height: tableheight, minHeight: '480px'}">
 		<search-table category="<%= category&.id %>" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath="<%=urlpath if defined? urlpath %>" :serverside="<%= not defined? urlpath %>" :has-user="<%= !@user.nil? %>" :edit-count="<%= not defined?(editCount) or editCount %>"/>
 	</div>
 </div>

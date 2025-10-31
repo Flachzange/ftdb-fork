@@ -12,23 +12,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	const app = createApp({
 		data() {
+			const heightoff = header.clientHeight + (sideheader?.clientHeight || 0) + footer.clientHeight + 24;
 			return {
-				windowHeight: window.innerHeight,
+				tableheight: `calc(100vh - ${heightoff}px)`,
 			};
-		},
-		computed: {
-			tableheight() {
-				let height = this.windowHeight - header.clientHeight - (sideheader?.clientHeight || 0) - footer.clientHeight - 24;
-				if (height < 300) {
-					height = 300;
-				}
-				return `${height}px`;
-			},
-		},
-		created() {
-			window.addEventListener("resize", () => {
-				this.windowHeight = window.innerHeight;
-			});
 		},
 	});
 	app.component('search-table', SearchTable);
