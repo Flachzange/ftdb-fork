@@ -18,7 +18,6 @@ document.addEventListener('DOMContentLoaded', () => {
 		},
 		computed: {
 			tableheight() {
-				console.log("update");
 				return `calc(100vh - ${this.heightOffset}px)`;
 			},
 		},
@@ -29,8 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		},
 		methods: {
 			getHeightOffset() {
-				console.log("update");
-				return header.clientHeight + (sideheader?.clientHeight || 0) + footer.clientHeight + 24;
+				return header.clientHeight + (sideheader?.clientHeight || 0) + footer.clientHeight + 8;
 			},
 		},
 	});

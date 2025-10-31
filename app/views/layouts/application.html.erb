@@ -22,14 +22,27 @@
 		<% end %>
 		<nav id="header" class="navbar navbar-expand-lg navbar-light bg-light" style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
 			<div class="container-fluid">
-				<%= link_to image_tag("/logo.png", alt: "ft db 4.0 logo"), root_path, class: "navbar-brand" %>
-				<ul class="navbar-nav mb-2 mb-lg-0">
-					<% if !@user.nil? %>
-						<li class="nav-item">
-							<%= link_to t('nav.myparts'), my_parts_path, class: "nav-link" + (params[:controller] == "my_parts" ? ' active' : '')  %>
+				<nav class="nav-item dropdown">
+					<a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
+						<%= image_tag("/logo.png", alt: "ft db 4.0 logo") %>
+					</a>
+					<ul class="dropdown-menu">
+						<li>
+							<a class="dropdown-item" href="https://ftcommunity.de/fans/verein/impressum/">
+								<%= t("nav.legal_notice") %>
+							</a>
 						</li>
-					<% end %>
-				</ul>
+						<li>
+							<%= link_to t("nav.about"), about_path, class: "dropdown-item" + (params[:controller] == "application" && params[:action] == "about" ? ' active' : '') %>
+						</li>
+						<li>
+							<a class="dropdown-item" href="/api-docs">API</a>
+						</li>
+						<li>
+							<a class="dropdown-item" href="https://gitlab.com/Humpelstilzchen/ftdb">Software</a>
+						</li>
+					</ul>
+				</nav>
 				<div class="vr me-2"></div>
 				<ol class="breadcrumb me-auto mb-2 mb-lg-0">
 					<% cache @category do %>
@@ -51,12 +64,13 @@
 				</ol>
 				<div class="vr me-2"></div>
 				<% if @user %>
-					<div class="navbar-brand">
-						<small>
+					<nav class="nav flex-column">
+						<a class="nav-link disabled">
 							<i class="bi bi-person-circle"></i>
 							<%= @user.username %>
-						</small>
-					</div>
+						</a>
+						<%= link_to t('nav.myparts'), my_parts_path, class: "nav-link" + (params[:controller] == "my_parts" ? ' active' : '')  %>
+					</nav>
 				<% else %>
 					<a class="navbar-brand" href="/oauth2/sign_in" title="<%= t(:loginhelp) %>">
 						<small>
@@ -87,23 +101,6 @@
 				<%= console %>
 				<%= debug(params) %>
 			<% end %>
-			<hr>
-			<ul class="nav">
-				<li class="nav-item">
-					<a class="nav-link" href="https://ftcommunity.de/fans/verein/impressum/">
-						<%= t("nav.legal_notice") %>
-					</a>
-				</li>
-				<li class="nav-item">
-					<%= link_to t("nav.about"), about_path, class: "nav-link" + (params[:controller] == "application" && params[:action] == "about" ? ' active' : '') %>
-				</li>
-				<li class="nav-item">
-					<a class="nav-link" href="/api-docs">API</a>
-				</li>
-				<li class="nav-item">
-					<a class="nav-link" href="https://gitlab.com/Humpelstilzchen/ftdb">Software</a>
-				</li>
-			</ul>
 		</div>
 	</body>
 
