@@ -12,10 +12,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	const app = createApp({
 		data() {
-			const heightoff = header.clientHeight + (sideheader?.clientHeight || 0) + footer.clientHeight + 24;
 			return {
-				tableheight: `calc(100vh - ${heightoff}px)`,
+				heightOffset: this.getHeightOffset(),
 			};
+		},
+		computed: {
+			tableheight() {
+				console.log("update");
+				return `calc(100vh - ${this.heightOffset}px)`;
+			},
+		},
+		created() {
+			new ResizeObserver((entries) => {
+				this.heightOffset = this.getHeightOffset();
+			}).observe(sideheader);
+		},
+		methods: {
+			getHeightOffset() {
+				console.log("update");
+				return header.clientHeight + (sideheader?.clientHeight || 0) + footer.clientHeight + 24;
+			},
 		},
 	});
 	app.component('search-table', SearchTable);
