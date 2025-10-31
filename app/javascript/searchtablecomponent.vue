@@ -12,7 +12,6 @@ import { FilterMatchMode } from '@primevue/core/api';
 import { marked } from 'marked';
 import { formatHistNumbers, getLocalStorage } from './common.js';
 import { Popover } from 'bootstrap';
-import 'primeicons/primeicons.css';
 
 const getPartListHiddenColums = () => {
 	return {

@@ -3,10 +3,6 @@
 window.$ = window.jQuery = require('jquery');
 require("jquery-ui/ui/widgets/autocomplete");
 
-import Rails from "@rails/ujs"
-import * as ActiveStorage from "@rails/activestorage"
-import "./channels"
-
 require("@popperjs/core")
 
 import { I18n } from "i18n-js";
@@ -21,9 +17,6 @@ import { getLocalStorage } from './common.js';
 window.i18n = new I18n(translations);
 window.i18n.locale = document.documentElement.lang;
 window.i18n.missingBehavior = "guess";
-
-Rails.start()
-ActiveStorage.start()
 
 const searchtable = getLocalStorage("dt-searchtable")
 if (searchtable && !JSON.parse(searchtable)["filters"]["global"]) {
@@ -143,5 +136,3 @@ if (username) {
 		fetch('/token_refresh');
 	}, 10*60*1000);
 }
-
-import "./controllers"
