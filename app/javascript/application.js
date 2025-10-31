@@ -25,9 +25,6 @@ window.i18n.missingBehavior = "guess";
 Rails.start()
 ActiveStorage.start()
 
-if (getLocalStorage("parts_sort", '{"field": "current_number", "type": "none"}') === "undefined") {
-	console.warn("Fixing parts_sort undefined", window.localStorage.removeItem("parts_sort"));
-}
 const searchtable = getLocalStorage("dt-searchtable")
 if (searchtable && !JSON.parse(searchtable)["filters"]["global"]) {
 	console.warn("resetting dt-searchtable");
