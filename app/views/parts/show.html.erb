@@ -142,31 +142,31 @@
 										</template>
 									<% end %>
 								</search-table>
+								<div class="row">
+									<dt class="col-2 offset-9 text-start">
+										<%= t("part_list.total_amount") %>
+									</dt>
+									<dd class="col-1 text-end">
+										{{(partlisttable?.data?.content?.length || 0).toLocaleString()}}
+									</dd>
+								</div>
+								<div class="row">
+									<dt class="col-2 offset-9 text-start">
+										<%= t("part_list.total_size") %>
+									</dt>
+									<dd class="col-1 text-end">
+										{{partlisttable?.data?.content?.reduce((sum, part) => sum + part.amount, 0).toLocaleString()}}
+									</dd>
+								</div>
+								<div class="row">
+									<dt class="col-2 offset-9 text-start">
+										<%= t("part_list.total_weight") %>
+									</dt>
+									<dd class="col-1 text-end">
+										{{partlisttable?.data?.content?.reduce((sum, part) => sum + (part.part_group.weight || 0) * part.amount, 0).toLocaleString() + ' g'}}
+									</dd>
+								</div>
 							</div>
-						</div>
-						<div class="row">
-							<dt class="col-2 offset-9 text-start">
-								<%= t("part_list.total_amount") %>
-							</dt>
-							<dd class="col-1 text-end">
-								{{(partlisttable?.data?.content?.length || 0).toLocaleString()}}
-							</dd>
-						</div>
-						<div class="row">
-							<dt class="col-2 offset-9 text-start">
-								<%= t("part_list.total_size") %>
-							</dt>
-							<dd class="col-1 text-end">
-								{{partlisttable?.data?.content?.reduce((sum, part) => sum + part.amount, 0).toLocaleString()}}
-							</dd>
-						</div>
-						<div class="row">
-							<dt class="col-2 offset-9 text-start">
-								<%= t("part_list.total_weight") %>
-							</dt>
-							<dd class="col-1 text-end">
-								{{partlisttable?.data?.content?.reduce((sum, part) => sum + (part.part_group.weight || 0) * part.amount, 0).toLocaleString() + ' g'}}
-							</dd>
 						</div>
 					</div>
 					<div v-show="variantstable?.data?.content?.length > 1">
