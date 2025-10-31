@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2025_10_27_183321) do
+ActiveRecord::Schema[7.2].define(version: 2025_10_31_174155) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -45,6 +45,7 @@ ActiveRecord::Schema[7.2].define(version: 2025_10_27_183321) do
     t.string "title"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["part_id"], name: "index_attachments_on_part_id"
   end
 
   create_table "categories", force: :cascade do |t|
@@ -55,6 +56,7 @@ ActiveRecord::Schema[7.2].define(version: 2025_10_27_183321) do
     t.datetime "updated_at", null: false
     t.text "remarks"
     t.index ["parent_id", "title"], name: "index_categories_on_parent_id_and_title", unique: true
+    t.index ["parent_id"], name: "index_categories_on_parent_id"
   end
 
   create_table "my_parts", force: :cascade do |t|
@@ -64,6 +66,8 @@ ActiveRecord::Schema[7.2].define(version: 2025_10_27_183321) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.text "comment"
+    t.index ["part_id"], name: "index_my_parts_on_part_id"
+    t.index ["user_id"], name: "index_my_parts_on_user_id"
   end
 
   create_table "part_groups", force: :cascade do |t|
@@ -77,6 +81,7 @@ ActiveRecord::Schema[7.2].define(version: 2025_10_27_183321) do
     t.float "length"
     t.float "width"
     t.float "height"
+    t.index ["category_id"], name: "index_part_groups_on_category_id"
   end
 
   create_table "part_hist_numbers", force: :cascade do |t|
@@ -85,6 +90,7 @@ ActiveRecord::Schema[7.2].define(version: 2025_10_27_183321) do
     t.string "number"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["part_id"], name: "index_part_hist_numbers_on_part_id"
   end
 
   create_table "part_list_entries", force: :cascade do |t|
@@ -94,6 +100,8 @@ ActiveRecord::Schema[7.2].define(version: 2025_10_27_183321) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "part_number"
+    t.index ["item_id"], name: "index_part_list_entries_on_item_id"
+    t.index ["part_id"], name: "index_part_list_entries_on_part_id"
   end
 
   create_table "parts", force: :cascade do |t|
@@ -111,6 +119,8 @@ ActiveRecord::Schema[7.2].define(version: 2025_10_27_183321) do
     t.integer "image_id"
     t.integer "color3"
     t.boolean "bio", default: false
+    t.index ["image_id"], name: "index_parts_on_image_id"
+    t.index ["part_group_id"], name: "index_parts_on_part_group_id"
   end
 
   create_table "snapshot_items", force: :cascade do |t|
@@ -148,4 +158,14 @@ ActiveRecord::Schema[7.2].define(version: 2025_10_27_183321) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "attachments", "parts"
+  add_foreign_key "categories", "categories", column: "parent_id"
+  add_foreign_key "my_parts", "parts"
+  add_foreign_key "my_parts", "users"
+  add_foreign_key "part_groups", "categories"
+  add_foreign_key "part_hist_numbers", "parts"
+  add_foreign_key "part_list_entries", "parts"
+  add_foreign_key "part_list_entries", "parts", column: "item_id"
+  add_foreign_key "parts", "attachments", column: "image_id"
+  add_foreign_key "parts", "part_groups"
 end
