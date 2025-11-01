@@ -1,3 +1,6 @@
+import Aura from '@primeuix/themes/aura';
+import { definePreset } from '@primeuix/themes';
+
 export const formatHistNumbers = (histnums) => {
 	return histnums?.sort((a,b) => a.year-b.year).map((hn, i, hns) => {
 		const until = i < hns.length-1 ? hns[i+1].year-1 : undefined;
@@ -14,3 +17,24 @@ export const getLocalStorage = (key, defaultValue) => {
 	}
 	return defaultValue;
 }
+
+export const Presetftdb = definePreset(Aura, {
+	semantic: {
+		colorScheme: {
+			light: {
+				primary: {
+					color: '#0071bc',
+					//inverseColor: '#ed1c24',
+					hoverColor: '{blue.500}',
+					activeColor: '#0000ff'
+				},
+				highlight: {
+					background: '{blue.50}',
+					//focusBackground: '#0000ff',
+					color: '{blue.950}',
+					//focusColor: '#ffffff'
+				}
+			}
+		}
+	}
+});

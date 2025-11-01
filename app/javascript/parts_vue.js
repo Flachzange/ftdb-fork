@@ -3,7 +3,7 @@
 import { createApp } from 'vue/dist/vue.esm-bundler';
 import PrimeVue from 'primevue/config'
 import SearchTable from './searchtablecomponent.vue'
-import {Presetftdb} from './theme.js'
+import {Presetftdb} from './common'
 
 document.addEventListener('DOMContentLoaded', () => {
 	const header = document.getElementById("header");

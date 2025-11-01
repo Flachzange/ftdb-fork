@@ -11,7 +11,7 @@ import translations from "./translations.json";
 import 'select2';
 import { marked } from 'marked';
 
-import { getLocalStorage } from './common.js';
+import { getLocalStorage } from './common';
 
 // https://www.npmjs.com/package/i18n-js
 window.i18n = new I18n(translations);

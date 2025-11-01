@@ -10,7 +10,7 @@ import Select from 'primevue/select';
 import MultiSelect from 'primevue/multiselect';
 import { FilterMatchMode } from '@primevue/core/api';
 import { marked } from 'marked';
-import { formatHistNumbers, getLocalStorage } from './common.js';
+import { formatHistNumbers, getLocalStorage } from './common';
 import { Popover } from 'bootstrap';
 
 const getPartListHiddenColums = () => {

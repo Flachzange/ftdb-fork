@@ -1,4 +1,4 @@
-import { formatHistNumbers } from './common.js';
+import { formatHistNumbers } from './common';
 
 test('formatHistNumbers', () => {
 	expect(formatHistNumbers([])).toBe("");

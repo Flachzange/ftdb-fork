@@ -23,7 +23,7 @@ module.exports = {
   module: {
     rules: [
       {
-        test: /\.s[ac]ss$/i,
+        test: /\.(?:sa|sc|c)ss$/i,
         use: [MiniCssExtractPlugin.loader, "css-loader", "sass-loader"],
       },
       {
@@ -31,6 +31,10 @@ module.exports = {
         loader: 'vue-loader'
       }
     ],
+  },
+  resolve: {
+    // Add additional file types
+    extensions: ['.js', '.jsx', '.mjs', '.scss', '.css', '.json'],
   },
   plugins: [
     new MiniCssExtractPlugin(),

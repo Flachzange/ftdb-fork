@@ -4,8 +4,7 @@ import { marked } from 'marked';
 import PrimeVue from 'primevue/config'
 import Button from 'primevue/button';
 import SearchTable from './searchtablecomponent.vue'
-import {Presetftdb} from './theme.js'
-import {formatHistNumbers} from './common.js'
+import {formatHistNumbers, Presetftdb} from './common'
 
 document.addEventListener('DOMContentLoaded', () => {
 	const app = createApp({
