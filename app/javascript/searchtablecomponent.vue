@@ -16,6 +16,7 @@ import { Popover } from 'bootstrap';
 const getPartListHiddenColums = () => {
 	return {
 		...{
+			'image': false,
 			'part_group.title': false,
 			'current_number': true,
 			'hist_numbers': false,
@@ -361,12 +362,15 @@ export default {
 					return String(data).replace(/"/g, '""')
 			}
 		},
+		formatHistNumbers(histnums) {
+			return formatHistNumbers(histnums);
+		},
 	},
 }
 </script>
 
 <template>
-	<DataTable ref="dt" :value="data.content" striped-rows removable-sort :sort-field="sortOptions.field" :sort-order="sortOptions.type == 'desc' ? 1 : -1" scrollable scroll-height="flex" :state-key="stateKey" state-storage="local" reorderable-columns="true" :paginator="paged" :rows="pageOptions.currentPerPage" :rows-per-page-options="[10, 20, 50, 100]" :loading="isLoading || loading" :total-records="data.totalElements" :row-group-mode="isGrouping() ? 'subheader' : undefined" :group-rows-by="isGrouping() ? 'part_group.category.full_title' : undefined" @sort="onSortChange($event, serverside ? true : false)"
+	<DataTable ref="dt" :value="data.content" striped-rows removable-sort :sort-field="sortOptions.field" :sort-order="sortOptions.type == 'desc' ? 1 : -1" scrollable scroll-height="flex" :state-key="stateKey" state-storage="local" :reorderable-columns="true" :paginator="paged" :rows="pageOptions.currentPerPage" :rows-per-page-options="[10, 20, 50, 100]" :loading="isLoading || loading" :total-records="data.totalElements" :row-group-mode="isGrouping() ? 'subheader' : undefined" :group-rows-by="isGrouping() ? 'part_group.category.full_title' : undefined" @sort="onSortChange($event, serverside ? true : false)"
 		:lazy="serverside"
 		@page="serverside && onPageChange($event)"
 		paginator-template="RowsPerPageDropdown FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
@@ -391,7 +395,7 @@ export default {
 				<div class="col-lg-2 text-end">
 					<div class="btn-group" role="group">
 						<Button icon="pi pi-download" :title="t('csvExport')" @click="this.exportCsv()" class="btn"></Button>
-						<MultiSelect :options="Object.entries(hidden_columns).map(entry => ({value: entry[0], text: t((entry[0].startsWith('part_group') ? '' : 'part.') + entry[0], { count: 2, defaultValue: t(entry[0].replace('part_group', 'part')) })}))" option-label="text" option-value="value" :show-toggle-all="false" :placeholder="t('columnsDisplay')" class="btn"
+						<MultiSelect :options="Object.entries(hidden_columns).map(entry => ({value: entry[0], text: t((entry[0].startsWith('part_group') ? '' : 'part.') + entry[0], { count: 2, defaultValue: t(entry[0].replace('part_group', 'part')) })})).sort((a,b) => a.text.localeCompare(b.text))" option-label="text" option-value="value" :show-toggle-all="false" :placeholder="t('columnsDisplay')" class="btn"
 							:default-value="Object.entries(hidden_columns).filter(entry => !entry[1]).map(entry => entry[0])"
 							:title="t('columnsDisplay')" @change="toggleColumn($event)">
 							<template #value>
@@ -414,14 +418,14 @@ export default {
 				{{props.data.amount?.toLocaleString()}}
 			</template>
 		</Column>
-		<Column field="image" :header="t('part.image')" style="min-width: 10vw;">
+		<Column v-if="!hidden_columns['image']" field="image" :header="t('part.image')" style="min-width: 10vw;">
 			<template #body="props">
 				<a :href='props.data.ftdb30TicketNumber ? "/ft-article/" + props.data.ftdb30TicketNumber : "/parts/" + props.data.id'>
 					<img :src="props.data.image" v-if="props.data.image" style="max-width: 100%; max-height: 96px;" alt="image of part"/>
 				</a>
 			</template>
 		</Column>
-		<Column sortable field="part_group.title" :show-filter-match-modes="false" :header="t('part.title')" style="min-width: 10vw;">
+		<Column sortable v-if="!hidden_columns['part_group.title']" field="part_group.title" :show-filter-match-modes="false" :header="t('part.title')" style="min-width: 10vw;">
 			<template #body="props">
 				<a :href='props.data.ftdb30TicketNumber ? "/ft-article/" + props.data.ftdb30TicketNumber : "/parts/" + props.data.id' @mouseover='showPartsPopover(props.data.id)' @mouseleave='hidePartsPopover()' :title="t('titlehelp')">
 					{{props.data.part_group.title}}

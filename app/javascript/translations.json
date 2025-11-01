@@ -92,6 +92,7 @@
     },
     "login": "Anmelden",
     "loginhelp": "Melde dich mit deinem ftc-Konto an um deinen Teilebestand zu verwalten.",
+    "logohelp": "Hier klicken um Menü zu öffnen.",
     "matchMyParts": "Bestand abgleichen",
     "movegroup": "%{title} in andere Artikelgruppe verschieben",
     "my_part": {
@@ -149,7 +150,7 @@
       "year": "Erscheinungsjahr"
     },
     "part_group": {
-      "remarks": "Beschreibung (Gruppe)"
+      "remarks": "Beschreibung (alle Varianten)"
     },
     "part_list": {
       "total_amount": "Anzahl unterschiedlicher Teile:",
@@ -161,6 +162,7 @@
     },
     "partsSelected": "Artikel ausgewählt",
     "provider_search_link": "%{name} bei %{provider}",
+    "resettable": "Standardwerte wiederherstellen",
     "restore": {
       "confirm": "Wirklich wiederherstellen?",
       "name": "Wiederherstellen"
