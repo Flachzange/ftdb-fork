@@ -136,3 +136,6 @@ if (username) {
 		fetch('/token_refresh');
 	}, 10*60*1000);
 }
+
+// For rondo_form
+import "./controllers";

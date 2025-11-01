@@ -16,6 +16,8 @@ class Attachment < ApplicationRecord
 	validates :title, presence: true
 	validate :file_validation
 
+	before_destroy :ensure_not_referenced
+
 	private
 		def file_validation
 			if !file.attached?
@@ -29,6 +31,13 @@ class Attachment < ApplicationRecord
 				else
 					true
 				end
+			end
+		end
+
+		def ensure_not_referenced
+			if part.image == self
+				part.image = nil
+				part.save(validate: false)
 			end
 		end
 end

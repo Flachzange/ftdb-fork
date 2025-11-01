@@ -80,7 +80,7 @@ de:
   nav:
     about: "Danksagungen"
     legal_notice: "Impressum"
-    home: "Einzelteile"
+    home: "Startseite"
     myparts: "Meine Teile"
   delete:
     name: "%{title} löschen"
