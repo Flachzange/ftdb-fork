@@ -3,7 +3,8 @@
 import { createApp } from 'vue/dist/vue.esm-bundler';
 import PrimeVue from 'primevue/config'
 import SearchTable from './searchtablecomponent.vue'
-import {Presetftdb} from './common'
+import Button from 'primevue/button';
+import {Presetftdb, i18n, getLocalStorage} from './common'
 
 document.addEventListener('DOMContentLoaded', () => {
 	const header = document.getElementById("header");
@@ -11,9 +12,14 @@ document.addEventListener('DOMContentLoaded', () => {
 	const footer = document.getElementById("footer");
 
 	const app = createApp({
+		components: {
+			'search-table': SearchTable,
+			'p-button': Button,
+		},
 		data() {
 			return {
 				heightOffset: this.getHeightOffset(),
+				fixedHeader: getLocalStorage('fixed_header', 'true') === 'true',
 			};
 		},
 		computed: {
@@ -30,9 +36,15 @@ document.addEventListener('DOMContentLoaded', () => {
 			getHeightOffset() {
 				return header.clientHeight + (sideheader?.clientHeight || 0) + footer.clientHeight + 8;
 			},
+			toggleFixedHeader() {
+				this.fixedHeader = !this.fixedHeader;
+				window.localStorage.setItem('fixed_header', this.fixedHeader);
+			},
+			t(scope, options) {
+				return i18n.t(scope, options);
+			},
 		},
 	});
-	app.component('search-table', SearchTable);
 	app.use(PrimeVue, {
 		theme: {
 			preset: Presetftdb,

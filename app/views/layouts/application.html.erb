@@ -31,7 +31,7 @@
 							<%= link_to t("nav.home"), root_path, class: "dropdown-item" %>
 						</li>
 						<li>
-							<a class="dropdown-item" href="#" onclick="localStorage.clear(); window.location.reload();"><%=t(:resettable)%></a>
+							<a class="dropdown-item" href="#" onclick="localStorage.clear(); window.location.reload(); return false;"><%=t(:resettable)%></a>
 						</li>
 						<li>
 							<a class="dropdown-item" href="https://ftcommunity.de/fans/verein/impressum/">
@@ -51,20 +51,22 @@
 				</nav>
 				<div class="vr me-2"></div>
 				<ol class="breadcrumb me-auto mb-2 mb-lg-0">
-					<% cache @category do %>
-						<% category = @category %>
-						<% categories = [] %>
-						<% until category.nil? do %>
-							<% categories.push category %>
-							<% category = category.parent %>
-						<% end %>
-						<li class="breadcrumb-item">
-							<%= link_to t('category.all'), root_path %>
-						</li>
-						<% categories.reverse.each do |category| %>
+						<% if !@category.nil? %>
+						<% cache @category do %>
+							<% category = @category %>
+							<% categories = [] %>
+							<% until category.nil? do %>
+								<% categories.push category %>
+								<% category = category.parent %>
+							<% end %>
 							<li class="breadcrumb-item">
-								<%= link_to category.title, category.url_show %>
+								<%= link_to t('category.all'), root_path %>
 							</li>
+							<% categories.reverse.each do |category| %>
+								<li class="breadcrumb-item">
+									<%= link_to category.title, category.url_show %>
+								</li>
+							<% end %>
 						<% end %>
 					<% end %>
 				</ol>

@@ -70,6 +70,7 @@
     },
     "existsGroupTitle": "Hinweis: Es existiert bereits eine Artikelgruppe mit dem Namen %{title}",
     "filter": "Filter",
+    "fixedHeader": "Kopfzeile fixieren",
     "flash": {
       "destroy": "%{name} wurde gelöscht.",
       "error": "Es sind Validierungsfehler aufgetreten.",

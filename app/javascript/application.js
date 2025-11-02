@@ -5,18 +5,10 @@ require("jquery-ui/ui/widgets/autocomplete");
 
 require("@popperjs/core")
 
-import { I18n } from "i18n-js";
-import translations from "./translations.json";
-
 import 'select2';
 import { marked } from 'marked';
 
-import { getLocalStorage } from './common';
-
-// https://www.npmjs.com/package/i18n-js
-window.i18n = new I18n(translations);
-window.i18n.locale = document.documentElement.lang;
-window.i18n.missingBehavior = "guess";
+import { getLocalStorage, i18n } from './common';
 
 const searchtable = getLocalStorage("dt-searchtable")
 if (searchtable && !JSON.parse(searchtable)["filters"]["global"]) {
@@ -45,7 +37,7 @@ const partlistPartsTemplate = (repo) => {
 	return $container;
 };
 
-window.loadParlistPartsSelect = () => {
+const loadParlistPartsSelect = () => {
 	const urlParts = new URL(window.location.href);
 	urlParts.pathname = "/parts"
 	$('.select2-partlist-part').each((idx, element) => {

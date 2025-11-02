@@ -5,6 +5,7 @@ de:
   clear: "löschen"
   columnsDisplay: "Spalten konfigurieren"
   csvExport: "CSV Herunterladen"
+  fixedHeader: "Kopfzeile fixieren"
   effective: "Stand: %{date}"
   filter: "Filter"
   history: "Änderungshistorie"

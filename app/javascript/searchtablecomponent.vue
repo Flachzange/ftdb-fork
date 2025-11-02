@@ -10,7 +10,7 @@ import Select from 'primevue/select';
 import MultiSelect from 'primevue/multiselect';
 import { FilterMatchMode } from '@primevue/core/api';
 import { marked } from 'marked';
-import { formatHistNumbers, getLocalStorage } from './common';
+import { formatHistNumbers, getLocalStorage, i18n } from './common';
 import { Popover } from 'bootstrap';
 
 const getPartListHiddenColums = () => {
@@ -161,13 +161,13 @@ export default {
 		'hasCount': {type: Boolean, default: false},
 		'loading': {type: Boolean, default: false},
 		'paged': {type: Boolean, default: true},
+		'fixedHeader': {type: Boolean, default: true},
 	},
 	data() {
 		const url = new URL(window.location);
-		const rowsPerPage = parseInt(getLocalStorage('parts_row_num', '20'));
 		return {
 			data: {content: [], totalElements: 0},
-			pageOptions: {currentPage: 1, currentPerPage: rowsPerPage},
+			pageOptions: {currentPage: 1, currentPerPage: 20},
 			sortOptions: JSON.parse(getLocalStorage("parts_sort", '[{"field": "year", "type": "asc"}]')),
 			filters: {
 				'global': {value: null, matchMode: FilterMatchMode.CONTAINS},
@@ -370,7 +370,7 @@ export default {
 </script>
 
 <template>
-	<DataTable ref="dt" :value="data.content" striped-rows removable-sort :sort-field="sortOptions.field" :sort-order="sortOptions.type == 'desc' ? 1 : -1" scrollable scroll-height="flex" :state-key="stateKey" state-storage="local" :reorderable-columns="true" :paginator="paged" :rows="pageOptions.currentPerPage" :rows-per-page-options="[10, 20, 50, 100]" :loading="isLoading || loading" :total-records="data.totalElements" :row-group-mode="isGrouping() ? 'subheader' : undefined" :group-rows-by="isGrouping() ? 'part_group.category.full_title' : undefined" @sort="onSortChange($event, serverside ? true : false)"
+	<DataTable ref="dt" :value="data.content" striped-rows removable-sort :sort-field="sortOptions.field" :sort-order="sortOptions.type == 'desc' ? 1 : -1" :scrollable="fixedHeader" scroll-height="flex" :state-key="stateKey" state-storage="local" :reorderable-columns="true" :paginator="paged" :rows="pageOptions.currentPerPage" :rows-per-page-options="[10, 20, 50, 100]" :loading="isLoading || loading" :total-records="data.totalElements" :row-group-mode="isGrouping() ? 'subheader' : undefined" :group-rows-by="isGrouping() ? 'part_group.category.full_title' : undefined" @sort="onSortChange($event, serverside ? true : false)"
 		:lazy="serverside"
 		@page="serverside && onPageChange($event)"
 		paginator-template="RowsPerPageDropdown FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
@@ -394,6 +394,7 @@ export default {
 				</div>
 				<div class="col-lg-2 text-end">
 					<div class="btn-group" role="group">
+						<slot name="headerbuttonpre"></slot>
 						<Button icon="pi pi-download" :title="t('csvExport')" @click="this.exportCsv()" class="btn"></Button>
 						<MultiSelect :options="Object.entries(hidden_columns).map(entry => ({value: entry[0], text: t((entry[0].startsWith('part_group') ? '' : 'part.') + entry[0], { count: 2, defaultValue: t(entry[0].replace('part_group', 'part')) })})).sort((a,b) => a.text.localeCompare(b.text))" option-label="text" option-value="value" :show-toggle-all="false" :placeholder="t('columnsDisplay')" class="btn"
 							:default-value="Object.entries(hidden_columns).filter(entry => !entry[1]).map(entry => entry[0])"

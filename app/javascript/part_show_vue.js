@@ -4,10 +4,13 @@ import { marked } from 'marked';
 import PrimeVue from 'primevue/config'
 import Button from 'primevue/button';
 import SearchTable from './searchtablecomponent.vue'
-import {formatHistNumbers, Presetftdb} from './common'
+import {formatHistNumbers, Presetftdb, i18n} from './common'
 
 document.addEventListener('DOMContentLoaded', () => {
 	const app = createApp({
+		components: {
+			'search-table': SearchTable
+		},
 		data() {
 			return {
 				mypartsloaded: false,
@@ -81,7 +84,6 @@ document.addEventListener('DOMContentLoaded', () => {
 			},
 		},
 	});
-	app.component('search-table', SearchTable);
 	app.component('p-button', Button);
 	app.use(PrimeVue, {
 		theme: {
