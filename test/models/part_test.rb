@@ -32,4 +32,24 @@ class PartTest < ActiveSupport::TestCase
 		assert_equal "Poster Profi (2008)", Part.create({part_group_attributes: {title: "Poster Profi"}, hist_numbers_attributes: [{year: 2008}]}).title
 		assert_equal "Poster Profi (2008)", Part.create({part_group_attributes: {title: "Poster Profi"}, hist_numbers_attributes: [{number: "", year: 2008}]}).title
 	end
+
+	test "update year" do
+		assert_equal 1981, Part.create({part_group_attributes: {title: "Start 100"}, hist_numbers_attributes: [{number: "30141", year: 1981}]}).year
+		part = Part.create({part_group_attributes: {title: "Start 100"}, hist_numbers_attributes: [{number: "30141", year: 1981}, {number: "test1", year: 1980}, {number: "test2", year: 1982}]})
+		assert_equal 1980, part.year
+
+		part.hist_numbers.select { |hn| hn.number == "test1" }.first.mark_for_destruction
+		part.save
+		assert_equal 1981, part.year
+	end
+
+	test "update current_number" do
+		assert_equal "30141", Part.create({part_group_attributes: {title: "Start 100"}, hist_numbers_attributes: [{number: "30141", year: 1981}]}).current_number
+		part = Part.create({part_group_attributes: {title: "Start 100"}, hist_numbers_attributes: [{number: "30141", year: 1981}, {number: "test2", year: 1982}, {number: "test1", year: 1980}]})
+		assert_equal "test2", part.current_number
+
+		part.hist_numbers.select { |hn| hn.number == "test2" }.first.mark_for_destruction
+		part.save
+		assert_equal "30141", part.current_number
+	end
 end

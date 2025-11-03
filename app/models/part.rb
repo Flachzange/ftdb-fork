@@ -100,8 +100,6 @@ class Part < ApplicationRecord
 	end
 
 	def update_year
-		p "MUH"
-		p self.hist_numbers.reject(&:marked_for_destruction?)
 		self.year = self.hist_numbers.reject(&:marked_for_destruction?).sort{|a, b| a.year <=> b.year}.first&.year
 	end
 
