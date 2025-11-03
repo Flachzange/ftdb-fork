@@ -96,11 +96,13 @@ class Part < ApplicationRecord
 	end
 
 	def update_number
-		self.current_number = self.hist_numbers.last&.number # assuming always in past, so current is last
+		self.current_number = self.hist_numbers.reject(&:marked_for_destruction?).sort{|a, b| a.year <=> b.year}.last&.number # assuming always in past, so current is last
 	end
 
 	def update_year
-		self.year = self.hist_numbers.first&.year
+		p "MUH"
+		p self.hist_numbers.reject(&:marked_for_destruction?)
+		self.year = self.hist_numbers.reject(&:marked_for_destruction?).sort{|a, b| a.year <=> b.year}.first&.year
 	end
 
 	def colors

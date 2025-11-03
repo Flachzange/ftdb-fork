@@ -3,12 +3,16 @@
 window.$ = window.jQuery = require('jquery');
 require("jquery-ui/ui/widgets/autocomplete");
 
+import Rails from "@rails/ujs"
+
 require("@popperjs/core")
 
 import 'select2';
 import { marked } from 'marked';
 
 import { getLocalStorage, i18n } from './common';
+
+Rails.start();
 
 const searchtable = getLocalStorage("dt-searchtable")
 if (searchtable && !JSON.parse(searchtable)["filters"]["global"]) {
