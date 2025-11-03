@@ -388,7 +388,7 @@ export default {
 			<div class="row">
 				<div class="col-lg-10">
 					<IconField>
-						<InputIcon class="pi pi-search"></InputIcon>
+						<InputIcon class="bi bi-search"></InputIcon>
 						<InputText v-if="serverside" v-model="lastSearchTerm" :placeholder="t('part.search.description')" title="&quot;Baustein 30&quot; -Bohrung schwarz" fluid autofocus></InputText>
 						<InputText v-if="!serverside" v-model="filters['global'].value" :placeholder="t('part.search.description')" title="&quot;Baustein 30&quot; -Bohrung schwarz" fluid autofocus></InputText>
 					</IconField>
@@ -396,12 +396,12 @@ export default {
 				<div class="col-lg-2 text-end">
 					<div class="btn-group" role="group">
 						<slot name="headerbuttonpre"></slot>
-						<Button icon="pi pi-download" :title="t('csvExport')" @click="this.exportCsv()" class="btn"></Button>
+						<Button icon="bi bi-download" :title="t('csvExport')" @click="this.exportCsv()" class="btn"></Button>
 						<MultiSelect :options="Object.entries(hidden_columns).map(entry => ({value: entry[0], text: t((entry[0].startsWith('part_group') ? '' : 'part.') + entry[0], { count: 2, defaultValue: t(entry[0].replace('part_group', 'part')) })})).sort((a,b) => a.text.localeCompare(b.text))" option-label="text" option-value="value" :show-toggle-all="false" :placeholder="t('columnsDisplay')" class="btn"
 							:default-value="Object.entries(hidden_columns).filter(entry => !entry[1]).map(entry => entry[0])"
 							:title="t('columnsDisplay')" @change="toggleColumn($event)">
 							<template #value>
-								<i class="pi pi-sliders-h"></i>
+								<i class="bi bi-sliders2"></i>
 							</template>
 						</MultiSelect>
 						<slot name="headerbutton"></slot>

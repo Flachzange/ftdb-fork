@@ -2,7 +2,7 @@
 	<div :style="{height: tableheight, minHeight: '480px'}">
 		<search-table category="<%= category&.id %>" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath="<%=urlpath if defined? urlpath %>" :serverside="<%= not defined? urlpath %>" :has-user="<%= !@user.nil? %>" :edit-count="<%= not defined?(editCount) or editCount %>" :fixed-header="fixedHeader">
 			<template #headerbuttonpre>
-				<p-button :icon="'pi ' + (fixedHeader ? 'pi-check' : 'pi-times')" :title="t('fixedHeader')" @click="toggleFixedHeader" severity="secondary"></p-button>
+				<p-button :icon="'pi ' + (fixedHeader ? 'bi-table' : 'bi-layout-text-sidebar')" :title="t('fixedHeader')" @click="toggleFixedHeader" severity="secondary"></p-button>
 			</template>
 		</search-table>
 	</div>

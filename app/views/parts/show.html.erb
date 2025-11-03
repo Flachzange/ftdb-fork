@@ -138,7 +138,7 @@
 								<search-table ref="partlisttable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath=<%="/parts/#{@part.id}/partlist"%> :serverside="false" state-key="dt-partlisttable" selectable :row-class="partlistRowStyleClass" :has-count="mypartsloaded" :edit-count="false" :loading="isLoading" :has-amount="true" :paged="false"/>
 									<% if !@user.nil? %>
 										<template #headerbutton>
-											<p-button icon="pi pi-calculator" :title="t('matchMyParts')" @click="this.matchMyParts()" class="btn" :disabled="mypartsloaded"></p-button>
+											<p-button icon="bi bi-subtract" :title="t('matchMyParts')" @click="this.matchMyParts()" class="btn" :disabled="mypartsloaded"></p-button>
 										</template>
 									<% end %>
 								</search-table>
