@@ -168,7 +168,7 @@ export default {
 		return {
 			data: {content: [], totalElements: 0},
 			pageOptions: {currentPage: 1, currentPerPage: 20},
-			sortOptions: JSON.parse(getLocalStorage("parts_sort", '[{"field": "year", "type": "asc"}]')),
+			sortOptions: [{"field": "year", "type": "desc"}],
 			filters: {
 				'global': {value: null, matchMode: FilterMatchMode.CONTAINS},
 				'part_group.title': {value: null, matchMode: FilterMatchMode.CONTAINS},
@@ -188,17 +188,10 @@ export default {
 		}
 	},
 	mounted() {
-		if (!Array.isArray(this.sortOptions)) {
-			this.sortOptions = [this.sortOptions];
-		}
 		if (Object.entries(this.hidden_columns).filter(e => e[1]).map(e => e[0]).some(e => this.sortOptions.map(opt => opt.field).includes(e))) {
 			// reset to default sort column if field is not in columns
 			this.sortOptions = [{field: "year", type: "desc"}];
 		}
-		// reset filters on start
-		Object.keys(this.filters).forEach(key => {
-			this.filters[key].value = null;
-		});
 		this.$refs.dt.d_first = 0;
 		this.updateCatLinks();
 		this.fetchDataTable();
@@ -295,7 +288,6 @@ export default {
 			if (fetchData) {
 				this.fetchDataTable();
 			}
-			window.localStorage.setItem('parts_sort', JSON.stringify(this.sortOptions));
 		},
 		toggleColumn(event) {
 			const visible = event.value;
@@ -362,6 +354,14 @@ export default {
 					return String(data).replace(/"/g, '""')
 			}
 		},
+		onStateRestore(params) {
+			this.pageOptions.currentPerPage = params.rows;
+			this.onSortChange(params, false);
+			// reset filters on start
+			Object.keys(this.filters).forEach(key => {
+				this.filters[key].value = null;
+			});
+		},
 		formatHistNumbers(histnums) {
 			return formatHistNumbers(histnums);
 		},
@@ -370,7 +370,7 @@ export default {
 </script>
 
 <template>
-	<DataTable ref="dt" :value="data.content" striped-rows removable-sort :sort-field="sortOptions.field" :sort-order="sortOptions.type == 'desc' ? 1 : -1" :scrollable="fixedHeader" scroll-height="flex" :state-key="stateKey" state-storage="local" :reorderable-columns="true" :paginator="paged" :rows="pageOptions.currentPerPage" :rows-per-page-options="[10, 20, 50, 100]" :loading="isLoading || loading" :total-records="data.totalElements" :row-group-mode="isGrouping() ? 'subheader' : undefined" :group-rows-by="isGrouping() ? 'part_group.category.full_title' : undefined" @sort="onSortChange($event, serverside ? true : false)"
+	<DataTable ref="dt" :value="data.content" striped-rows removable-sort :multi-sort-meta="sortOptions.map(opt => ({field: opt.field, order: (opt.type == 'asc' ? 1 : -1)}))" :scrollable="fixedHeader" scroll-height="flex" :state-key="stateKey" state-storage="local" :reorderable-columns="true" :paginator="paged" :rows="pageOptions.currentPerPage" :rows-per-page-options="[10, 20, 50, 100]" :loading="isLoading || loading" :total-records="data.totalElements" :row-group-mode="isGrouping() ? 'subheader' : undefined" :group-rows-by="isGrouping() ? 'part_group.category.full_title' : undefined" @sort="onSortChange($event, serverside ? true : false)"
 		:lazy="serverside"
 		@page="serverside && onPageChange($event)"
 		paginator-template="RowsPerPageDropdown FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
@@ -382,6 +382,7 @@ export default {
 		csv-separator=";" :export-function="csvExportFormat"
 		v-model:selection="selected"
 		:row-class="rowClass"
+		@state-restore="onStateRestore($event)"
 		>
 		<template #header>
 			<div class="row">
