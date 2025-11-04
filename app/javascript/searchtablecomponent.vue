@@ -162,6 +162,7 @@ export default {
 		'loading': {type: Boolean, default: false},
 		'paged': {type: Boolean, default: true},
 		'fixedHeader': {type: Boolean, default: true},
+		'hasPartNumber': {type: Boolean, default: false},
 	},
 	data() {
 		const url = new URL(window.location);
@@ -437,9 +438,14 @@ export default {
 			    <InputText v-model="filterModel.value" type="text" :placeholder="t('filter') + ' ' + t('part.title')"></InputText>
 			</template>
 		</Column>
-		<Column sortable v-if="!hidden_columns['current_number']" :show-filter-match-modes="false" field="current_number" :header="t('part.current_number')" style="min-width: 10vw;">
+		<Column sortable v-if="!hidden_columns['current_number'] && !hasPartNumber" :show-filter-match-modes="false" field="current_number" :header="t('part.current_number')" style="min-width: 10vw;">
 			<template #filter="{ filterModel }">
 			    <InputText v-model="filterModel.value" type="text" :placeholder="t('filter') + ' ' + t('part.current_number')"></InputText>
+			</template>
+		</Column>
+		<Column sortable v-if="hasPartNumber" :show-filter-match-modes="false" field="part_number" :header="t('part.hist_numbers.one')" style="min-width: 10vw;">
+			<template #filter="{ filterModel }">
+			    <InputText v-model="filterModel.value" type="text" :placeholder="t('filter') + ' ' + t('part.hist_numbers.one')"></InputText>
 			</template>
 		</Column>
 		<Column v-if="!hidden_columns['hist_numbers']" field="hist_numbers" :header="t('part.hist_numbers', {count: 2})" style="min-width: 10vw;">
