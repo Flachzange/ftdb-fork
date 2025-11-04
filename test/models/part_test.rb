@@ -69,6 +69,14 @@ class PartTest < ActiveSupport::TestCase
 		assert_equal "test", part.reload.part_list.first.part_number
 	end
 
+	test "part update part_number year nil" do
+		cat = Category.create(title: "test")
+		item = Part.create({part_group_attributes: {category: cat, title: "Baustein 30"}, color1: :grey})
+		part = Part.create({part_group_attributes: {category: cat, title: "Start 100"}, hist_numbers_attributes: [{number: "30141", year: 1981}], part_list_attributes: [{item: item, amount: 10}]})
+		item.reload
+		assert_nil part.part_list.first.part_number
+	end
+
 	test "item update part_number" do
 		cat = Category.create(title: "test")
 		item = Part.create({part_group_attributes: {category: cat, title: "Baustein 30"}, color1: :grey, hist_numbers_attributes: [{number: "31003", year: 1966}]})
@@ -81,6 +89,18 @@ class PartTest < ActiveSupport::TestCase
 		assert_equal "test", part.reload.part_list.first.part_number
 
 		item.hist_numbers.build({number: "test2", year: 1982})
+		item.save
+		assert_equal "test", part.reload.part_list.first.part_number
+	end
+
+	test "item update part_number year nil" do
+		cat = Category.create(title: "test")
+		item = Part.create({part_group_attributes: {category: cat, title: "Baustein 30"}, color1: :grey, hist_numbers_attributes: [{number: "31003", year: 1966}]})
+		part = Part.create({part_group_attributes: {category: cat, title: "Start 100"}, part_list_attributes: [{item: item, amount: 10}]})
+		item.reload
+		assert_equal "31003", part.part_list.first.part_number
+
+		item.hist_numbers.build({number: "test", year: 1981})
 		item.save
 		assert_equal "test", part.reload.part_list.first.part_number
 	end

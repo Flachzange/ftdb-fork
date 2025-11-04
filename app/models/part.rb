@@ -183,10 +183,10 @@ class Part < ApplicationRecord
 
 		def update_number_at
 			part_list.each do |e|
-				e.part_number = e.item.number_at(self.year)
+				e.part_number = e.item.number_at(self.year || Date.today.year)
 			end
 			contained.each do |e|
-				e.part_number = number_at(e.part.year)
+				e.part_number = number_at(e.part.year || Date.today.year)
 				e.save(validate: false)
 			end
 		end
