@@ -1,6 +1,10 @@
 {
   "de": {
     "add": "%{name} hinzufügen",
+    "articles": {
+      "one": "Artikel",
+      "other": "Artikel"
+    },
     "attachment": {
       "default": "Standardbild",
       "file": "Datei",
@@ -78,6 +82,10 @@
     },
     "group": "Artikelgruppe",
     "history": "Änderungshistorie",
+    "kits": {
+      "one": "Baukasten",
+      "other": "Baukästen"
+    },
     "languages": {
       "de": "deutsch",
       "en": "englisch",

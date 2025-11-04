@@ -1,9 +1,34 @@
 <% cache @part do %>
 	<div id="title">
-		<%= t("part.variants_of", name: @part.part_group.title) %>
+		<%= @part.title %>
 	</div>
-	<% if @part.part_group.variants.length > 1 %>
-		<div id="body">
+	<div id="body">
+		<% if @part.part_list.count > 0 %>
+			<div class="row">
+				<dt class="col-6">
+					<%= t(:articles, count: @part.part_list.count) %>
+				</dt>
+				<dd class="col-6">
+					<%= @part.part_list.count %>
+				</dd>
+			</div>
+		<% end %>
+
+		<% if @part.contained.count > 0 %>
+			<div class="row">
+				<dt class="col-6">
+					<%= t(:kits, count: @part.contained.count) %>
+				</dt>
+				<dd class="col-6">
+					<%= @part.contained.count %>
+				</dd>
+			</div>
+		<% end %>
+
+		<% if @part.part_group.variants.length > 1 %>
+			<h5 class="mb-1">
+				<%= t("part.variants") %>
+			</h5>
 			<ul class="list-group list-group-flush">
 				<% @part.part_group.variants.each do |part| %>
 					<li class="list-group-item <%= part.id == @part.id ? 'active' : '' %>">

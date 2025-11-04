@@ -1,5 +1,11 @@
 de:
   add: "%{name} hinzufügen"
+  articles:
+    one: "Artikel"
+    other: "Artikel"
+  kits:
+    one: "Baukasten"
+    other: "Baukästen"
   by: "von %{username}"
   back: "Zurück"
   clear: "löschen"
