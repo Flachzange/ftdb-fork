@@ -13,8 +13,8 @@
 class PartListEntry < ApplicationRecord
 	belongs_to :part, :class_name => 'Part'
 	belongs_to :item, :class_name => 'Part'
-	belongs_to :part_eager_all, -> { eager_all }, :class_name => 'Part', :foreign_key => 'part_id'
-	belongs_to :item_eager_all, -> { eager_all }, :class_name => 'Part', :foreign_key => 'item_id'
+	belongs_to :part_eager_all, -> { eager_all }, :class_name => 'Part', :foreign_key => 'part_id', optional: true
+	belongs_to :item_eager_all, -> { eager_all }, :class_name => 'Part', :foreign_key => 'item_id', optional: true
 
 	validates :amount, numericality: { only_integer: true, greater_than_or_equal_to: 1 }, presence: true
 	validates_uniqueness_of :item, scope: :part_id

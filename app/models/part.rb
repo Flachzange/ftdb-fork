@@ -117,7 +117,11 @@ class Part < ApplicationRecord
 	end
 
 	def number_at(year = Date.today.year)
-		hist_numbers.where("year <= ?", year).last&.number
+		if self.changed?
+			return self.hist_numbers.reject(&:marked_for_destruction?).select{|hn| hn.year <= year}.sort{|a, b| a.year <=> b.year}.last&.number
+		else
+			return hist_numbers.where("year <= ?", year).last&.number
+		end
 	end
 
 	def image= (value)
@@ -179,10 +183,11 @@ class Part < ApplicationRecord
 
 		def update_number_at
 			part_list.each do |e|
-				e.part_number = e.item.number_at(e.part.year)
+				e.part_number = e.item.number_at(self.year)
 			end
 			contained.each do |e|
-				e.part_number = e.item.number_at(e.part.year)
+				e.part_number = number_at(e.part.year)
+				e.save(validate: false)
 			end
 		end
 end
