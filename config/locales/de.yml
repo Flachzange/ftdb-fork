@@ -29,7 +29,6 @@ de:
   category:
     one: 'Kategorie'
     other: 'Kategorien'
-    all: 'Alle Kategorien'
     noparts: 'Keine Einzelteile'
     remarks: "Beschreibung"
   part:
@@ -87,8 +86,8 @@ de:
   nav:
     about: "Danksagungen"
     legal_notice: "Impressum"
-    home: "Startseite"
     myparts: "Meine Teile"
+    menu: "Menu"
   delete:
     name: "%{title} löschen"
     confirm: "Wirklich entfernen?"
@@ -134,7 +133,6 @@ de:
   cancel: "Abbrechen"
   loginhelp: "Melde dich mit deinem ftc-Konto an um deinen Teilebestand zu verwalten."
   titlehelp: "Hier klicken um Details zu diesem Artikel anzuzeigen."
-  logohelp: "Hier klicken um Menü zu öffnen."
   resettable: "Standardwerte wiederherstellen"
   errors:
     format: "%{message}"

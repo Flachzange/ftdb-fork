@@ -22,7 +22,6 @@
     "by": "von %{username}",
     "cancel": "Abbrechen",
     "category": {
-      "all": "Alle Kategorien",
       "noparts": "Keine Einzelteile",
       "one": "Kategorie",
       "other": "Kategorien",
@@ -101,7 +100,6 @@
     },
     "login": "Anmelden",
     "loginhelp": "Melde dich mit deinem ftc-Konto an um deinen Teilebestand zu verwalten.",
-    "logohelp": "Hier klicken um Menü zu öffnen.",
     "matchMyParts": "Bestand abgleichen",
     "movegroup": "%{title} in andere Artikelgruppe verschieben",
     "my_part": {
@@ -110,8 +108,8 @@
     },
     "nav": {
       "about": "Danksagungen",
-      "home": "Startseite",
       "legal_notice": "Impressum",
+      "menu": "Menu",
       "myparts": "Meine Teile"
     },
     "new": "Neuer Artikel",
