@@ -96,11 +96,11 @@ class Part < ApplicationRecord
 	end
 
 	def update_number
-		self.current_number = self.hist_numbers.reject(&:marked_for_destruction?).sort{|a, b| a.year <=> b.year}.last&.number # assuming always in past, so current is last
+		self.current_number = hist_numbers_filtered.last&.number # assuming always in past, so current is last
 	end
 
 	def update_year
-		self.year = self.hist_numbers.reject(&:marked_for_destruction?).sort{|a, b| a.year <=> b.year}.first&.year
+		self.year = hist_numbers_filtered.first&.year
 	end
 
 	def colors
@@ -118,7 +118,7 @@ class Part < ApplicationRecord
 
 	def number_at(year = Date.today.year)
 		if self.changed?
-			return self.hist_numbers.reject(&:marked_for_destruction?).select{|hn| hn.year <= year}.sort{|a, b| a.year <=> b.year}.last&.number
+			return hist_numbers_filtered.select{|hn| hn.year <= year}.last&.number
 		else
 			return hist_numbers.where("year <= ?", year).last&.number
 		end
@@ -189,5 +189,9 @@ class Part < ApplicationRecord
 				e.part_number = number_at(e.part.year || Date.today.year)
 				e.save(validate: false)
 			end
+		end
+
+		def hist_numbers_filtered
+			self.hist_numbers.reject(&:marked_for_destruction?).reject{|hn| hn.year.nil?}.sort{|a, b| a.year <=> b.year}
 		end
 end

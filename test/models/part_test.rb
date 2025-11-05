@@ -53,6 +53,10 @@ class PartTest < ActiveSupport::TestCase
 		assert_equal "30141", part.current_number
 	end
 
+	test "update current_number year nil" do
+		assert_equal "30141", Part.create({part_group_attributes: {title: "Start 100"}, hist_numbers_attributes: [{number: "30141", year: 1981}, {number: "test", year: nil}]}).current_number
+	end
+
 	test "part update part_number" do
 		cat = Category.create(title: "test")
 		item = Part.create({part_group_attributes: {category: cat, title: "Baustein 30"}, color1: :grey, hist_numbers_attributes: [{number: "31003", year: 1966}]})
