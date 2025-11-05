@@ -9,6 +9,7 @@ module.exports = {
     application: "./app/javascript/application.js",
     parts_vue: "./app/javascript/parts_vue.js",
     part_show_vue: "./app/javascript/part_show_vue.js",
+    part_edit: "./app/javascript/part_edit.js",
     categories_vue: "./app/javascript/categories_vue.js",
   },
   resolve: {

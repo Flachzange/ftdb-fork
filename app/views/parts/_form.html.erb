@@ -158,3 +158,5 @@
 		<%= link_to t(:cancel), @part.new_record? ? category_path(@part.part_group.category) : part_path(@part), class: "btn btn-secondary" %>
 	</div>
 <% end %>
+
+<%= javascript_include_tag 'part_edit' %>

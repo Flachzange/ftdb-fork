@@ -1,10 +1,10 @@
 import { createApp } from 'vue/dist/vue.esm-bundler';
 import FileSaver from 'file-saver';
 import { marked } from 'marked';
-import PrimeVue from 'primevue/config'
+import PrimeVue from 'primevue/config';
 import Button from 'primevue/button';
-import SearchTable from './searchtablecomponent.vue'
-import {formatHistNumbers, Presetftdb, i18n} from './common'
+import SearchTable from './searchtablecomponent.vue';
+import {formatHistNumbers, Presetftdb, i18n} from './common';
 
 document.addEventListener('DOMContentLoaded', () => {
 	const app = createApp({

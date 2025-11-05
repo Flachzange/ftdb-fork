@@ -8,9 +8,8 @@ import Rails from "@rails/ujs"
 require("@popperjs/core")
 
 import 'select2';
-import { marked } from 'marked';
 
-import { getLocalStorage, i18n } from './common';
+import { getLocalStorage } from './common';
 
 Rails.start();
 
@@ -20,109 +19,8 @@ if (searchtable && !JSON.parse(searchtable)["filters"]["global"]) {
 	window.localStorage.removeItem("dt-searchtable")
 }
 
-const partlistPartsTemplate = (repo) => {
-	var $container = $(
-	  "<div class='select2-result-repository clearfix'>" +
-	    "<div class='select2-result-repository__image'><img src='" + (repo.image || '') + "' style='max-width: 96px; max-height: 96px;'/></div>" +
-	    "<div class='select2-result-repository__meta'>" +
-	      "<div class='select2-result-repository__title'></div>" +
-	      "<div class='select2-result-repository__description'></div>" +
-	      "<div class='select2-result-repository__statistics'>" +
-		"<div class='select2-result-repository__cat'></div>" +
-	      "</div>" +
-	    "</div>" +
-	  "</div>"
-	);
-	$container.find(".select2-result-repository__title").text(repo.hist_numbers?.map(el => `${el.number || "-"} (${el.year})`).join(", "));
-	const color = repo.color1 ? i18n.t(repo.color1, {scope: "colors"}) : '';
-	$container.find(".select2-result-repository__description").text(repo.part_group.title + ' ' + color);
-	$container.find(".select2-result-repository__cat").append(repo.part_group.category.title);
-	$container.find(".select2-result-repository__statistics").append(repo.remarks);
-	return $container;
-};
-
-const loadParlistPartsSelect = () => {
-	const urlParts = new URL(window.location.href);
-	urlParts.pathname = "/parts"
-	$('.select2-partlist-part').each((idx, element) => {
-		if ($(element).hasClass("select2-hidden-accessible")) {
-			return; // already initialized
-		}
-		$(element).select2({
-			ajax: {
-				url: urlParts.href,
-				dataType: 'json',
-				data: (params) => {
-					return {
-						searchtext: params.term,
-						searchcolums: JSON.stringify(["part_group.title", "hist_numbers"])
-					};
-				},
-				cache: true,
-				processResults: (data, params) => {
-					return {results: data.content};
-				},
-			},
-			minimumInputLength: 2,
-			templateResult: (repo) => {
-				if (repo.loading) {
-					return repo.text;
-				}
-				return partlistPartsTemplate(repo);
-			},
-			templateSelection: (repo) => {
-				try {
-					repo = JSON.parse(repo.text);
-				} catch (e) {}
-				if (repo.part_group) {
-					return partlistPartsTemplate(repo);
-				}
-				return repo.text;
-			},
-		});
-	});
-};
-
 document.addEventListener('DOMContentLoaded', () => {
-	loadParlistPartsSelect();
-	$(".part_list .add_fields").on("click", function() {
-		loadParlistPartsSelect();
-	});
-	document.querySelectorAll('.select2-partlist-part').forEach(el => {
-		const id = el.options[el.options.selectedIndex]?.value;
-
-		if (id) {
-			const url = new URL(window.location.href);
-			url.pathname = `/parts/${id}`
-			fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
-				const select2 = $(el);
-				// Workaround: pass the data as json in the text attribute to be able to render the template with it
-				const option = new Option(JSON.stringify(data), id, true, true);
-				select2.empty().append(option).trigger('change');
-			});
-		}
-	});
 	$('select.select2').select2();
-
-	const titleEl = document.getElementsByName("part[part_group_attributes][title]")[0];
-	const gidEl = document.getElementsByName("part[part_group_attributes][id]")[0]?.value;
-	if (titleEl) {
-		titleEl.onblur = (event) => {
-			document.querySelector(".titleExistingCheck")?.remove()
-			const url = new URL(window.location.href);
-			url.pathname = '/parts'
-			url.searchParams.set("filters", JSON.stringify({"part_group.title": event.target.value}));
-			fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
-				if (data.content.filter(part => part.part_group.title === event.target.value && part.part_group.id != gidEl).length > 0) {
-					const divNode = document.createElement("div");
-					divNode.classList.add("titleExistingCheck");
-					divNode.classList.add("text-warning");
-					divNode.textContent = i18n.t('existsGroupTitle', {title: event.target.value});
-					titleEl.parentElement.appendChild(divNode);
-				}
-			});
-		};
-	}
 });
 
 const username = document.querySelector("body").dataset.user;
