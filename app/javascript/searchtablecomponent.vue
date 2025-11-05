@@ -115,7 +115,7 @@ class PartsPopover {
 		url.pathname = `/parts/${id}/overlay`
 		this.partsPopoverTitle = null;
 		this.partsPopoverContent = null;
-		fetch(url.href, {cache: "force-cache"}).then(response => response.text()).then(data => {
+		fetch(url.href).then(response => response.text()).then(data => {
 			const parser = new DOMParser();
 			const overlay = parser.parseFromString(data, "text/html");
 			const a = document.querySelector("tr > :hover a");
