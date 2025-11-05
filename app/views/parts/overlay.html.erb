@@ -4,25 +4,21 @@
 	</div>
 	<div id="body">
 		<% if @part.part_list.count > 0 %>
-			<div class="row">
-				<dt class="col-6">
-					<%= t(:articles, count: @part.part_list.count) %>
-				</dt>
-				<dd class="col-6">
-					<%= @part.part_list.count %>
-				</dd>
-			</div>
+			<p>
+				<%= t(:articles, count: @part.part_list.count) %>
+			</p>
 		<% end %>
 
 		<% if @part.contained.count > 0 %>
-			<div class="row">
-				<dt class="col-6">
-					<%= t(:kits, count: @part.contained.count) %>
-				</dt>
-				<dd class="col-6">
-					<%= @part.contained.count %>
-				</dd>
-			</div>
+			<p>
+				<%= t(:kits, count: @part.contained.count) %>
+			</p>
+		<% end %>
+
+		<% if @part.attachments.count > 0 %>
+			<p>
+				<%= t(:attachments, count: @part.attachments.count) %>
+			</p>
 		<% end %>
 
 		<% if @part.part_group.variants.length > 1 %>

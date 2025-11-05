@@ -120,7 +120,8 @@ class PartsPopover {
 			const overlay = parser.parseFromString(data, "text/html");
 			const a = document.querySelector("tr > :hover a");
 			const rowpopover = document.querySelector('#rowpopover');
-			if (this.partsPopoverShow && overlay.querySelector("#body") && a) {
+			const body = overlay.querySelector("#body");
+			if (this.partsPopoverShow && body && body.textContent?.trim().length > 0 && a) {
 				const y = window.pageYOffset + a.getBoundingClientRect().bottom; // position on lower edge of current row
 				rowpopover.style.setProperty("left", `${this.mouse_x}px`);
 				rowpopover.style.setProperty("top", `${y}px`);
