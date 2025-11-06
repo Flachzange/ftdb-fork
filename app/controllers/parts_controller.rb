@@ -144,19 +144,16 @@ class PartsController < ApplicationController
 	end
 
 	def overlay
-		@part = Part.find(params[:part_id])
-
-		if stale?(last_modified: @part.updated_at.utc, etag: @part.cache_key_with_version)
-			fresh_when last_modified: @part.updated_at.utc, etag: @part
-			render :layout => "overlay"
+		@part = Rails.cache.fetch ["parts_overlay", Part.all.cache_key, params[:part_id]], expirese: 1.hour do
+			Part.find(params[:part_id])
 		end
+		render :layout => "overlay"
 	end
 
 	def partlist
-		@part = Part.find(params[:part_id])
-
-		if stale?(last_modified: @part.updated_at.utc, etag: @part.cache_key_with_version)
-			fresh_when last_modified: @part.updated_at.utc, etag: @part
+		last = PartListEntry.order(:updated_at).last
+		if stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version)
+			fresh_when last_modified: last.updated_at.utc, etag: last
 			@partlist = PartListEntry.includes(:item_eager_all).where(:part_id => params[:part_id])
 		end
 	end
@@ -185,10 +182,9 @@ class PartsController < ApplicationController
 	end
 
 	def contained
-		@part = Part.find(params[:part_id])
-
-		if stale?(last_modified: @part.updated_at.utc, etag: @part.cache_key_with_version)
-			fresh_when last_modified: @part.updated_at.utc, etag: @part
+		last = PartListEntry.order(:updated_at).last
+		if stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version)
+			fresh_when last_modified: last.updated_at.utc, etag: last
 			@partlist = PartListEntry.includes(:part_eager_all).where(:item_id => params[:part_id])
 		end
 	end
