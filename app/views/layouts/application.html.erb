@@ -22,73 +22,78 @@
 		<% end %>
 		<nav id="header" class="navbar navbar-expand-lg navbar-light bg-light" style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
 			<div class="container-fluid">
-				<%= link_to image_tag("/logo.png", alt: "ft db 4.0 logo"), root_path, class: "navbar-brand" %>
-				<ol class="breadcrumb me-auto mb-2 mb-lg-0">
-						<% if !@category.nil? %>
-						<% cache @category do %>
-							<% category = @category %>
-							<% categories = [] %>
-							<% until category.nil? do %>
-								<% categories.push category %>
-								<% category = category.parent %>
-							<% end %>
-							<% categories.reverse.each do |category| %>
-								<li class="breadcrumb-item">
-									<%= link_to category.title, category.url_show %>
-								</li>
+				<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarTogglerFtdb" aria-controls="navbarTogglerFtdb" aria-expanded="false" aria-label="Toggle navigation">
+					<span class="navbar-toggler-icon"></span>
+				</button>
+				<div class="collapse navbar-collapse" id="navbarTogglerFtdb">
+					<%= link_to image_tag("/logo.png", alt: "ft db 4.0 logo"), root_path, class: "navbar-brand" %>
+					<ol class="breadcrumb me-auto mb-2 mb-lg-0">
+							<% if !@category.nil? %>
+							<% cache @category do %>
+								<% category = @category %>
+								<% categories = [] %>
+								<% until category.nil? do %>
+									<% categories.push category %>
+									<% category = category.parent %>
+								<% end %>
+								<% categories.reverse.each do |category| %>
+									<li class="breadcrumb-item">
+										<%= link_to category.title, category.url_show %>
+									</li>
+								<% end %>
 							<% end %>
 						<% end %>
-					<% end %>
-				</ol>
-				<div class="vr me-2"></div>
-				<nav class="nav-item dropdown">
-					<a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
-						<%= t("nav.menu") %>
-					</a>
-					<ul class="dropdown-menu">
-						<li>
-							<a class="dropdown-item" href="#" onclick="localStorage.clear(); window.location.reload(); return false;"><%=t(:resettable)%></a>
-						</li>
-						<li><hr class="dropdown-divider"></li>
-						<li>
-							<a class="dropdown-item" href="https://ftcommunity.de/fans/verein/impressum/">
-								<%= t("nav.legal_notice") %>
-							</a>
-						</li>
-						<li>
-							<%= link_to t("nav.about"), about_path, class: "dropdown-item" + (params[:controller] == "application" && params[:action] == "about" ? ' active' : '') %>
-						</li>
-						<li>
-							<a class="dropdown-item" href="/api-docs">API</a>
-						</li>
-						<li>
-							<a class="dropdown-item" href="https://gitlab.com/Humpelstilzchen/ftdb">Software</a>
-						</li>
-					</ul>
-				</nav>
-				<div class="vr me-2 ms-2"></div>
-				<% if @user %>
-					<nav class="nav flex-column">
-						<a class="nav-link disabled">
-							<i class="bi bi-person-circle"></i>
-							<%= @user.username %>
+					</ol>
+					<div class="vr me-2 d-none d-lg-block"></div>
+					<nav class="nav-item dropdown">
+						<a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
+							<%= t("nav.menu") %>
 						</a>
-						<%= link_to t('nav.myparts'), my_parts_path, class: "nav-link" + (params[:controller] == "my_parts" ? ' active' : '')  %>
+						<ul class="dropdown-menu">
+							<li>
+								<a class="dropdown-item" href="#" onclick="localStorage.clear(); window.location.reload(); return false;"><%=t(:resettable)%></a>
+							</li>
+							<li><hr class="dropdown-divider"></li>
+							<li>
+								<a class="dropdown-item" href="https://ftcommunity.de/fans/verein/impressum/">
+									<%= t("nav.legal_notice") %>
+								</a>
+							</li>
+							<li>
+								<%= link_to t("nav.about"), about_path, class: "dropdown-item" + (params[:controller] == "application" && params[:action] == "about" ? ' active' : '') %>
+							</li>
+							<li>
+								<a class="dropdown-item" href="/api-docs">API</a>
+							</li>
+							<li>
+								<a class="dropdown-item" href="https://gitlab.com/Humpelstilzchen/ftdb">Software</a>
+							</li>
+						</ul>
 					</nav>
-				<% else %>
-					<a class="navbar-brand" href="/oauth2/sign_in" title="<%= t(:loginhelp) %>">
-						<small>
-							<i class="bi bi-person-circle"></i>
-							<%= t(:login) %>
-						</small>
-					</a>
-				<% end %>
-				<div class="vr me-2"></div>
-				<div class="flex-column">
-					<% if params[:controller] != "parts" or params[:action] != "index" %>
-						<%= link_to t(:back), root_path, class: "nav-link float-end me-2 align-items-start", :onclick => "if (history.length > 2) {history.back(); return false;}" %>
+					<div class="vr mx-2 d-none d-lg-block"></div>
+					<% if @user %>
+						<div class="nav-item">
+							<a class="nav-link disabled my-2">
+								<i class="bi bi-person-circle"></i>
+								<%= @user.username %>
+							</a>
+							<%= link_to t('nav.myparts'), my_parts_path, class: "nav-link my-2" + (params[:controller] == "my_parts" ? ' active' : '')  %>
+						</div>
+					<% else %>
+						<a class="navbar-brand" href="/oauth2/sign_in" title="<%= t(:loginhelp) %>">
+							<small>
+								<i class="bi bi-person-circle"></i>
+								<%= t(:login) %>
+							</small>
+						</a>
 					<% end %>
-					<%= link_to image_tag("/ftclogo.png", alt: "ftc logo"), "https://ftcommunity.de/", class: "nav-link align-items-end" %>
+					<div class="vr me-2 mx-2 d-none d-lg-block"></div>
+					<div class="flex-column">
+						<% if params[:controller] != "parts" or params[:action] != "index" %>
+							<%= link_to t(:back), root_path, class: "nav-link float-end me-2 align-items-start", :onclick => "if (history.length > 2) {history.back(); return false;}" %>
+						<% end %>
+						<%= link_to image_tag("/ftclogo.png", alt: "ftc logo"), "https://ftcommunity.de/", class: "nav-link align-items-end" %>
+					</div>
 				</div>
 			</nav>
 		</div>

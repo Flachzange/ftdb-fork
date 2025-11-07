@@ -3,12 +3,12 @@
 <div class="container-fluid">
 	<div id="sideheader">
 		<div class="row">
-			<div class="col-lg-11 mb-2">
+			<div class="col-11 mb-2">
 				<h1>
 					<%= @category.title %>
 				</h1>
 			</div>
-			<div class="col-lg-1">
+			<div class="col-1">
 				<div class="btn-group float-end" role="group">
 					<% if edit_allowed? %>
 						<%= link_to edit_category_path(@category), class: "btn btn-primary", title: t(:edit, title: @category.title) do %>
@@ -23,14 +23,14 @@
 		</div>
 		<% if !@category.remarks.blank? %>
 			<div class="row" id="category_app">
-				<div class="col-lg-12">
+				<div class="col-12">
 					<span v-html="formatMarkdown('<%=@category.remarks.gsub("'", "\\'").gsub("\r", "\\r").gsub("\n", "\\n")%>')">
 					</span>
 				</div>
 			</div>
 		<% end %>
 		<div class="row">
-			<div class="col-lg-12 mb-2">
+			<div class="col-12 mb-2">
 				<div class="accordion" id="accordionCategories">
 					<% if @category.categories.size > 0 %>
 						<div class="accordion-item">
@@ -55,7 +55,7 @@
 		</div>
 	</div>
 	<div class="row">
-		<div class="col-lg-12 mb-2">
+		<div class="col-12 mb-2">
 			<%= render "parts/searchtableapp", category: @category, serverside: true %>
 		</div>
 	</div>

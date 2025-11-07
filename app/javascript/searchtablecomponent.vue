@@ -227,7 +227,6 @@ export default {
 				url.searchParams.append('category', this.category);
 			}
 			fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
-				data.content.forEach(part => part.part_group.category.full_title = this.categories[part.part_group.category.id].full_title);
 				cb(data);
 			}).catch(error => {
 				console.error(error);
@@ -252,10 +251,11 @@ export default {
 						this.isLoading = false;
 					});
 				} else {
-					this.fetchServerSideData(undefined, (res, err) => {
+					this.fetchServerSideData(undefined, (data, err) => {
 						if (searchTerm === this.lastSearchTerm) {
 							this.isLoading = false;
-							this.data = res;
+							data?.content?.forEach(part => part.part_group.category.full_title = this.categories[part.part_group.category.id].full_title);
+							this.data = data;
 						}
 					});
 				}
@@ -372,7 +372,7 @@ export default {
 </script>
 
 <template>
-	<DataTable ref="dt" :value="data.content" striped-rows removable-sort :multi-sort-meta="sortOptions.map(opt => ({field: opt.field, order: (opt.type == 'asc' ? 1 : -1)}))" :scrollable="fixedHeader" scroll-height="flex" :state-key="stateKey" state-storage="local" :reorderable-columns="true" :paginator="paged" :rows="pageOptions.currentPerPage" :rows-per-page-options="[10, 20, 50, 100]" :loading="isLoading || loading" :total-records="data.totalElements" :row-group-mode="isGrouping() ? 'subheader' : undefined" :group-rows-by="isGrouping() ? 'part_group.category.full_title' : undefined" @sort="onSortChange($event, serverside ? true : false)"
+	<DataTable ref="dt" :value="data?.content" striped-rows removable-sort :multi-sort-meta="sortOptions.map(opt => ({field: opt.field, order: (opt.type == 'asc' ? 1 : -1)}))" :scrollable="fixedHeader" scroll-height="flex" :state-key="stateKey" state-storage="local" :reorderable-columns="true" :paginator="paged" :rows="pageOptions.currentPerPage" :rows-per-page-options="[10, 20, 50, 100]" :loading="isLoading || loading" :total-records="data?.totalElements" :row-group-mode="isGrouping() ? 'subheader' : undefined" :group-rows-by="isGrouping() ? 'part_group.category.full_title' : undefined" @sort="onSortChange($event, serverside ? true : false)"
 		:lazy="serverside"
 		@page="serverside && onPageChange($event)"
 		paginator-template="RowsPerPageDropdown FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
@@ -388,14 +388,14 @@ export default {
 		>
 		<template #header>
 			<div class="row">
-				<div class="col-lg-10">
+				<div class="col-lg-10 col-9">
 					<IconField>
 						<InputIcon class="bi bi-search"></InputIcon>
 						<InputText v-if="serverside" v-model="lastSearchTerm" :placeholder="t('part.search.description')" title="&quot;Baustein 30&quot; -Bohrung schwarz" fluid autofocus></InputText>
 						<InputText v-if="!serverside" v-model="filters['global'].value" :placeholder="t('part.search.description')" title="&quot;Baustein 30&quot; -Bohrung schwarz" fluid autofocus></InputText>
 					</IconField>
 				</div>
-				<div class="col-lg-2 text-end">
+				<div class="col-lg-2 col-3 text-end">
 					<div class="btn-group" role="group">
 						<slot name="headerbuttonpre"></slot>
 						<Button icon="bi bi-download" :title="t('csvExport')" @click="this.exportCsv()" class="btn"></Button>
