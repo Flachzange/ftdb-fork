@@ -164,6 +164,7 @@ export default {
 		'paged': {type: Boolean, default: true},
 		'fixedHeader': {type: Boolean, default: true},
 		'hasPartNumber': {type: Boolean, default: false},
+		'size': {default: undefined},
 	},
 	data() {
 		const url = new URL(window.location);
@@ -376,7 +377,7 @@ export default {
 		:lazy="serverside"
 		@page="serverside && onPageChange($event)"
 		paginator-template="RowsPerPageDropdown FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
-		current-page-report-template="({currentPage} of {totalPages})"
+		:current-page-report-template="t('pagination')"
 		filter-display="menu" v-model:filters="filters"
 		@filter="serverside && onFilterChange($event)"
 		resizable-columns
@@ -385,6 +386,7 @@ export default {
 		v-model:selection="selected"
 		:row-class="rowClass"
 		@state-restore="onStateRestore($event)"
+		:size="size"
 		>
 		<template #header>
 			<div class="row">
@@ -540,5 +542,8 @@ export default {
 				</a>
 			</template>
 		</Column>
+		 <template #footer>
+			<slot name="footer"></slot>
+		 </template>
 	</DataTable>
 </template>

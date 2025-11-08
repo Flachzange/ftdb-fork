@@ -19,6 +19,7 @@ de:
   matchMyParts: "Bestand abgleichen"
   partsSelected: "Artikel ausgewählt"
   existsGroupTitle: "Hinweis: Es existiert bereits eine Artikelgruppe mit dem Namen %{title}"
+  pagination: "({currentPage} von {totalPages})"
   attachments:
     one: "%{count} Anhang"
     other: "%{count} Anhänge"

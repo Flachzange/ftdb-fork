@@ -135,37 +135,39 @@
 								</button>
 							</h2>
 							<div id="collapsePartList" class="accordion-collapse collapse show" aria-labelledby="headingPartList" data-bs-parent="#accordionPartsShow">
-								<search-table ref="partlisttable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath=<%="/parts/#{@part.id}/partlist"%> :serverside="false" state-key="dt-partlisttable" selectable :row-class="partlistRowStyleClass" :has-count="mypartsloaded" :edit-count="false" :loading="isLoading" :has-amount="true" :paged="false" :has-part-number="true"/>
+								<search-table ref="partlisttable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath=<%="/parts/#{@part.id}/partlist"%> :serverside="false" state-key="dt-partlisttable" selectable :row-class="partlistRowStyleClass" :has-count="mypartsloaded" :edit-count="false" :loading="isLoading" :has-amount="true" :paged="false" :has-part-number="true" size="small"/>
 									<% if !@user.nil? %>
 										<template #headerbutton>
 											<p-button icon="bi bi-subtract" :title="t('matchMyParts')" @click="this.matchMyParts()" class="btn" :disabled="mypartsloaded"></p-button>
 										</template>
 									<% end %>
+									<template #footer>
+										<div class="row">
+											<dt class="col-2 offset-9 text-start">
+												<%= t("part_list.total_amount") %>
+											</dt>
+											<dd class="col-1 text-end">
+												{{(partlisttable?.data?.content?.length || 0).toLocaleString()}}
+											</dd>
+										</div>
+										<div class="row">
+											<dt class="col-2 offset-9 text-start">
+												<%= t("part_list.total_size") %>
+											</dt>
+											<dd class="col-1 text-end">
+												{{partlisttable?.data?.content?.reduce((sum, part) => sum + part.amount, 0).toLocaleString()}}
+											</dd>
+										</div>
+										<div class="row">
+											<dt class="col-2 offset-9 text-start">
+												<%= t("part_list.total_weight") %>
+											</dt>
+											<dd class="col-1 text-end">
+												{{partlisttable?.data?.content?.reduce((sum, part) => sum + (part.part_group.weight || 0) * part.amount, 0).toLocaleString() + ' g'}}
+											</dd>
+										</div>
+									</template>
 								</search-table>
-								<div class="row">
-									<dt class="col-2 offset-9 text-start">
-										<%= t("part_list.total_amount") %>
-									</dt>
-									<dd class="col-1 text-end">
-										{{(partlisttable?.data?.content?.length || 0).toLocaleString()}}
-									</dd>
-								</div>
-								<div class="row">
-									<dt class="col-2 offset-9 text-start">
-										<%= t("part_list.total_size") %>
-									</dt>
-									<dd class="col-1 text-end">
-										{{partlisttable?.data?.content?.reduce((sum, part) => sum + part.amount, 0).toLocaleString()}}
-									</dd>
-								</div>
-								<div class="row">
-									<dt class="col-2 offset-9 text-start">
-										<%= t("part_list.total_weight") %>
-									</dt>
-									<dd class="col-1 text-end">
-										{{partlisttable?.data?.content?.reduce((sum, part) => sum + (part.part_group.weight || 0) * part.amount, 0).toLocaleString() + ' g'}}
-									</dd>
-								</div>
 							</div>
 						</div>
 					</div>
@@ -177,7 +179,7 @@
 								</button>
 							</h2>
 							<div id="collapseVariants" class="accordion-collapse collapse show" aria-labelledby="headingVariants" data-bs-parent="#accordionPartsShow">
-								<search-table ref="variantstable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath=<%="/parts/#{@part.id}/variants"%> :serverside="false" state-key="dt-variantstable" :paged="false"/>
+								<search-table ref="variantstable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath=<%="/parts/#{@part.id}/variants"%> :serverside="false" state-key="dt-variantstable" :paged="false" size="small"/>
 							</div>
 						</div>
 					</div>
@@ -189,7 +191,7 @@
 								</button>
 							</h2>
 							<div id="collapseContained" class="accordion-collapse collapse" aria-labelledby="headingContained" data-bs-parent="#accordionPartsShow">
-								<search-table ref="containedtable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath=<%="/parts/#{@part.id}/contained"%> :serverside="false" :has-amount="true" state-key="dt-containedtable" :paged="false"/>
+								<search-table ref="containedtable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath=<%="/parts/#{@part.id}/contained"%> :serverside="false" :has-amount="true" state-key="dt-containedtable" :paged="false" size="small"/>
 							</div>
 						</div>
 					</div>
