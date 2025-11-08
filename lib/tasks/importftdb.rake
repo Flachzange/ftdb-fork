@@ -19,10 +19,15 @@ namespace :db do
 
 		URI.open("https://ft-datenbank.de/categories", "accept" => "application/json") do |f|
 			jsoncategories = JSON.parse(f.readlines().join(""))
+			# first run without parent_id
 			jsoncategories.each do |jsoncategory|
 				if !Category.exists?(jsoncategory["id"])
-					Category.create!({:id => jsoncategory["id"], :title => jsoncategory["title"], :sfpartsid => jsoncategory["sfpartsid"], :parent_id => jsoncategory["parent_id"], :remarks => jsoncategory["remarks"]})
+					Category.create!({:id => jsoncategory["id"], :title => SecureRandom.uuid, :sfpartsid => jsoncategory["sfpartsid"], :remarks => jsoncategory["remarks"]})
 				end
+			end
+			# assign parent_id
+			jsoncategories.each do |jsoncategory|
+				Category.find(jsoncategory["id"]).update!(parent_id: jsoncategory["parent_id"], title: jsoncategory["title"])
 			end
 		end
 
@@ -41,15 +46,17 @@ namespace :db do
 					histnumber.save!(validate: false)
 				end
 
-				URI.open("https://ft-datenbank.de/parts/#{jsonpart['id']}/attachments", "accept" => "application/json") do |f|
-					jsonattachments = JSON.parse(f.readlines().join(""))
-					jsonattachments.each do |jsonattachment|
-						attachment = part.attachments.build
-						attachment.update(title: jsonattachment["title"])
-						img = URI("https://ft-datenbank.de" + jsonattachment["path"]).open
-						attachment.file.attach(io: img, filename: File.basename(jsonattachment["path"]))
-						if jsonattachment["path"] == jsonpart["image"]
-							part.image = attachment
+				if ENV['IMPORT_NO_ATTACHMENTS'].blank?
+					URI.open("https://ft-datenbank.de/parts/#{jsonpart['id']}/attachments", "accept" => "application/json") do |f|
+						jsonattachments = JSON.parse(f.readlines().join(""))
+						jsonattachments.each do |jsonattachment|
+							attachment = part.attachments.build
+							attachment.update(title: jsonattachment["title"])
+							img = URI("https://ft-datenbank.de" + jsonattachment["path"]).open
+							attachment.file.attach(io: img, filename: File.basename(jsonattachment["path"]))
+							if jsonattachment["path"] == jsonpart["image"]
+								part.image = attachment
+							end
 						end
 					end
 				end
