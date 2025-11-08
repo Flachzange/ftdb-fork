@@ -267,7 +267,12 @@ export default {
 		},
 		updateCatLinks() {
 			document.querySelectorAll(".catlink").forEach(catlink => {
-				catlink.href = catlink.dataset.orighref + (this.lastSearchTerm ? ('&keyword=' + this.lastSearchTerm) : '');
+				const orighref = new URL(catlink.href).origin + catlink.dataset.orighref;
+				const url = new URL(orighref);
+				if (this.lastSearchTerm) {
+					url.searchParams.append("keyword", this.lastSearchTerm);
+				}
+				catlink.href = url.href;
 			});
 		},
 		onPageChange(params) {

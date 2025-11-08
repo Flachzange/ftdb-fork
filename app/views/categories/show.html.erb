@@ -21,14 +21,12 @@
 				</div>
 			</div>
 		</div>
-		<% if !@category.remarks.blank? %>
-			<div class="row" id="category_app">
-				<div class="col-12">
-					<span v-html="formatMarkdown('<%=@category.remarks.gsub("'", "\\'").gsub("\r", "\\r").gsub("\n", "\\n")%>')">
-					</span>
-				</div>
+		<div class="row" id="category_app">
+			<div class="col-12">
+				<span v-html="formatMarkdown('<%=@category.remarks&.gsub("'", "\\'")&.gsub("\r", "\\r")&.gsub("\n", "\\n")%>')">
+				</span>
 			</div>
-		<% end %>
+		</div>
 		<div class="row">
 			<div class="col-12 mb-2">
 				<div class="accordion" id="accordionCategories">
