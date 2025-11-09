@@ -14,7 +14,6 @@ document.addEventListener('DOMContentLoaded', () => {
 		data() {
 			return {
 				mypartsloaded: false,
-				isLoading: false,
 				partlisttable: undefined,
 				variantstable: undefined,
 				containedtable: undefined,

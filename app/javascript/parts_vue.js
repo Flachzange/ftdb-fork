@@ -20,7 +20,8 @@ document.addEventListener('DOMContentLoaded', () => {
 			return {
 				heightOffset: this.getHeightOffset(),
 				fixedHeader: getLocalStorage('fixed_header', window.innerHeight < 720 ? 'false' : 'true') === 'true',
-				isPartslistLoading: false,
+				partlist: {},
+				variants: {},
 			};
 		},
 		computed: {
@@ -43,6 +44,16 @@ document.addEventListener('DOMContentLoaded', () => {
 			},
 			t(scope, options) {
 				return i18n.t(scope, options);
+			},
+			onPartlistLoaded(data) {
+				this.partlist = data;
+			},
+			onVariantsLoaded(data) {
+				this.variants = data;
+			},
+			onRowExpand(event) {
+				this.partlist = [];
+				this.variants = [];
 			},
 		},
 	});

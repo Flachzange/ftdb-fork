@@ -135,7 +135,7 @@
 								</button>
 							</h2>
 							<div id="collapsePartList" class="accordion-collapse collapse show" aria-labelledby="headingPartList" data-bs-parent="#accordionPartsShow">
-								<search-table ref="partlisttable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath=<%="/parts/#{@part.id}/partlist"%> :serverside="false" state-key="dt-partlisttable" selectable :row-class="partlistRowStyleClass" :has-count="mypartsloaded" :edit-count="false" :loading="isLoading" :has-amount="true" :paged="false" :has-part-number="true" size="small"/>
+								<search-table ref="partlisttable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath=<%="/parts/#{@part.id}/partlist"%> :serverside="false" state-key="dt-partlisttable" selectable :row-class="partlistRowStyleClass" :has-count="mypartsloaded" :edit-count="false" :has-amount="true" :paged="false" :has-part-number="true" size="small"/>
 									<% if !@user.nil? %>
 										<template #headerbutton>
 											<p-button icon="bi bi-subtract" :title="t('matchMyParts')" @click="this.matchMyParts()" class="btn" :disabled="mypartsloaded"></p-button>

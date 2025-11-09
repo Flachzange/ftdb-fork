@@ -167,6 +167,8 @@ export default {
 		'hasPartNumber': {type: Boolean, default: false},
 		'size': {default: undefined},
 		'expandable': {type: Boolean, default: false},
+		'onLoad': {type: Function, default: undefined},
+		'onRowExpand': {type: Function, default: undefined},
 	},
 	data() {
 		const url = new URL(window.location);
@@ -253,6 +255,9 @@ export default {
 						this.data.content = data;
 						this.data.totalElements = data.length;
 						this.isLoading = false;
+						if (this.onLoad) {
+							this.onLoad(this.data);
+						}
 					});
 				} else {
 					this.fetchServerSideData(undefined, (data, err) => {
@@ -395,7 +400,7 @@ export default {
 		:row-class="rowClass"
 		@state-restore="onStateRestore($event)"
 		:size="size"
-		v-model:expanded-rows="expandedRows"
+		v-model:expanded-rows="expandedRows" @rowExpand="onRowExpand"
 		>
 		<template #header>
 			<div class="row">

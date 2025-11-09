@@ -1,14 +1,18 @@
 <div id="app" v-cloak>
 	<div :style="{height: tableheight, minHeight: '480px'}">
-		<search-table category="<%= category&.id %>" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath="<%=urlpath if defined? urlpath %>" :serverside="<%= not defined? urlpath %>" :has-user="<%= !@user.nil? %>" :edit-count="<%= not defined?(editCount) or editCount %>" :fixed-header="fixedHeader" expandable>
+		<search-table category="<%= category&.id %>" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath="<%=urlpath if defined? urlpath %>" :serverside="<%= not defined? urlpath %>" :has-user="<%= !@user.nil? %>" :edit-count="<%= not defined?(editCount) or editCount %>" :fixed-header="fixedHeader" expandable :on-row-expand="onRowExpand">
 			<template #headerbutton>
 				<p-button :icon="'pi ' + (fixedHeader ? 'bi-table' : 'bi-layout-text-sidebar')" :title="t('fixedHeader')" @click="toggleFixedHeader" severity="secondary"></p-button>
 			</template>
 
 			<template #expansion="props">
-				<div class="p-4">
-					<h5>{{t("part.part_list")}} {{props.data.part_group.title}}</h5>
-					<search-table ref="partlisttable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" :urlpath="`/parts/${props.data.id}/partlist`" :serverside="false" state-key="dt-partlisttable" selectable :edit-count="false" :loading="isPartslistLoading" :has-amount="true" :paged="false" :has-part-number="true" size="small"/></search-table>
+				<div class="p-4" v-show="partlist?.totalElements > 0">
+					<h5>{{t("part.part_list")}}</h5>
+					<search-table :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" :urlpath="`/parts/${props.data.id}/partlist`" :serverside="false" state-key="dt-partlisttable" selectable :edit-count="false" :has-amount="true" :paged="false" :has-part-number="true" size="small" :on-load="onPartlistLoaded"/></search-table>
+				</div>
+				<div class="p-4" v-show="partlist?.totalElements == 0">
+					<h5>{{t("part.variants_of", {name: props.data.part_group.title})}}</h5>
+					<search-table :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" :urlpath="`/parts/${props.data.id}/variants`" :serverside="false" state-key="dt-variantstable" :paged="false" size="small" :on-load="onVariantsLoaded"/>
 				</div>
 			</template>
 		</search-table>
