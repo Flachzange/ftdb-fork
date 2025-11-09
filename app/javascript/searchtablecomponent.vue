@@ -431,7 +431,7 @@ export default {
 				{{ props.data.part_group.category.full_title }}
 			</a>
 		</template>
-		<Column v-if="expandable" expander style="width: 5rem" />
+		<Column v-if="expandable" expander header-style="width: 5rem"></Column>
 		<Column field="check" v-if="selectable" selectionMode="multiple" header-style="width: 3rem"></Column>
 		<Column sortable v-if="hasAmount" field="amount" :header="t('part_list_entry.amount')" style="min-width: 10vw;">
 			<template #body="props">
