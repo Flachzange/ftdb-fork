@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			return {
 				heightOffset: this.getHeightOffset(),
 				fixedHeader: getLocalStorage('fixed_header', window.innerHeight < 720 ? 'false' : 'true') === 'true',
+				isPartslistLoading: false,
 			};
 		},
 		computed: {

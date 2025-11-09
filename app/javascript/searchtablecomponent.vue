@@ -143,6 +143,7 @@ class PartsPopover {
 	}
 }
 
+
 export default {
 	components: {
 		DataTable, Column, IconField, InputIcon, InputText, Button, Select, MultiSelect
@@ -165,6 +166,7 @@ export default {
 		'fixedHeader': {type: Boolean, default: true},
 		'hasPartNumber': {type: Boolean, default: false},
 		'size': {default: undefined},
+		'expandable': {type: Boolean, default: false},
 	},
 	data() {
 		const url = new URL(window.location);
@@ -188,6 +190,7 @@ export default {
 			myCommentOptions: [...document.querySelectorAll("#myCommentOptions option")].map(opt => opt.value),
 			hidden_columns: getPartListHiddenColums(),
 			selected: null,
+			expandedRows: [],
 		}
 	},
 	mounted() {
@@ -392,6 +395,7 @@ export default {
 		:row-class="rowClass"
 		@state-restore="onStateRestore($event)"
 		:size="size"
+		v-model:expanded-rows="expandedRows"
 		>
 		<template #header>
 			<div class="row">
@@ -404,7 +408,7 @@ export default {
 				</div>
 				<div class="col-lg-2 col-3 text-end">
 					<div class="btn-group" role="group">
-						<slot name="headerbuttonpre"></slot>
+						<slot name="headerbutton"></slot>
 						<Button icon="bi bi-download" :title="t('csvExport')" @click="this.exportCsv()" class="btn"></Button>
 						<MultiSelect :options="Object.entries(hidden_columns).map(entry => ({value: entry[0], text: t((entry[0].startsWith('part_group') ? '' : 'part.') + entry[0], { count: 2, defaultValue: t(entry[0].replace('part_group', 'part')) })})).sort((a,b) => a.text.localeCompare(b.text))" option-label="text" option-value="value" :show-toggle-all="false" :placeholder="t('columnsDisplay')" class="btn"
 							:default-value="Object.entries(hidden_columns).filter(entry => !entry[1]).map(entry => entry[0])"
@@ -413,7 +417,6 @@ export default {
 								<i class="bi bi-sliders2"></i>
 							</template>
 						</MultiSelect>
-						<slot name="headerbutton"></slot>
 					</div>
 				</div>
 			</div>
@@ -423,6 +426,7 @@ export default {
 				{{ props.data.part_group.category.full_title }}
 			</a>
 		</template>
+		<Column v-if="expandable" expander style="width: 5rem" />
 		<Column field="check" v-if="selectable" selectionMode="multiple" header-style="width: 3rem"></Column>
 		<Column sortable v-if="hasAmount" field="amount" :header="t('part_list_entry.amount')" style="min-width: 10vw;">
 			<template #body="props">
@@ -547,6 +551,11 @@ export default {
 				</a>
 			</template>
 		</Column>
+		<template #expansion="props">
+			<div class="p-4">
+				<slot name="expansion" :data="props.data"></slot>
+			</div>
+		</template>
 		 <template #footer>
 			<slot name="footer"></slot>
 		 </template>
