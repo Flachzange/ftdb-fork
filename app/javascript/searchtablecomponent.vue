@@ -441,7 +441,7 @@ export default {
 		<Column v-if="!hidden_columns['image']" field="image" :header="t('part.image')" style="min-width: 10vw;">
 			<template #body="props">
 				<a :href='props.data.ftdb30TicketNumber ? "/ft-article/" + props.data.ftdb30TicketNumber : "/parts/" + props.data.id'>
-					<img :src="props.data.image" v-if="props.data.image" style="max-width: 100%; max-height: 96px;" alt="image of part"/>
+					<img :src="props.data.image" v-if="props.data.image && !isLoading" class="spinner-border" onload="this.classList.remove('spinner-border')" style="max-width: 100%; max-height: 96px;" :alt="`image of ${props.data.part_group.title}`"/>
 				</a>
 			</template>
 		</Column>
