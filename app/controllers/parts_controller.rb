@@ -16,7 +16,11 @@ class PartsController < ApplicationController
 						redirect_to part_path(part)
 					end
 				else
-					@categories = Category.where(:parent => nil)
+					last = Category.order(:updated_at).last
+					if stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version)
+						fresh_when last_modified: last.updated_at.utc, etag: last.cache_key_with_version
+						@categories = Category.where(:parent => nil)
+					end
 				end
 			end
 			format.json do
@@ -121,7 +125,7 @@ class PartsController < ApplicationController
 						@my_parts = @user.my_parts.includes(:part).where(:part => {id: part_ids})
 					end
 
-					fresh_when last_modified: last.updated_at.utc, etag: last
+					fresh_when last_modified: last.updated_at.utc, etag: last.cache_key_with_version
 				end
 			end
 		end
@@ -144,16 +148,16 @@ class PartsController < ApplicationController
 	end
 
 	def overlay
-		@part = Rails.cache.fetch ["parts_overlay", Part.all.cache_key, params[:part_id]], expirese: 1.hour do
-			Part.find(params[:part_id])
+		@part = Part.find(params[:part_id])
+		if stale?(last_modified: @part.updated_at.utc, etag: @part.cache_key_with_version)
+			render :layout => "overlay"
 		end
-		render :layout => "overlay"
 	end
 
 	def partlist
 		last = PartListEntry.order(:updated_at).last
 		if stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version)
-			fresh_when last_modified: last.updated_at.utc, etag: last
+			fresh_when last_modified: last.updated_at.utc, etag: last.cache_key_with_version
 			@partlist = PartListEntry.includes(:item_eager_all).where(:part_id => params[:part_id])
 		end
 	end
@@ -184,7 +188,7 @@ class PartsController < ApplicationController
 	def contained
 		last = PartListEntry.order(:updated_at).last
 		if stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version)
-			fresh_when last_modified: last.updated_at.utc, etag: last
+			fresh_when last_modified: last.updated_at.utc, etag: last.cache_key_with_version
 			@partlist = PartListEntry.includes(:part_eager_all).where(:item_id => params[:part_id])
 		end
 	end
@@ -193,7 +197,7 @@ class PartsController < ApplicationController
 		@part = Part.find(params[:part_id])
 
 		if stale?(last_modified: @part.updated_at.utc, etag: @part.cache_key_with_version)
-			fresh_when last_modified: @part.updated_at.utc, etag: @part
+			fresh_when last_modified: @part.updated_at.utc, etag: @part.cache_key_with_version
 			@variants = Part.eager_group.find(params[:part_id]).part_group.variants
 		end
 	end
