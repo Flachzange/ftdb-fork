@@ -39,7 +39,7 @@
 				<% if @part.image %>
 					<div class="row">
 						<div class="col-lg-12">
-							<%= image_tag @part.image.file, class: "img-fluid mb-2", alt: "image of part", style: "max-width: 360px; max-height: 360px;" %>
+							<%= image_tag @part.image.url, class: "img-fluid mb-2", alt: "image of part", style: "max-width: 360px; max-height: 360px;" %>
 						</div>
 					</div>
 				<% end %>

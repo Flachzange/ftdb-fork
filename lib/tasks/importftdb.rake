@@ -46,17 +46,20 @@ namespace :db do
 					histnumber.save!(validate: false)
 				end
 
-				if ENV['IMPORT_NO_ATTACHMENTS'].blank?
-					URI.open("https://ft-datenbank.de/parts/#{jsonpart['id']}/attachments", "accept" => "application/json") do |f|
-						jsonattachments = JSON.parse(f.readlines().join(""))
-						jsonattachments.each do |jsonattachment|
-							attachment = part.attachments.build
-							attachment.update(title: jsonattachment["title"])
-							img = URI("https://ft-datenbank.de" + jsonattachment["path"]).open
-							attachment.file.attach(io: img, filename: File.basename(jsonattachment["path"]))
-							if jsonattachment["path"] == jsonpart["image"]
-								part.image = attachment
-							end
+				URI.open("https://ft-datenbank.de/parts/#{jsonpart['id']}/attachments", "accept" => "application/json") do |f|
+					jsonattachments = JSON.parse(f.readlines().join(""))
+					jsonattachments.each do |jsonattachment|
+						attachment = part.attachments.build
+						attachment.update(title: jsonattachment["title"])
+						uri = URI("https://ft-datenbank.de" + jsonattachment["path"])
+						if ENV['IMPORT_LINK_ATTACHMENTS'].blank?
+							attachment.file.attach(io: uri.open, filename: File.basename(jsonattachment["path"]))
+						else
+							attachment.link = uri.to_s
+							attachment.save!
+						end
+						if jsonattachment["path"] == jsonpart["image"]
+							part.image = attachment
 						end
 					end
 				end

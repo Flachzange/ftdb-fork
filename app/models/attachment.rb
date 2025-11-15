@@ -8,15 +8,20 @@
 #  title              :string
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
+#  link               :string
 #
 class Attachment < ApplicationRecord
 	belongs_to :part
 	has_one_attached :file
 
 	validates :title, presence: true
-	validate :file_validation
+	validate :file_validation, if: Proc.new { |a| a.link.blank? }
 
 	before_destroy :ensure_not_referenced
+
+	def url
+		link.nil? ? Rails.application.routes.url_helpers.polymorphic_path(file, :only_path => true) : link
+	end
 
 	private
 		def file_validation

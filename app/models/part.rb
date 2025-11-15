@@ -159,7 +159,7 @@ class Part < ApplicationRecord
 			update_number_at
 			if self.image.nil?
 				# if only one image attached set this as default
-				images = self.attachments.filter { |att| att.file.content_type.starts_with?('image/')}
+				images = self.attachments.filter { |att| att.file.content_type&.starts_with?('image/')}
 				if images.length == 1
 					self.image = images[0]
 				end
