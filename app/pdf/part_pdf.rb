@@ -40,14 +40,14 @@ class PartPdf
 									file.flush
 									[file.path, entry[:part].image.file.content_type]
 								else
-									uri = URI.open(entry[:part].image.url)	
+									uri = URI.open(entry[:part].image.url)
 									file.write(uri.read)
 									file.flush
 									[file.path, uri.meta["content-type"]]
 								end
 							end
 							img = imgfile if ["image/jpeg", "image/png"].include? content_type
-							img = ImageProcessing::MiniMagick.source(imgfile).convert!("jpg") unless ["image/jpeg", "image/png"].include? content_type
+							img = ImageProcessing::Vips.source(imgfile).convert!("jpg") unless ["image/jpeg", "image/png"].include? content_type
 							image img, position: :center, vposition: :center, fit: [bounds.width - 2*margin, bounds.height - 2*margin]
 							file.close
 							file.unlink
