@@ -17,15 +17,14 @@ class PartsController < ApplicationController
 					end
 				else
 					last = Category.order(:updated_at).last
-					if stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version)
-						fresh_when last_modified: last.updated_at.utc, etag: last.cache_key_with_version
+					if stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version + (@user&.cache_key_with_version || ""))
 						@categories = Category.where(:parent => nil)
 					end
 				end
 			end
 			format.json do
 				last = Part.order(:updated_at).last
-				if stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version)
+				if stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version + (@user&.cache_key_with_version || ""))
 					parts = Part.eager_all
 					if !params[:filters].blank?
 						JSON.parse(params[:filters]).each do |key, value|
@@ -124,8 +123,6 @@ class PartsController < ApplicationController
 					if @user and !params[:include_my_parts].blank?
 						@my_parts = @user.my_parts.includes(:part).where(:part => {id: part_ids})
 					end
-
-					fresh_when last_modified: last.updated_at.utc, etag: last.cache_key_with_version
 				end
 			end
 		end
@@ -164,7 +161,7 @@ class PartsController < ApplicationController
 				format.pdf do
 					partlistprint = @partlist.map{|entry| {part: entry.item_eager_all, part_number: entry.part_number, amount: entry.amount}}
 					pdf = PartPdf.new(partlistprint).header(t(:partlist, name: @partlist.first.part.part_group.title)).table
-					send_data pdf.render, filename: "articles.pdf", type: "application/pdf"
+					send_data pdf.render, filename: "#{I18n.transliterate(t(:partlist, name: @partlist.first.part.part_group.title))}.pdf", type: "application/pdf"
 				end
 			end
 		end

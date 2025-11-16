@@ -44,7 +44,7 @@ class MyPartsController < ApplicationController
 					.sort!{|a,b| a.part.current_number.to_f <=> b.part.current_number.to_f}
 					.map{|entry| {part: entry.part, part_number: entry.part.current_number, amount: entry.count}}
 				pdf = PartPdf.new(@my_parts).header(t('nav.myparts')).table
-				send_data pdf.render, filename: "myparts.pdf", type: "application/pdf"
+				send_data pdf.render, filename: "#{I18n.transliterate(t('nav.myparts'))}.pdf", type: "application/pdf"
 			end
 		end
 	end
