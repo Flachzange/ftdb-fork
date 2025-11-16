@@ -68,10 +68,10 @@
         "part_list_year": "Erscheinungsjahr Einzelteil nach Kasten",
         "required": "erforderlich",
         "taken": "Ist bereits vorhanden",
-        "takenVariant": "Variante ist in dieser Artikelgruppe bereits vorhanden"
+        "takenVariant": "Variante ist in dieser Variantengruppe bereits vorhanden"
       }
     },
-    "existsGroupTitle": "Hinweis: Es existiert bereits eine Artikelgruppe mit dem Namen %{title}",
+    "existsGroupTitle": "Hinweis: Es existiert bereits eine Variantengruppe mit dem Namen %{title}",
     "filter": "Filter",
     "fixedHeader": "Kopfzeile fixieren",
     "flash": {
@@ -79,7 +79,7 @@
       "error": "Es sind Validierungsfehler aufgetreten.",
       "update": "%{name} wurde erfolgreich gespeichert."
     },
-    "group": "Artikelgruppe",
+    "group": "Variantengruppe",
     "history": "Änderungshistorie",
     "kits": {
       "one": "%{count} Baukasten",
@@ -101,7 +101,7 @@
     "login": "Anmelden",
     "loginhelp": "Melde dich mit deinem ftc-Konto an um deinen Teilebestand zu verwalten.",
     "matchMyParts": "Bestand abgleichen",
-    "movegroup": "%{title} in andere Artikelgruppe verschieben",
+    "movegroup": "%{title} in andere Variantengruppe verschieben",
     "my_part": {
       "comment": "Eigener Kommentar",
       "count": "Bestand"
@@ -168,7 +168,9 @@
     "part_list_entry": {
       "amount": "Anzahl"
     },
+    "partlist": "Einzelteilübersicht %{name}",
     "partsSelected": "Artikel ausgewählt",
+    "pdfExport": "PDF Erzeugen",
     "provider_search_link": "%{name} bei %{provider}",
     "resettable": "Standardwerte wiederherstellen",
     "restore": {

@@ -1,7 +1,7 @@
 class MyPartsController < ApplicationController
 	before_action :signed_in_user?,  only: [:create]
 
-	def index
+	def fetch_my_parts
 		my_parts = {}
 		@user&.my_parts.eager_load(part: [:hist_numbers, part_group: [:category], part_list: [item: [:hist_numbers, part_group: [:category], :image => {file_attachment: :blob}]], :image => {file_attachment: :blob}]).each do |my_part|
 			if my_part.part.part_list.size == 0
@@ -27,7 +27,26 @@ class MyPartsController < ApplicationController
 				end
 			end
 		end
-		@my_parts = my_parts.values
+
+		my_parts.values
+	end
+
+	def index
+
+		respond_to do |format|
+			format.html do
+			end
+			format.json do
+				@my_parts = fetch_my_parts
+			end
+			format.pdf do
+				@my_parts = fetch_my_parts
+					.sort!{|a,b| a.part.current_number.to_f <=> b.part.current_number.to_f}
+					.map{|entry| {part: entry.part, part_number: entry.part.current_number, amount: entry.count}}
+				pdf = PartPdf.new(@my_parts).header(t('nav.myparts')).table
+				send_data pdf.render, filename: "myparts.pdf", type: "application/pdf"
+			end
+		end
 	end
 
 	def create
