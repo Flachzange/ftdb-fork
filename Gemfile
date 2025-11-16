@@ -43,6 +43,8 @@ gem 'active_snapshot'
 # Can be configured to work on production as well see: https://github.com/MiniProfiler/rack-mini-profiler/blob/master/README.md
 gem 'rack-mini-profiler'
 
+gem 'prawn'
+
 group :development, :test do
   # Use sqlite3 as the database for Active Record
   gem 'sqlite3'

@@ -157,8 +157,16 @@ class PartsController < ApplicationController
 	def partlist
 		last = PartListEntry.order(:updated_at).last
 		if stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version)
-			fresh_when last_modified: last.updated_at.utc, etag: last.cache_key_with_version
 			@partlist = PartListEntry.includes(:item_eager_all).where(:part_id => params[:part_id])
+			respond_to do |format|
+				format.json do
+				end
+				format.pdf do
+					partlistprint = @partlist.map{|entry| {part: entry.item_eager_all, part_number: entry.part_number, amount: entry.amount}}
+					pdf = PartPdf.new(partlistprint).header(t(:partlist, name: @partlist.first.part.part_group.title)).table
+					send_data pdf.render, filename: "articles.pdf", type: "application/pdf"
+				end
+			end
 		end
 	end
 
