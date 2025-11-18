@@ -93,6 +93,10 @@ class PartsController < ApplicationController
 					if !params[:category].blank?
 						parts = parts.where(:part_groups => {:categories => {:id => Category.find_by_id(params[:category]).all_categories}})
 					end
+					if !params[:changedateFrom].blank?
+						date = DateTime.parse(params[:changedateFrom])
+						parts = parts.where("parts.updated_at >= ? or part_groups.updated_at >= ?", date, date)
+					end
 					if params[:size].to_i > 0
 						parts = parts.paginate(page: params[:page], per_page: params[:size])
 					end

@@ -8,7 +8,7 @@ json.colors part.colors
 json.language part.language
 json.year part.year
 json.sfpartsid part.sfpartsid
-json.changedate part.updated_at
+json.changedate [part.updated_at, part.part_group.updated_at].max
 json.hist_numbers do
 	json.array! part.hist_numbers do |histnum|
 		json.number histnum.number

@@ -10,7 +10,7 @@
 #  updated_at :datetime         not null
 #
 class PartHistNumber < ApplicationRecord
-	belongs_to :part
+	belongs_to :part, :touch => true
 
 	validates :year, numericality: { only_integer: true, greater_than_or_equal_to: 1960, allow_nil: true }, presence: true
 	#validate :uniqueness_validation # disabled 2025-11-05: Sternlasche with 31581 in grey & red in the same year

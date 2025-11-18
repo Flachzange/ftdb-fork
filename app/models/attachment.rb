@@ -11,7 +11,7 @@
 #  link               :string
 #
 class Attachment < ApplicationRecord
-	belongs_to :part
+	belongs_to :part, :touch => true
 	has_one_attached :file
 
 	validates :title, presence: true

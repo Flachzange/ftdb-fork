@@ -54,6 +54,12 @@ paths:
         in: query
         schema:
           type: string
+      - name: changedateFrom
+        in: query
+        description: Only parts which were updated after ISO time string
+        example: '2025-10-31T09:00:00.000Z'
+        schema:
+          type: string
       - name: size
         in: query
         example: '100'

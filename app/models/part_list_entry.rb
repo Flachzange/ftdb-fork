@@ -11,7 +11,7 @@
 #  part_number :string
 #
 class PartListEntry < ApplicationRecord
-	belongs_to :part, :class_name => 'Part'
+	belongs_to :part, :class_name => 'Part', :touch => true
 	belongs_to :item, :class_name => 'Part'
 	belongs_to :part_eager_all, -> { eager_all }, :class_name => 'Part', :foreign_key => 'part_id', optional: true
 	belongs_to :item_eager_all, -> { eager_all }, :class_name => 'Part', :foreign_key => 'item_id', optional: true
