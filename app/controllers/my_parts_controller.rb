@@ -32,7 +32,6 @@ class MyPartsController < ApplicationController
 	end
 
 	def index
-
 		respond_to do |format|
 			format.html do
 			end
@@ -42,7 +41,7 @@ class MyPartsController < ApplicationController
 			format.pdf do
 				@my_parts = fetch_my_parts
 					.sort!{|a,b| a.part.current_number.to_f <=> b.part.current_number.to_f}
-					.map{|entry| {part: entry.part, part_number: entry.part.current_number, amount: entry.count}}
+					.map{|entry| {part: entry.part, part_number: entry.part.current_number, amount: entry.count, comment: entry.comment}}
 				pdf = PartPdf.new(@my_parts).header(t('nav.myparts')).table
 				send_data pdf.render, filename: "#{I18n.transliterate(t('nav.myparts'))}.pdf", type: "application/pdf"
 			end
