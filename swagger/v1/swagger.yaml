@@ -170,6 +170,28 @@ paths:
                         type: integer
         '404':
           description: not found
+  "/parts/{id}/attachments":
+    get:
+      summary: Retrieves attachments of a part
+      tags:
+      - Parts
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: found
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/attachment"
+        '404':
+          description: not found
 servers:
 - url: "{defaultHost}"
   variables:
@@ -294,3 +316,16 @@ components:
           type: string
           example: Locker 1 Slot 4
       description: Own inventory, only included if login cookie is provided.
+    attachment:
+      type: object
+      properties:
+        title:
+          type: string
+          example: CAD-Zeichnung oder älteres Foto eines Bauteils
+        ftdb30TicketNumber:
+          type: string
+        path:
+          type: string
+      required:
+      - title
+      - path

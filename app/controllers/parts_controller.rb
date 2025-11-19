@@ -100,7 +100,7 @@ class PartsController < ApplicationController
 					if params[:size].to_i > 0
 						parts = parts.paginate(page: params[:page], per_page: params[:size])
 					end
-					sort = {}
+					sort = {} # ruby guarantees constent key order on a hash
 					params[:sortBy] = "id" if params[:sortBy].blank?
 					params[:sortBy].split(",").each_with_index do |sortBy, i|
 						sortBy = case sortBy
@@ -120,6 +120,7 @@ class PartsController < ApplicationController
 						sortAsc = params[:sortAsc]&.split(",")&.dig(i) == 'false' ? :desc : :asc
 						sort[sortBy] = sortAsc
 					end
+					sort["id"] = :asc unless sort.has_key? "id" # also 2nd sort on unique key so order is predictive
 					parts = sort.length == 0 ? parts : parts.order(sort)
 					@totalElements = params[:size].to_i > 0 ? parts.total_entries : parts.count
 					@parts = parts

@@ -95,6 +95,14 @@ RSpec.configure do |config|
 						},
 						description: "Own inventory, only included if login cookie is provided."
 					},
+					attachment: {
+						type: :object, properties: {
+							title: { type: :string, example: "CAD-Zeichnung oder älteres Foto eines Bauteils" },
+							ftdb30TicketNumber: { type: :string  },
+							path: { type: :string },
+						},
+						required: [ 'title', 'path' ]
+					},
 				}
 			},
 		}

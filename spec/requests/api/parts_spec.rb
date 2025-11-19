@@ -93,4 +93,23 @@ RSpec.describe 'api/parts', type: :request do
 			end
 		end
 	end
+
+	path '/parts/{id}/attachments' do
+		get 'Retrieves attachments of a part' do
+			tags 'Parts'
+			produces 'application/json'
+			parameter name: :id, in: :path, type: :string
+
+			response '200', 'found' do
+				schema type: :array, items: {'$ref' => '#/components/schemas/attachment'}
+				let(:id) { Attachment.create! }
+				run_test!
+			end
+
+			response '404', 'not found' do
+				let(:id) { -1 }
+				run_test!
+			end
+		end
+	end
 end
