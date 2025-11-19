@@ -3,6 +3,7 @@
 		<search-table category="<%= category&.id %>" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath="<%=urlpath if defined? urlpath %>" :serverside="<%= not defined? urlpath %>" :has-user="<%= !@user.nil? %>" :edit-count="<%= not defined?(editCount) or editCount %>" :fixed-header="fixedHeader" :expandable="false" :on-row-expand="onRowExpand">
 			<template #headerbutton>
 				<p-button :icon="'pi ' + (fixedHeader ? 'bi-table' : 'bi-layout-text-sidebar')" :title="t('fixedHeader')" @click="toggleFixedHeader" severity="secondary"></p-button>
+				<%= yield %>
 			</template>
 
 			<template #expansion="props">
