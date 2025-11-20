@@ -31,3 +31,4 @@
 
 en:
   pagination: "({currentPage} of {totalPages})"
+  pdfPagination: "page %{page} of %{total}"

@@ -48,6 +48,11 @@
     },
     "columnsDisplay": "Spalten konfigurieren",
     "csvExport": "CSV Herunterladen",
+    "date": {
+      "formats": {
+        "default": "%d.%m.%Y"
+      }
+    },
     "delete": {
       "confirm": "Wirklich entfernen?",
       "name": "%{title} löschen"
@@ -171,6 +176,7 @@
     "partlist": "Einzelteilübersicht %{name}",
     "partsSelected": "Artikel ausgewählt",
     "pdfExport": "PDF Erzeugen",
+    "pdfPagination": "Seite %{page} von %{total}",
     "provider_search_link": "%{name} bei %{provider}",
     "resettable": "Standardwerte wiederherstellen",
     "restore": {
@@ -438,6 +444,7 @@
       }
     },
     "pagination": "({currentPage} of {totalPages})",
+    "pdfPagination": "page %{page} of %{total}",
     "support": {
       "array": {
         "last_word_connector": ", and ",

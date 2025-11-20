@@ -22,6 +22,7 @@ de:
   partsSelected: "Artikel ausgewählt"
   existsGroupTitle: "Hinweis: Es existiert bereits eine Variantengruppe mit dem Namen %{title}"
   pagination: "({currentPage} von {totalPages})"
+  pdfPagination: "Seite %{page} von %{total}"
   attachments:
     one: "%{count} Anhang"
     other: "%{count} Anhänge"
@@ -156,6 +157,9 @@ de:
     update: "%{name} wurde erfolgreich gespeichert."
     destroy: "%{name} wurde gelöscht."
     error: "Es sind Validierungsfehler aufgetreten."
+  date:
+    formats:
+      default: "%d.%m.%Y"
   time:
     formats:
       default: '%d.%m.%Y %H:%M'

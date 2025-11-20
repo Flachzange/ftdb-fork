@@ -3,10 +3,12 @@ require "open-uri"
 
 class PartPdf
 	include Prawn::View
+	include ActionView::Helpers::NumberHelper
 	def initialize(partlist)
 		@partlist = partlist
 		define_grid(columns: 2, rows: 15, gutter: 0)
 		@first_page_row_off = 0
+		font "app/assets/fonts/DejaVuSans.ttf"
 	end
 
 	def document
@@ -15,16 +17,15 @@ class PartPdf
 
 	def header(title)
 		grid([0, 0], [0, 1]).bounding_box do
-			text title, size: 14, styles: [:bold], valign: :bottom
+			text title, size: 14, valign: :bottom
 		end
 		@first_page_row_off = 1
 		self
 	end
 
 	def table
-		font "app/assets/fonts/Futura LtCn BT Light.ttf"
 		stroke_color '176fc1'
-		font_size 8
+		font_size 6
 		row = @first_page_row_off
 		column = 0
 		page = 0
@@ -56,7 +57,7 @@ class PartPdf
 					stroke_bounds
 				end
 				bounding_box([bounds.width/9 * 3, bounds.top - margin], width: bounds.width/9, height: bounds.height - 2*margin) do
-					text entry[:part_number], align: :center, valign: :top
+					text number_with_delimiter(entry[:part_number], :delimiter => ' '), align: :center, valign: :top
 					text "#{entry[:amount]} x", align: :center, valign: :bottom
 				end
 				bounding_box([bounds.width/9 * 4, bounds.top], width: bounds.width/9 * 5, height: bounds.height) do
@@ -80,6 +81,16 @@ class PartPdf
 				end
 			end
 		end
+
+		# Footer
+		(1..page_count).each do |p|
+			go_to_page(p)
+			bounding_box([0, -2], width: bounds.width, height: 50) do
+				text_box I18n.t(:effective, date: I18n.l(Date.today)), align: :left
+				text_box I18n.t(:pdfPagination, page: p, total: page_count), align: :right
+			end
+		end
+
 		return self
 	end
 end
