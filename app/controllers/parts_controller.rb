@@ -3,7 +3,6 @@ class PartsController < ApplicationController
 	before_action :signed_in_admin?,  only: [:restore]
 
 	def index
-		i18nColorsToKey = Part::COLORS.map {|col| [I18n.t(col, scope: "colors").downcase, Part::COLORS.index(col)]}.to_h
 		respond_to do |format|
 			format.html do
 				if !params[:number].blank?
@@ -25,109 +24,21 @@ class PartsController < ApplicationController
 			format.json do
 				last = Part.order(:updated_at).last
 				if stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version + (@user&.cache_key_with_version || ""))
-					parts = Part.eager_all
-					if !params[:filters].blank?
-						JSON.parse(params[:filters]).each do |key, value|
-							next if value.blank?
-							next if !params[:searchcolums].blank? and !params[:searchcolums]&.include? key
-							wildcardvalue = value.downcase.gsub("*", "%")
-							wildcardvalue = "%" + wildcardvalue + "%" if !wildcardvalue.include? "%" # only do contains if this is not a wildcard search
-							case key
-							when "part_group.title"
-								parts = parts.where("lower(part_groups.title) LIKE ?", "#{wildcardvalue}")
-							when "current_number"
-								parts = parts.where("lower(current_number) LIKE ?", "#{wildcardvalue}")
-							when "remarks"
-								parts = parts.where("lower(parts.remarks) LIKE ?", "#{wildcardvalue}")
-							when "part_group.remarks"
-								parts = parts.where("lower(part_groups.remarks) LIKE ?", "#{wildcardvalue}")
-							when "colors"
-								color = Part::COLORS.index(value.to_sym)
-								parts = parts.where("color1 = ? or color2 = ? or color3 = ?", color, color, color)
-							when "language"
-								lang = Part::LANGUAGES.index(value.to_sym)
-								parts = parts.where(:language => lang)
-							when "bio"
-								parts = parts.where("parts.bio = ?", ActiveModel::Type::Boolean.new.cast(value))
-							end
-						end
-					end
-					if !params[:searchtext].blank?
-						params[:searchtext].split(/ (?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)/).each do |s| # https://stackoverflow.com/questions/18893390/splitting-on-comma-outside-quotes
-							s = s.remove('"').downcase
-							neg = s.starts_with? "-"
-							s = s.delete_prefix("-") if neg
-							next if s.length == 0
-
-							if not neg
-								searchCond = Part.where("0=1")
-								searchCond = searchCond.or(Part.where('lower(current_number) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'current_number'
-								searchCond = searchCond.or(Part.where('lower(part_hist_numbers.number) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'hist_numbers'
-								searchCond = searchCond.or(Part.where('lower(part_groups.title) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.title'
-								searchCond = searchCond.or(Part.where('lower(parts.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'remarks'
-								searchCond = searchCond.or(Part.where('lower(part_groups.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.remarks'
-								searchCond = searchCond.or(Part.where('lower(categories.title) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.category.title'
-								if params[:searchcolums]&.include? 'colors'
-									i18nColorsToKey.keys().grep(/#{Regexp.quote(s)}/).map {|i18ncolor| i18nColorsToKey[i18ncolor]}.each do |color|
-										searchCond = searchCond.or(Part.where("color1 = ? or color2 = ? or color3 = ?", color, color, color))
-									end
-								end
-							else
-								searchCond = Part.where("1=1")
-								searchCond = searchCond.and(Part.where.not('lower(current_number) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'current_number'
-								searchCond = searchCond.and(Part.where.not('lower(part_hist_numbers.number) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'hist_numbers'
-								searchCond = searchCond.and(Part.where.not('lower(part_groups.title) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.title'
-								searchCond = searchCond.and(Part.where.not('lower(parts.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'remarks'
-								searchCond = searchCond.and(Part.where.not('lower(part_groups.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.remarks'
-								searchCond = searchCond.and(Part.where.not('lower(categories.title) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.category.title'
-								if params[:searchcolums]&.include? 'colors'
-									i18nColorsToKey.keys().grep(/#{Regexp.quote(s)}/).map {|i18ncolor| i18nColorsToKey[i18ncolor]}.each do |color|
-										searchCond = searchCond.and(Part.where.not("color1 = ? or color2 = ? or color3 = ?", color, color, color))
-									end
-								end
-							end
-
-							parts = parts.merge(searchCond)
-						end
-					end
-					if !params[:category].blank?
-						parts = parts.where(:part_groups => {:categories => {:id => Category.find_by_id(params[:category]).all_categories}})
-					end
-					if !params[:changedateFrom].blank?
-						date = DateTime.parse(params[:changedateFrom])
-						parts = parts.where("parts.updated_at >= ? or part_groups.updated_at >= ?", date, date)
-					end
-					if params[:size].to_i > 0
-						parts = parts.paginate(page: params[:page], per_page: params[:size])
-					end
-					sort = {} # ruby guarantees constent key order on a hash
-					params[:sortBy] = "id" if params[:sortBy].blank?
-					params[:sortBy].split(",").each_with_index do |sortBy, i|
-						sortBy = case sortBy
-							when "amount" then next
-							when "remarks" then "parts.remarks"
-							when "year" then "parts.year"
-							when "changedate" then "parts.updated_at"
-							when "part_group.title" then "part_groups.title"
-							when "part_group.weight" then "part_groups.weight"
-							when "part_group.length" then "part_groups.length"
-							when "part_group.width" then "part_groups.width"
-							when "part_group.height" then "part_groups.height"
-							when "part_group.remarks" then "part_groups.remarks"
-							when "part_group.category.title" then "categories.title"
-							else sortBy || "parts.id"
-						end
-						sortAsc = params[:sortAsc]&.split(",")&.dig(i) == 'false' ? :desc : :asc
-						sort[sortBy] = sortAsc
-					end
-					sort["id"] = :asc unless sort.has_key? "id" # also 2nd sort on unique key so order is predictive
-					parts = sort.length == 0 ? parts : parts.order(sort)
+					parts = get_parts
 					@totalElements = params[:size].to_i > 0 ? parts.total_entries : parts.count
 					@parts = parts
 					part_ids = @parts.select { |part| part.id }
 					if @user and !params[:include_my_parts].blank?
 						@my_parts = @user.my_parts.includes(:part).where(:part => {id: part_ids})
 					end
+				end
+			end
+			format.pdf do
+				last = Part.order(:updated_at).last
+				if stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version)
+					partlistprint = get_parts.map{|part| {part: part, part_number: part.current_number}}
+					pdf = PartPdf.new(partlistprint).table
+					send_data pdf.render, filename: "#{I18n.transliterate(t('part.other'))}.pdf", type: "application/pdf"
 				end
 			end
 		end
@@ -351,5 +262,106 @@ class PartsController < ApplicationController
 	private
 		def part_params
 			params.require(:part).permit(:year, :color1, :color2, :color3, :language, :remarks, :image, :bio, hist_numbers_attributes: [:id, :number, :year, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id], part_group_attributes: [:id, :title, :weight, :remarks, :category_id, :length, :width, :height])
+		end
+
+		def get_parts
+			i18nColorsToKey = Part::COLORS.map {|col| [I18n.t(col, scope: "colors").downcase, Part::COLORS.index(col)]}.to_h
+			parts = Part.eager_all
+			if !params[:filters].blank?
+				JSON.parse(params[:filters]).each do |key, value|
+					next if value.blank?
+					next if !params[:searchcolums].blank? and !params[:searchcolums]&.include? key
+					wildcardvalue = value.downcase.gsub("*", "%")
+					wildcardvalue = "%" + wildcardvalue + "%" if !wildcardvalue.include? "%" # only do contains if this is not a wildcard search
+					case key
+					when "part_group.title"
+						parts = parts.where("lower(part_groups.title) LIKE ?", "#{wildcardvalue}")
+					when "current_number"
+						parts = parts.where("lower(current_number) LIKE ?", "#{wildcardvalue}")
+					when "remarks"
+						parts = parts.where("lower(parts.remarks) LIKE ?", "#{wildcardvalue}")
+					when "part_group.remarks"
+						parts = parts.where("lower(part_groups.remarks) LIKE ?", "#{wildcardvalue}")
+					when "colors"
+						color = Part::COLORS.index(value.to_sym)
+						parts = parts.where("color1 = ? or color2 = ? or color3 = ?", color, color, color)
+					when "language"
+						lang = Part::LANGUAGES.index(value.to_sym)
+						parts = parts.where(:language => lang)
+					when "bio"
+						parts = parts.where("parts.bio = ?", ActiveModel::Type::Boolean.new.cast(value))
+					end
+				end
+			end
+			if !params[:searchtext].blank?
+				params[:searchtext].split(/ (?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)/).each do |s| # https://stackoverflow.com/questions/18893390/splitting-on-comma-outside-quotes
+					s = s.remove('"').downcase
+					neg = s.starts_with? "-"
+					s = s.delete_prefix("-") if neg
+					next if s.length == 0
+
+					if not neg
+						searchCond = Part.where("0=1")
+						searchCond = searchCond.or(Part.where('lower(current_number) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'current_number'
+						searchCond = searchCond.or(Part.where('lower(part_hist_numbers.number) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'hist_numbers'
+						searchCond = searchCond.or(Part.where('lower(part_groups.title) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.title'
+						searchCond = searchCond.or(Part.where('lower(parts.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'remarks'
+						searchCond = searchCond.or(Part.where('lower(part_groups.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.remarks'
+						searchCond = searchCond.or(Part.where('lower(categories.title) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.category.title'
+						if params[:searchcolums]&.include? 'colors'
+							i18nColorsToKey.keys().grep(/#{Regexp.quote(s)}/).map {|i18ncolor| i18nColorsToKey[i18ncolor]}.each do |color|
+								searchCond = searchCond.or(Part.where("color1 = ? or color2 = ? or color3 = ?", color, color, color))
+							end
+						end
+					else
+						searchCond = Part.where("1=1")
+						searchCond = searchCond.and(Part.where.not('lower(current_number) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'current_number'
+						searchCond = searchCond.and(Part.where.not('lower(part_hist_numbers.number) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'hist_numbers'
+						searchCond = searchCond.and(Part.where.not('lower(part_groups.title) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.title'
+						searchCond = searchCond.and(Part.where.not('lower(parts.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'remarks'
+						searchCond = searchCond.and(Part.where.not('lower(part_groups.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.remarks'
+						searchCond = searchCond.and(Part.where.not('lower(categories.title) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.category.title'
+						if params[:searchcolums]&.include? 'colors'
+							i18nColorsToKey.keys().grep(/#{Regexp.quote(s)}/).map {|i18ncolor| i18nColorsToKey[i18ncolor]}.each do |color|
+								searchCond = searchCond.and(Part.where.not("color1 = ? or color2 = ? or color3 = ?", color, color, color))
+							end
+						end
+					end
+
+					parts = parts.merge(searchCond)
+				end
+			end
+			if !params[:category].blank?
+				parts = parts.where(:part_groups => {:categories => {:id => Category.find_by_id(params[:category]).all_categories}})
+			end
+			if !params[:changedateFrom].blank?
+				date = DateTime.parse(params[:changedateFrom])
+				parts = parts.where("parts.updated_at >= ? or part_groups.updated_at >= ?", date, date)
+			end
+			if params[:size].to_i > 0
+				parts = parts.paginate(page: params[:page], per_page: params[:size])
+			end
+			sort = {} # ruby guarantees constent key order on a hash
+			params[:sortBy] = "id" if params[:sortBy].blank?
+			params[:sortBy].split(",").each_with_index do |sortBy, i|
+				sortBy = case sortBy
+					when "amount" then next
+					when "remarks" then "parts.remarks"
+					when "year" then "parts.year"
+					when "changedate" then "parts.updated_at"
+					when "part_group.title" then "part_groups.title"
+					when "part_group.weight" then "part_groups.weight"
+					when "part_group.length" then "part_groups.length"
+					when "part_group.width" then "part_groups.width"
+					when "part_group.height" then "part_groups.height"
+					when "part_group.remarks" then "part_groups.remarks"
+					when "part_group.category.title" then "categories.title"
+					else sortBy || "parts.id"
+				end
+				sortAsc = params[:sortAsc]&.split(",")&.dig(i) == 'false' ? :desc : :asc
+				sort[sortBy] = sortAsc
+			end
+			sort["id"] = :asc unless sort.has_key? "id" # also 2nd sort on unique key so order is predictive
+			parts = sort.length == 0 ? parts : parts.order(sort)
 		end
 end

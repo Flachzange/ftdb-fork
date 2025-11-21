@@ -58,7 +58,7 @@ class PartPdf
 				end
 				bounding_box([bounds.width/9 * 3, bounds.top - margin], width: bounds.width/9, height: bounds.height - 2*margin) do
 					text number_with_delimiter(entry[:part_number], :delimiter => ' '), align: :center, valign: :top
-					text "#{entry[:amount]} x", align: :center, valign: :bottom
+					text "#{entry[:amount]} x", align: :center, valign: :bottom unless entry[:amount].blank?
 				end
 				bounding_box([bounds.width/9 * 4, bounds.top], width: bounds.width/9 * 5, height: bounds.height) do
 					bounding_box([margin, bounds.top - margin], width: bounds.width - 2*margin, height: bounds.height - 2*margin) do
