@@ -17,7 +17,7 @@ class PartsController < ApplicationController
 					end
 				else
 					last = Category.order(:updated_at).last
-					if stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version + (@user&.cache_key_with_version || ""))
+					if stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version + (@user&.cache_key_with_version || "") + helpers.asset_path("application.js") + helpers.asset_path("parts_vue.js"))
 						@categories = Category.where(:parent => nil)
 					end
 				end
