@@ -12,6 +12,7 @@
 
 		<%= stylesheet_link_tag 'application', media: 'all', 'data-turbolinks-track': 'reload' %>
 		<%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module", defer: true %>
+		<%= auto_discovery_link_tag(:rss, parts_url(format: "rss"), title: "ft-Datenbank RSS Feed") %>
 	</head>
 
 	<body data-user="<%= @user&.username %>">
@@ -69,6 +70,9 @@
 							</li>
 							<li>
 								<a class="dropdown-item" href="https://gitlab.com/Humpelstilzchen/ftdb">Software</a>
+							</li>
+							<li>
+								<%= link_to "RSS feed", parts_path(format: "rss"), class: "dropdown-item" %>
 							</li>
 						</ul>
 					</nav>

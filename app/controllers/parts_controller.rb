@@ -41,6 +41,12 @@ class PartsController < ApplicationController
 					send_data pdf.render, filename: "#{I18n.transliterate(t('part.other'))}.pdf", type: "application/pdf"
 				end
 			end
+			format.rss do
+				last = Part.order(:updated_at).last
+				@parts = Rails.cache.fetch ["parts_rss", last.cache_key_with_version], expirese: 1.hour do
+					Part.order(updated_at: :desc).limit(24)
+				end
+			end
 		end
 	end
 
