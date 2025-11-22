@@ -2,8 +2,8 @@
 	<%= key %>
 </dt>
 <dd class="col-8">
-	<%= simple_format(value) if defined?(value) %>
+	<%= simple_format(value.presence || '&nbsp;') if defined?(value) %>
 	<% if defined?(vvalue) %>
-		<p style="white-space: pre;">{{<%=vvalue%>}}</p>
+		<p style="white-space: pre;">{{<%=vvalue%> || '&nbsp;'}}</p>
 	<% end %>
 </dd>
