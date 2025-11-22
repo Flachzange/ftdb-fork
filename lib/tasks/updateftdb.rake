@@ -14,8 +14,17 @@ namespace :db do
 			jsonparts = JSON.parse(f.readlines().join(""))["content"]
 			jsonparts.each do |jsonpart|
 				jsonpartgroup = jsonpart["part_group"]
-				part = Part.find(jsonpart["id"]) if Part.exists? jsonpart["id"]
-				p "Updating #{part.id}.."
+				jsoncategory = jsonpartgroup["category"]
+				part = nil
+				if Part.exists? jsonpart["id"]
+					part = Part.find(jsonpart["id"]) if Part.exists? jsonpart["id"]
+				else
+					if !PartGroup.exists?(jsonpartgroup["id"])
+						PartGroup.create!({:id => jsonpartgroup["id"], :title => jsonpartgroup["title"], :remarks => jsonpartgroup["remarks"], :weight => jsonpartgroup["weight"], :length => jsonpartgroup["length"], :width => jsonpartgroup["width"], :height => jsonpartgroup["height"], :category => Category.find(jsoncategory["id"])})
+					end
+					part = Part.create({id: jsonpart["id"], part_group: PartGroup.find(jsonpartgroup["id"])})
+				end
+				p "Updating #{jsonpart["id"]}.."
 
 				part.update!({color1: jsonpart["color1"], color2: jsonpart["color2"], color3: jsonpart["color3"], language: jsonpart["language"], remarks: jsonpart["remarks"], bio: jsonpart["bio"],
 					part_group_attributes: {id: jsonpartgroup["id"], title: jsonpartgroup["title"], weight: jsonpartgroup["weight"], remarks: jsonpartgroup["remarks"], category_id: jsonpartgroup["category"]["id"], length: jsonpartgroup["length"], width: jsonpartgroup["width"], height: jsonpartgroup["height"]}
@@ -64,9 +73,16 @@ namespace :db do
 
 					# add new ones
 					jsonattachments.each do |att|
-						unless part.attachments.map{|a| a[:link]}.include?(att["path"])
-							attachment = part.attachments.build({title: att["title"], link: att["path"]})
+						uri = URI("https://ft-datenbank.de" + att["path"]).to_s
+						savedatt = part.attachments.where(link: uri)
+						unless savedatt.presence
+							attachment = part.attachments.build({title: att["title"], link: uri})
 							attachment.save!
+							savedatt = [attachment]
+						end
+						if att["path"] == jsonpart["image"]
+							part.image = savedatt[0]
+							part.save!
 						end
 					end
 				end
