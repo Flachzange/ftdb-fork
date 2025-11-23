@@ -41,7 +41,7 @@ namespace :db do
 				end
 				p "Updating #{jsonpart["id"]}.."
 
-				part.update!({color1: jsonpart["color1"], color2: jsonpart["color2"], color3: jsonpart["color3"], language: jsonpart["language"], remarks: jsonpart["remarks"], bio: jsonpart["bio"], model_count: jsonpart["model_count"]
+				part.update!({color1: jsonpart["color1"], color2: jsonpart["color2"], color3: jsonpart["color3"], language: jsonpart["language"], remarks: jsonpart["remarks"], bio: jsonpart["bio"], model_count: jsonpart["model_count"],
 					part_group_attributes: {id: jsonpartgroup["id"], title: jsonpartgroup["title"], weight: jsonpartgroup["weight"], remarks: jsonpartgroup["remarks"], category_id: jsonpartgroup["category"]["id"], length: jsonpartgroup["length"], width: jsonpartgroup["width"], height: jsonpartgroup["height"]}
 				})
 
