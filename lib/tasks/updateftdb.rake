@@ -10,12 +10,27 @@ namespace :db do
 			last_update = DateTime.parse(File.read(Rails.root.join("tmp/last-update.txt")))
 		end
 
+		URI.open("https://ft-datenbank.de/categories", "accept" => "application/json") do |f|
+			jsoncategories = JSON.parse(f.readlines().join(""))
+			jsoncategories.each do |jsoncategory|
+				cat = nil
+				if Category.exists?(jsoncategory["id"])
+					cat = Category.find(jsoncategory["id"])
+				else
+					cat = Category.create({id: jsoncategory["id"], sfpartsid: jsoncategory["sfpartsid"]})
+				end
+				cat.update!({parent_id: jsoncategory["parent_id"], title: jsoncategory["title"], remarks: jsoncategory["remarks"]})
+			end
+		end
+
 		URI.open("https://ft-datenbank.de/parts?#{URI.encode_www_form([["changedateFrom", last_update.to_s]])}", "accept" => "application/json") do |f|
 			jsonparts = JSON.parse(f.readlines().join(""))["content"]
 			jsonparts.each do |jsonpart|
 				jsonpartgroup = jsonpart["part_group"]
 				jsoncategory = jsonpartgroup["category"]
 				part = nil
+				if Category.exists? jsoncategory["id"]
+				end
 				if Part.exists? jsonpart["id"]
 					part = Part.find(jsonpart["id"]) if Part.exists? jsonpart["id"]
 				else
@@ -26,7 +41,7 @@ namespace :db do
 				end
 				p "Updating #{jsonpart["id"]}.."
 
-				part.update!({color1: jsonpart["color1"], color2: jsonpart["color2"], color3: jsonpart["color3"], language: jsonpart["language"], remarks: jsonpart["remarks"], bio: jsonpart["bio"],
+				part.update!({color1: jsonpart["color1"], color2: jsonpart["color2"], color3: jsonpart["color3"], language: jsonpart["language"], remarks: jsonpart["remarks"], bio: jsonpart["bio"], model_count: jsonpart["model_count"]
 					part_group_attributes: {id: jsonpartgroup["id"], title: jsonpartgroup["title"], weight: jsonpartgroup["weight"], remarks: jsonpartgroup["remarks"], category_id: jsonpartgroup["category"]["id"], length: jsonpartgroup["length"], width: jsonpartgroup["width"], height: jsonpartgroup["height"]}
 				})
 

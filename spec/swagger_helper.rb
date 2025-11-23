@@ -53,6 +53,7 @@ RSpec.configure do |config|
 							part_group: { '$ref' => '#/components/schemas/part_group' },
 							ftdb30TicketNumber: { type: :integer, example: 1234 },
 							image: { type: :string, example: "path/to/image" },
+							model_count: { type: :number },
 							my_part: { '$ref' => '#/components/schemas/my_part' }
 						},
 						required: [ 'id' ]

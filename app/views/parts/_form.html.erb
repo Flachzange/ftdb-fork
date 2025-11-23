@@ -45,6 +45,14 @@
 			</div>
 
 			<div class="mb-3">
+				<%= form.label :model_count, t('part.model_count'), class: "form-label" %><br>
+				<%= form.number_field :model_count, class: "form-control", step: 1 %>
+				<% part.errors.full_messages_for('model_count').each do |message| %>
+					<div class="text-danger"><%= message %></div>
+				<% end %>
+			</div>
+
+			<div class="mb-3">
 				<%= form.label :remarks, t("part.remarks"), class: "form-label" %><br>
 				<%= form.text_area :remarks, class: "form-control", title: "Markdown supported" %><br>
 				<% part.errors.full_messages_for(:remarks).each do |message| %>

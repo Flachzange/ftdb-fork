@@ -73,6 +73,7 @@ de:
     bio: 'Bio'
     category:
       title: 'Kategorie'
+    model_count: "Anzahl Modelle"
   my_part:
     count: "Bestand"
     comment: "Eigener Kommentar"

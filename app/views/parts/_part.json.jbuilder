@@ -9,6 +9,7 @@ json.language part.language
 json.year part.year
 json.sfpartsid part.sfpartsid
 json.changedate [part.updated_at, part.part_group.updated_at].max
+json.model_count part.model_count
 json.hist_numbers do
 	json.array! part.hist_numbers do |histnum|
 		json.number histnum.number

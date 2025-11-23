@@ -17,6 +17,7 @@
 #  image_id           :integer
 #  color3             :integer
 #  bio                :boolean          default(FALSE)
+#  model_count        :integer
 #
 require "test_helper"
 

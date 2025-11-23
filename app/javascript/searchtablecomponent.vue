@@ -34,6 +34,7 @@ const getPartListHiddenColums = () => {
 			'my_part.count': false,
 			'my_part.comment': false,
 			'part_group.category.title': true,
+			'model_count': true,
 		},
 		...JSON.parse(getLocalStorage('parts_hidden_columns', "{}")),
 	};
@@ -554,6 +555,11 @@ export default {
 				<a :href='"/categories/" + props.data.part_group.category.id'>
 					{{props.data.part_group.category.title}}
 				</a>
+			</template>
+		</Column>
+		<Column sortable v-if="!hidden_columns['model_count']" field="model_count" :header="t('part.model_count')" style="min-width: 10vw;">
+			<template #body="props">
+				{{props.data.model_count?.toLocaleString()}}
 			</template>
 		</Column>
 		<template #expansion="props">

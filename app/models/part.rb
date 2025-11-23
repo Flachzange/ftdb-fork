@@ -17,6 +17,7 @@
 #  image_id           :integer
 #  color3             :integer
 #  bio                :boolean          default(FALSE)
+#  model_count        :integer
 #
 class Part < ApplicationRecord
 	include ApplicationHelper
@@ -45,6 +46,7 @@ class Part < ApplicationRecord
 	validates :year, numericality: { only_integer: true, greater_than_or_equal_to: 1960, allow_nil: true }
 	validate :color_validation
 	validates_uniqueness_of :part_group, :scope => [:color1, :color2, :color3, :language, :bio, :year], :message => I18n.t('errors.messages.takenVariant')
+	validates :model_count, numericality: { greater_than_or_equal_to: 0, allow_nil: true }
 
 	before_validation :before_save
 
@@ -150,6 +152,10 @@ class Part < ApplicationRecord
 			end
 		end
 		return snapshot, part
+	end
+
+	def is_box?
+		part_list.size > 0 || !model_count.nil?
 	end
 
 	private

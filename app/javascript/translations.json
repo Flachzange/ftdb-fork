@@ -145,6 +145,7 @@
       "language": "Sprache",
       "length": "Länge (mm)",
       "links": "Links",
+      "model_count": "Anzahl Modelle",
       "myCommentDesc": "z.B. Lagerort",
       "one": "Einzelteil",
       "other": "Einzelteile",

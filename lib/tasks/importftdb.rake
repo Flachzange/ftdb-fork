@@ -40,7 +40,7 @@ namespace :db do
 				if !PartGroup.exists?(jsonpartgroup["id"])
 					PartGroup.create!({:id => jsonpartgroup["id"], :title => jsonpartgroup["title"], :remarks => jsonpartgroup["remarks"], :weight => jsonpartgroup["weight"], :length => jsonpartgroup["length"], :width => jsonpartgroup["width"], :height => jsonpartgroup["height"], :category => Category.find(jsoncategory["id"])})
 				end
-				part = Part.create({:id => jsonpart["id"], :part_group => PartGroup.find(jsonpartgroup["id"]), :color1 => jsonpart["color1"], :color2 => jsonpart["color2"], :color3 => jsonpart["color3"], :language => jsonpart["language"], :sfpartsid => jsonpart["sfpartsid"], :remarks => jsonpart["remarks"], :ftdb30TicketNumber => jsonpart["ftdb30TicketNumber"]})
+				part = Part.create({:id => jsonpart["id"], :part_group => PartGroup.find(jsonpartgroup["id"]), :color1 => jsonpart["color1"], :color2 => jsonpart["color2"], :color3 => jsonpart["color3"], :language => jsonpart["language"], :sfpartsid => jsonpart["sfpartsid"], :remarks => jsonpart["remarks"], :ftdb30TicketNumber => jsonpart["ftdb30TicketNumber"], :bio => jsonpart["bio"], :model_count => jsonpart["model_count"]})
 				jsonpart["hist_numbers"].each do |jsonhistnumber|
 					histnumber = part.hist_numbers.build({number: jsonhistnumber["number"], year: jsonhistnumber["year"]})
 					histnumber.save!(validate: false)
@@ -67,6 +67,7 @@ namespace :db do
 				if not part.save
 					part.save!(validate: false)
 				end
+				part.create_snapshot!
 
 				if not user.nil? and jsonpart.include?("my_part") && (not jsonpart["my_part"]["count"].blank? or not jsonpart["my_part"]["comment"].blank?)
 					MyPart.create!({user: user, part: part, count: jsonpart["my_part"]["count"], comment: jsonpart["my_part"]["comment"]})
@@ -82,6 +83,7 @@ namespace :db do
 					jsonpartlist.each do |jsonentry|
 						entry = PartListEntry.create({part: Part.find(jsonpart['id']), item: Part.find(jsonentry['id']), amount: jsonentry['amount']})
 						if not entry.save
+							entry.valid?
 							entry.save!(validate: false)
 						end
 					end

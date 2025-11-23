@@ -251,6 +251,8 @@ components:
         image:
           type: string
           example: path/to/image
+        model_count:
+          type: number
         my_part:
           "$ref": "#/components/schemas/my_part"
       required:

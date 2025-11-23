@@ -64,14 +64,13 @@
 				<div class="row">
 					<%= render "item", key: t("part.current_number"), value: @part.current_number %>
 					<%= render "item", key: t("part.hist_numbers", count: @part.hist_numbers.size), vvalue: "formatHistNumbers(#{@part.hist_numbers.to_json})" %>
-					<%= render "item", key: t("part.color1"), value: t(@part.color1, scope: "colors") %>
-					<%= render "item", key: t("part.color2"), value: t(@part.color2, scope: "colors") %>
-					<%= render "item", key: t("part.color3"), value: t(@part.color3, scope: "colors") %>
+					<%= render "item", key: t("part.colors"), value: @part.colors.map { |color| I18n.t(color, scope: "colors")}.join('/') %>
 					<%= render "item", key: t("part.bio"), value: t(@part.bio, scope: "bio") %>
 					<%= render "item", key: t("part.language"), value: t(@part.language, scope: "languages") %>
 					<%= render "item", key: t("part.year"), value: @part.year.to_s %>
 					<%= render "item", key: t("part.weight"), value: number_to_human(@part.part_group.weight, units: { unit: "g", thousand: "kg" }) %>
 					<%= render "item", key: t("part.dimensions"), vvalue: "formatDimensions(#{[@part.part_group.length, @part.part_group.width, @part.part_group.height].compact})" %>
+					<%= render "item", key: t("part.model_count"), value: number_to_human(@part.model_count) if @part.is_box? %>
 					<% if !@user.nil? %>
 						<% my_part = @user.my_parts.includes(:part).find_by_part_id(@part.id)%>
 						<% my_part_included_count = 0 %>
