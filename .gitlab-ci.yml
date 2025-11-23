@@ -22,6 +22,7 @@ build-ruby:
     - bundle config --local without development
     - bundle install
     - bundle exec rake assets:precompile
+    - bundle exec rake db:migrate RAILS_ENV=test
     - bundle exec rails test
   artifacts:
     name: "$CI_JOB_STAGE-$CI_COMMIT_REF_NAME"
