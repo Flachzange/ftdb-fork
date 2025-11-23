@@ -86,6 +86,8 @@ namespace :db do
 						end
 					end
 				end
+
+				part.create_snapshot!
 			end
 		end
 

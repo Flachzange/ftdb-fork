@@ -60,4 +60,17 @@ module ApplicationHelper
 			head :unauthorized
 		end
 	end
+
+	def fuzzy_match_part_by_name(title, part_hist_numbers)
+		part_hist_numbers.max_by { |hn| DidYouMean::JaroWinkler.distance(title.downcase, hn.part.part_group.title.downcase) }
+	end
+
+	def find_part_by_number_and_title(number, title)
+		part_hist_numbers = PartHistNumber.where('number like ?', "%#{number.gsub(/[^\d]/, '')}%")
+		if part_hist_numbers.size == 1
+			return part_hist_numbers[0].part
+		elsif part_hist_numbers.size > 1
+			return fuzzy_match_part_by_name(title, part_hist_numbers).part
+		end
+	end
 end
