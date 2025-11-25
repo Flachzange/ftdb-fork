@@ -53,6 +53,20 @@
 			</div>
 
 			<div class="mb-3">
+				<%= form.label :price, t('part.price'), class: "form-label" %><br>
+				<div class="input-group">
+					<%= form.number_field :price, class: "form-control", min: 0, step: "any" %>
+					<%= form.select :price_currency, Money::Currency.table.values.map{|curr| [curr[:symbol], curr[:iso_code]]}, {selected: part.price_currency.presence || MoneyRails.default_currency}, {class: "form-select w-auto", style: "flex: none;"} %>
+				</div>
+				<% part.errors.full_messages_for('price').each do |message| %>
+					<div class="text-danger"><%= message %></div>
+				<% end %>
+				<% part.errors.full_messages_for('base_price').each do |message| %>
+					<div class="text-danger"><%= message %></div>
+				<% end %>
+			</div>
+
+			<div class="mb-3">
 				<%= form.label :remarks, t("part.remarks"), class: "form-label" %><br>
 				<%= form.text_area :remarks, class: "form-control", title: "Markdown supported" %><br>
 				<% part.errors.full_messages_for(:remarks).each do |message| %>

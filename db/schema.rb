@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2025_11_23_175752) do
+ActiveRecord::Schema[7.2].define(version: 2025_11_25_182050) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -121,6 +121,9 @@ ActiveRecord::Schema[7.2].define(version: 2025_11_23_175752) do
     t.integer "color3"
     t.boolean "bio", default: false
     t.integer "model_count"
+    t.integer "price_cents"
+    t.string "price_currency"
+    t.decimal "base_price", precision: 30, scale: 10
     t.index ["image_id"], name: "index_parts_on_image_id"
     t.index ["part_group_id"], name: "index_parts_on_part_group_id"
   end

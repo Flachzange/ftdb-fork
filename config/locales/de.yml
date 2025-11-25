@@ -74,6 +74,7 @@ de:
     category:
       title: 'Kategorie'
     model_count: "Anzahl Modelle"
+    price: 'Erscheinungspreis'
   my_part:
     count: "Bestand"
     comment: "Eigener Kommentar"
@@ -144,6 +145,7 @@ de:
     messages:
       blank: "muss angegeben werden"
       greater_than_or_equal_to: "muss größer oder gleich %{count} sein"
+      inclusion: "ist nicht in der Liste enthalten"
       not_a_number: "ist keine Zahl"
       file_type: "kein erlaubtes Dateiformat"
       required: "erforderlich"
@@ -164,3 +166,7 @@ de:
   time:
     formats:
       default: '%d.%m.%Y %H:%M'
+  number:
+    format:
+      delimiter: "."
+      separator: ","

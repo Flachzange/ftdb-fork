@@ -71,6 +71,11 @@
 					<%= render "item", key: t("part.weight"), value: number_to_human(@part.part_group.weight, units: { unit: "g", thousand: "kg" }) %>
 					<%= render "item", key: t("part.dimensions"), vvalue: "formatDimensions(#{[@part.part_group.length, @part.part_group.width, @part.part_group.height].compact})" %>
 					<%= render "item", key: t("part.model_count"), value: number_to_human(@part.model_count) if @part.is_box? %>
+					<% unless @part.price.nil? %>
+						<% value = number_to_currency(@part.price, unit: @part.price_currency, locale: I18n.locale, format: "%n %u") %>
+						<% value += " (#{number_to_currency(@part.base_price, unit: MoneyRails.default_currency, locale: I18n.locale, format: "%n %u")})" if @part.price_currency != MoneyRails.default_currency%>
+						<%= render "item", key: t("part.price"), value: value %>
+					<% end %>
 					<% if !@user.nil? %>
 						<% my_part = @user.my_parts.includes(:part).find_by_part_id(@part.id)%>
 						<% my_part_included_count = 0 %>

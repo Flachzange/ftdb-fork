@@ -35,6 +35,7 @@ const getPartListHiddenColums = () => {
 			'my_part.comment': false,
 			'part_group.category.title': true,
 			'model_count': true,
+			'price': true,
 		},
 		...JSON.parse(getLocalStorage('parts_hidden_columns', "{}")),
 	};
@@ -560,6 +561,11 @@ export default {
 		<Column sortable v-if="!hidden_columns['model_count']" field="model_count" :header="t('part.model_count')" style="min-width: 10vw;">
 			<template #body="props">
 				{{props.data.model_count?.toLocaleString()}}
+			</template>
+		</Column>
+		<Column sortable v-if="!hidden_columns['price']" field="price" sort-field="price.base_price" :header="t('part.price')" style="min-width: 10vw;">
+			<template #body="props">
+				{{props.data.price.foreign_price?.toLocaleString(undefined, {style: "currency", currency: props.data.price.foreign_currency})}}
 			</template>
 		</Column>
 		<template #expansion="props">

@@ -18,6 +18,9 @@
 #  color3             :integer
 #  bio                :boolean          default(FALSE)
 #  model_count        :integer
+#  price_cents        :integer
+#  price_currency     :string
+#  base_price         :decimal(30, 10)
 #
 class Part < ApplicationRecord
 	include ApplicationHelper
@@ -32,6 +35,7 @@ class Part < ApplicationRecord
 	has_many :contained, :class_name => 'PartListEntry', inverse_of: :item
 	has_many :attachments, dependent: :destroy, index_errors: :nested_attributes_order
 	belongs_to :image, :class_name => 'Attachment', optional: true
+	monetize :price_cents, allow_nil: true
 
 	scope :eager_group, -> { eager_load(:part_group) }
 	scope :eager_all, -> { eager_load(:part_group, :hist_numbers, :part_group => :category, :image => {file_attachment: :blob}) }
@@ -47,6 +51,7 @@ class Part < ApplicationRecord
 	validate :color_validation
 	validates_uniqueness_of :part_group, :scope => [:color1, :color2, :color3, :language, :bio, :year], :message => I18n.t('errors.messages.takenVariant')
 	validates :model_count, numericality: { greater_than_or_equal_to: 0, allow_nil: true }
+	validates_presence_of :base_price, :unless => lambda { price.nil? }
 
 	before_validation :before_save
 
@@ -163,6 +168,7 @@ class Part < ApplicationRecord
 			update_number
 			update_year
 			update_number_at
+			set_base_price
 			if self.image.nil?
 				# if only one image attached set this as default
 				images = self.attachments.filter { |att| att.file.content_type&.starts_with?('image/')}
@@ -199,5 +205,10 @@ class Part < ApplicationRecord
 
 		def hist_numbers_filtered
 			self.hist_numbers.reject(&:marked_for_destruction?).reject{|hn| hn.year.nil?}.sort{|a, b| a.year <=> b.year}
+		end
+
+		def set_base_price
+			self.base_price = nil if price.nil?
+			self.base_price = price.exchange_to(MoneyRails.default_currency) unless price.nil?
 		end
 end

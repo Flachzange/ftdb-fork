@@ -18,6 +18,9 @@
 #  color3             :integer
 #  bio                :boolean          default(FALSE)
 #  model_count        :integer
+#  price_cents        :integer
+#  price_currency     :string
+#  base_price         :decimal(30, 10)
 #
 require "test_helper"
 

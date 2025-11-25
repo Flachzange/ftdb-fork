@@ -33,3 +33,8 @@ json.ftdb30TicketNumber part.ftdb30TicketNumber
 if part.image
 	json.image part.image.url
 end
+json.price do
+	json.foreign_price part.price&.to_f
+	json.foreign_currency part.price_currency
+	json.base_price part.base_price&.to_f
+end

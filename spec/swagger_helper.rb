@@ -54,6 +54,11 @@ RSpec.configure do |config|
 							ftdb30TicketNumber: { type: :integer, example: 1234 },
 							image: { type: :string, example: "path/to/image" },
 							model_count: { type: :number },
+							price: {type: :object, properties: {
+								foreign_price: {type: :number, example: 1.23, description: "Price in foreign currency"},
+								foreign_currency: {type: :string, example: "EUR"},
+								base_price: {type: :number, example: 1.23, description: "Price in base currency (EUR)"}
+							}},
 							my_part: { '$ref' => '#/components/schemas/my_part' }
 						},
 						required: [ 'id' ]

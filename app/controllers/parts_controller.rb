@@ -267,7 +267,7 @@ class PartsController < ApplicationController
 
 	private
 		def part_params
-			params.require(:part).permit(:year, :color1, :color2, :color3, :language, :remarks, :image, :bio, :model_count, hist_numbers_attributes: [:id, :number, :year, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id], part_group_attributes: [:id, :title, :weight, :remarks, :category_id, :length, :width, :height])
+			params.require(:part).permit(:year, :color1, :color2, :color3, :language, :remarks, :image, :bio, :model_count, :price, :price_currency, :base_price, hist_numbers_attributes: [:id, :number, :year, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id], part_group_attributes: [:id, :title, :weight, :remarks, :category_id, :length, :width, :height])
 		end
 
 		def get_parts
@@ -362,6 +362,7 @@ class PartsController < ApplicationController
 					when "part_group.height" then "part_groups.height"
 					when "part_group.remarks" then "part_groups.remarks"
 					when "part_group.category.title" then "categories.title"
+					when "price.base_price" then "parts.base_price"
 					else sortBy || "parts.id"
 				end
 				sortAsc = params[:sortAsc]&.split(",")&.dig(i) == 'false' ? :desc : :asc

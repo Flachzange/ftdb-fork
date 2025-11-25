@@ -44,6 +44,7 @@ gem 'active_snapshot'
 gem 'rack-mini-profiler'
 
 gem 'prawn'
+gem 'money-rails'
 
 group :development, :test do
   # Use sqlite3 as the database for Active Record
