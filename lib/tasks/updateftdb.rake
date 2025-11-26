@@ -41,7 +41,7 @@ namespace :db do
 				end
 				p "Updating #{jsonpart["id"]}.."
 
-				part.update!({color1: jsonpart["color1"], color2: jsonpart["color2"], color3: jsonpart["color3"], language: jsonpart["language"], remarks: jsonpart["remarks"], bio: jsonpart["bio"], model_count: jsonpart["model_count"],
+				part.update!({color1: jsonpart["color1"], color2: jsonpart["color2"], color3: jsonpart["color3"], language: jsonpart["language"], remarks: jsonpart["remarks"], bio: jsonpart["bio"], model_count: jsonpart["model_count"], price: jsonpart["price"]["foreign_price"], price_currency: jsonpart["price"]["foreign_currency"],
 					part_group_attributes: {id: jsonpartgroup["id"], title: jsonpartgroup["title"], weight: jsonpartgroup["weight"], remarks: jsonpartgroup["remarks"], category_id: jsonpartgroup["category"]["id"], length: jsonpartgroup["length"], width: jsonpartgroup["width"], height: jsonpartgroup["height"]}
 				})
 
@@ -72,7 +72,7 @@ namespace :db do
 					saved_part_list = part.part_list.map { |pl| {item_id: pl.item.id, amount: pl.amount}}
 					upstream_part_list.each do |pl|
 						unless saved_part_list.include? pl
-							entry = part.part_list.build({item_id: pl[item_id], amount: pl[:amount]})
+							entry = part.part_list.build({item_id: pl[:item_id], amount: pl[:amount]})
 							entry.save!
 						end
 					end

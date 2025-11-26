@@ -171,6 +171,5 @@ ActiveRecord::Schema[7.2].define(version: 2025_11_25_182050) do
   add_foreign_key "part_hist_numbers", "parts"
   add_foreign_key "part_list_entries", "parts"
   add_foreign_key "part_list_entries", "parts", column: "item_id"
-  add_foreign_key "parts", "attachments", column: "image_id"
   add_foreign_key "parts", "part_groups"
 end
