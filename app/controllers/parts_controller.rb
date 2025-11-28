@@ -253,6 +253,14 @@ class PartsController < ApplicationController
 
 	def destroy
 		@part = Part.find(params[:id])
+
+		# only admin may delete old parts with permalinks
+		if (!@part.ftdb30TicketNumber.nil? or !@part.sfpartsid.nil?) and @user.group != :admin
+			flash[:danger] = t('flash.error')
+			render :show, status: :unprocessable_entity
+			return
+		end
+
 		part_group = @part.part_group
 		category = part_group.category
 		@part.destroy
@@ -267,7 +275,10 @@ class PartsController < ApplicationController
 
 	private
 		def part_params
-			params.require(:part).permit(:year, :color1, :color2, :color3, :language, :remarks, :image, :bio, :model_count, :price, :price_currency, :base_price, hist_numbers_attributes: [:id, :number, :year, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id], part_group_attributes: [:id, :title, :weight, :remarks, :category_id, :length, :width, :height])
+			permit_group = [:id, :weight, :remarks, :category_id, :length, :width, :height]
+			permit_group += [:title] if @user.group == :admin # only admin may change title
+			permit = [:year, :color1, :color2, :color3, :language, :remarks, :image, :bio, :model_count, :price, :price_currency, :base_price, hist_numbers_attributes: [:id, :number, :year, :_destroy], attachments_attributes: [:id, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id], part_group_attributes: permit_group];
+			params.require(:part).permit(permit)
 		end
 
 		def get_parts
