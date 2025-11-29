@@ -15,7 +15,7 @@ xml.rss version: "2.0", "xmlns:atom": "http://www.w3.org/2005/Atom" do
 				xml.enclosure url: part.image.url, type: part.image&.file&.content_type.presence || "application/octet-stream", length: part.image&.file&.byte_size || 0 unless part.image&.link.blank?
 				xml.pubDate part.updated_at.rfc822
 				xml.link part_url(part)
-				xml.guid part_url(part)
+				xml.guid part.cache_key_with_version, isPermaLink: false
 			end
 		end
 	end
