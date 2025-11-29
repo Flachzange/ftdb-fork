@@ -229,6 +229,7 @@ class PartsController < ApplicationController
 		update_param = params.require(:part).permit(:part_group_id)
 		if update_param["part_group_id"] == "0"
 			@part_group = @part.part_group.dup
+			@part_group.title += "(1)"
 			if !@part_group.save
 				flash[:danger] = t('flash.error')
 				render :editmovegroup, status: :unprocessable_entity
