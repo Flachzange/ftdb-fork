@@ -20,7 +20,7 @@ class Attachment < ApplicationRecord
 	before_destroy :ensure_not_referenced
 
 	def url
-		Attachment.exists?(file.id) ? Rails.application.routes.url_helpers.polymorphic_path(file, :only_path => true) : link
+		file.attached? ? Rails.application.routes.url_helpers.polymorphic_path(file, :only_path => true) : link
 	end
 
 	private

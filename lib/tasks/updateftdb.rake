@@ -41,6 +41,9 @@ namespace :db do
 				end
 				p "Updating #{jsonpart["id"]}.."
 
+				if part.part_group.id != jsonpartgroup["id"]
+					part.update!(part_group_id: jsonpartgroup["id"]) # Move
+				end
 				part.update!({color1: jsonpart["color1"], color2: jsonpart["color2"], color3: jsonpart["color3"], language: jsonpart["language"], remarks: jsonpart["remarks"], bio: jsonpart["bio"], model_count: jsonpart["model_count"], price: jsonpart["price"]["foreign_price"], price_currency: jsonpart["price"]["foreign_currency"],
 					part_group_attributes: {id: jsonpartgroup["id"], title: jsonpartgroup["title"], weight: jsonpartgroup["weight"], remarks: jsonpartgroup["remarks"], category_id: jsonpartgroup["category"]["id"], length: jsonpartgroup["length"], width: jsonpartgroup["width"], height: jsonpartgroup["height"]}
 				})
