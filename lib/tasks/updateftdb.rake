@@ -109,6 +109,9 @@ namespace :db do
 			end
 		end
 
+		# cleanup
+		PartGroup.includes(:variants).where(variants: {part_group_id: nil}).destroy_all
+
 		File.write(Rails.root.join("tmp/last-update.txt"), now.to_s)
 	end
 end

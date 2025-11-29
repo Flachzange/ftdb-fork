@@ -1,4 +1,5 @@
 <% provide(:title, @category.full_title) %>
+<% provide :keywords, @category.full_title.gsub(" / ", ",") %>
 
 <div class="container-fluid">
 	<div id="sideheader">
