@@ -42,7 +42,7 @@ class Attachment < ApplicationRecord
 		def ensure_not_referenced
 			if part.image == self
 				part.image = nil
-				part.save(validate: false)
+				part.save(validate: false) unless part.readonly?
 			end
 		end
 end
