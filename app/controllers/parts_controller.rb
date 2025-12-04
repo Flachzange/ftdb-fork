@@ -276,8 +276,7 @@ class PartsController < ApplicationController
 
 	private
 		def part_params
-			permit_group = [:id, :weight, :remarks, :category_id, :length, :width, :height]
-			permit_group += [:title] if @user.group == :admin or params[:id].nil? # only admin may change title
+			permit_group = [:id, :title, :weight, :remarks, :category_id, :length, :width, :height]
 			permit = [:year, :color1, :color2, :color3, :language, :remarks, :image, :bio, :model_count, :price, :price_currency, :base_price, hist_numbers_attributes: [:id, :number, :year, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id], part_group_attributes: permit_group]
 			params.require(:part).permit(permit)
 		end
