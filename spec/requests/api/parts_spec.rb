@@ -2,9 +2,10 @@ require 'swagger_helper'
 
 RSpec.describe 'api/parts', type: :request do
 	path '/parts' do
-		get 'Searches for fischertechnik parts' do
+		get 'Searches for parts' do
 			tags 'Parts'
 			operationId 'searchParts'
+			description 'Returns various information of a fischertechnik part or kit'
 			produces 'application/json'
 			parameter name: :searchtext, in: :query, type: :string, description: "Search for name of the part or kit"
 			parameter name: :searchcolums, in: :query, type: :string, description: "Columns to search in as json array", example: "[part_group.title, current_number]"

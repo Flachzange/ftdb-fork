@@ -21,10 +21,11 @@ paths:
                   "$ref": "#/components/schemas/category"
   "/parts":
     get:
-      summary: Searches for fischertechnik parts
+      summary: Searches for parts
       tags:
       - Parts
       operationId: searchParts
+      description: Returns various information of a fischertechnik part or kit
       parameters:
       - name: searchtext
         in: query
