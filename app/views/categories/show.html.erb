@@ -24,7 +24,7 @@
 		</div>
 		<div class="row" id="category_app">
 			<div class="col-12">
-				<span v-html="formatMarkdown('<%=@category.remarks&.gsub("'", "\\'")&.gsub("\r", "\\r")&.gsub("\n", "\\n")%>')">
+				<span v-html="formatMarkdown('<%=@category.remarks&.gsub("'", "\\\\'")&.gsub("\r", "\\r")&.gsub("\n", "\\n")%>')">
 				</span>
 			</div>
 		</div>
