@@ -9,6 +9,7 @@ paths:
       summary: Retrieves categories
       tags:
       - Categories
+      operationId: getCategories
       responses:
         '200':
           description: found
@@ -23,6 +24,7 @@ paths:
       summary: Retrieves parts
       tags:
       - Parts
+      operationId: searchParts
       parameters:
       - name: searchtext
         in: query
@@ -99,6 +101,7 @@ paths:
       summary: Retrieves list of parts of a kit
       tags:
       - Parts
+      operationId: getPartPartlist
       parameters:
       - name: id
         in: path
@@ -126,6 +129,7 @@ paths:
       summary: Retrieves variants of a part
       tags:
       - Parts
+      operationId: getPartVariants
       parameters:
       - name: id
         in: path
@@ -148,6 +152,7 @@ paths:
       summary: Retrieves kits this part is contained in
       tags:
       - Parts
+      operationId: getPartContained
       parameters:
       - name: id
         in: path
@@ -175,6 +180,7 @@ paths:
       summary: Retrieves attachments of a part
       tags:
       - Parts
+      operationId: getPartAttachments
       parameters:
       - name: id
         in: path

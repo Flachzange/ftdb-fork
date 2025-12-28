@@ -4,6 +4,7 @@ RSpec.describe 'api/parts', type: :request do
 	path '/parts' do
 		get 'Retrieves parts' do
 			tags 'Parts'
+			operationId 'searchParts'
 			produces 'application/json'
 			parameter name: :searchtext, in: :query, type: :string
 			parameter name: :searchcolums, in: :query, type: :string, description: "Columns to search in as json array", example: "[part_group.title, current_number]"
@@ -40,6 +41,7 @@ RSpec.describe 'api/parts', type: :request do
 	path '/parts/{id}/partlist' do
 		get 'Retrieves list of parts of a kit' do
 			tags 'Parts'
+			operationId 'getPartPartlist'
 			produces 'application/json'
 			parameter name: :id, in: :path, type: :string
 
@@ -59,6 +61,7 @@ RSpec.describe 'api/parts', type: :request do
 	path '/parts/{id}/variants' do
 		get 'Retrieves variants of a part' do
 			tags 'Parts'
+			operationId 'getPartVariants'
 			produces 'application/json'
 			parameter name: :id, in: :path, type: :string
 
@@ -78,6 +81,7 @@ RSpec.describe 'api/parts', type: :request do
 	path '/parts/{id}/contained' do
 		get 'Retrieves kits this part is contained in' do
 			tags 'Parts'
+			operationId 'getPartContained'
 			produces 'application/json'
 			parameter name: :id, in: :path, type: :string
 
@@ -97,6 +101,7 @@ RSpec.describe 'api/parts', type: :request do
 	path '/parts/{id}/attachments' do
 		get 'Retrieves attachments of a part' do
 			tags 'Parts'
+			operationId 'getPartAttachments'
 			produces 'application/json'
 			parameter name: :id, in: :path, type: :string
 
