@@ -2,11 +2,11 @@ require 'swagger_helper'
 
 RSpec.describe 'api/parts', type: :request do
 	path '/parts' do
-		get 'Retrieves parts' do
+		get 'Searches for fischertechnik parts' do
 			tags 'Parts'
 			operationId 'searchParts'
 			produces 'application/json'
-			parameter name: :searchtext, in: :query, type: :string
+			parameter name: :searchtext, in: :query, type: :string, description: "Search for name of the part or kit"
 			parameter name: :searchcolums, in: :query, type: :string, description: "Columns to search in as json array", example: "[part_group.title, current_number]"
 			parameter name: :filters, in: :query, type: :string, description: "Pass filters as json object {fieldname: 'value to filter for'}"
 			parameter name: :category, in: :query, type: :integer, description: "Category id to filter for"
@@ -39,7 +39,7 @@ RSpec.describe 'api/parts', type: :request do
 	end
 
 	path '/parts/{id}/partlist' do
-		get 'Retrieves list of parts of a kit' do
+		get 'Retrieves list of parts of a fischertechnik kit' do
 			tags 'Parts'
 			operationId 'getPartPartlist'
 			produces 'application/json'
@@ -59,7 +59,7 @@ RSpec.describe 'api/parts', type: :request do
 	end
 
 	path '/parts/{id}/variants' do
-		get 'Retrieves variants of a part' do
+		get 'Retrieves variants of a fischertechnik part' do
 			tags 'Parts'
 			operationId 'getPartVariants'
 			produces 'application/json'
@@ -79,7 +79,7 @@ RSpec.describe 'api/parts', type: :request do
 	end
 
 	path '/parts/{id}/contained' do
-		get 'Retrieves kits this part is contained in' do
+		get 'Retrieves kits this fischertechnik part is contained in' do
 			tags 'Parts'
 			operationId 'getPartContained'
 			produces 'application/json'
@@ -99,7 +99,7 @@ RSpec.describe 'api/parts', type: :request do
 	end
 
 	path '/parts/{id}/attachments' do
-		get 'Retrieves attachments of a part' do
+		get 'Retrieves attachments of a fischertechnik part' do
 			tags 'Parts'
 			operationId 'getPartAttachments'
 			produces 'application/json'

@@ -21,13 +21,14 @@ paths:
                   "$ref": "#/components/schemas/category"
   "/parts":
     get:
-      summary: Retrieves parts
+      summary: Searches for fischertechnik parts
       tags:
       - Parts
       operationId: searchParts
       parameters:
       - name: searchtext
         in: query
+        description: Search for name of the part or kit
         schema:
           type: string
       - name: searchcolums
@@ -98,7 +99,7 @@ paths:
           description: not found
   "/parts/{id}/partlist":
     get:
-      summary: Retrieves list of parts of a kit
+      summary: Retrieves list of parts of a fischertechnik kit
       tags:
       - Parts
       operationId: getPartPartlist
@@ -126,7 +127,7 @@ paths:
           description: not found
   "/parts/{id}/variants":
     get:
-      summary: Retrieves variants of a part
+      summary: Retrieves variants of a fischertechnik part
       tags:
       - Parts
       operationId: getPartVariants
@@ -149,7 +150,7 @@ paths:
           description: not found
   "/parts/{id}/contained":
     get:
-      summary: Retrieves kits this part is contained in
+      summary: Retrieves kits this fischertechnik part is contained in
       tags:
       - Parts
       operationId: getPartContained
@@ -177,7 +178,7 @@ paths:
           description: not found
   "/parts/{id}/attachments":
     get:
-      summary: Retrieves attachments of a part
+      summary: Retrieves attachments of a fischertechnik part
       tags:
       - Parts
       operationId: getPartAttachments
