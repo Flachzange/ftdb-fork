@@ -61,9 +61,10 @@ RSpec.describe 'api/parts', type: :request do
 	end
 
 	path '/parts/{id}/variants' do
-		get 'Retrieves variants of a fischertechnik part' do
+		get 'Retrieves variants of a part' do
 			tags 'Parts'
 			operationId 'getPartVariants'
+			description 'Returns variants of a fischertechnik part of the given id'
 			produces 'application/json'
 			parameter name: :id, in: :path, type: :string
 
@@ -81,9 +82,10 @@ RSpec.describe 'api/parts', type: :request do
 	end
 
 	path '/parts/{id}/contained' do
-		get 'Retrieves kits this fischertechnik part is contained in' do
+		get 'Retrieves kits this part is contained in' do
 			tags 'Parts'
 			operationId 'getPartContained'
+			description 'Returns fischertechnik kits the part of the given id is contained in'
 			produces 'application/json'
 			parameter name: :id, in: :path, type: :string
 
@@ -104,6 +106,7 @@ RSpec.describe 'api/parts', type: :request do
 		get 'Retrieves attachments of a fischertechnik part' do
 			tags 'Parts'
 			operationId 'getPartAttachments'
+			description 'Returns attachments of the fischertechnik part with the given id'
 			produces 'application/json'
 			parameter name: :id, in: :path, type: :string
 

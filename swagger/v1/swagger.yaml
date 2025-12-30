@@ -129,10 +129,11 @@ paths:
           description: not found
   "/parts/{id}/variants":
     get:
-      summary: Retrieves variants of a fischertechnik part
+      summary: Retrieves variants of a part
       tags:
       - Parts
       operationId: getPartVariants
+      description: Returns variants of a fischertechnik part of the given id
       parameters:
       - name: id
         in: path
@@ -152,10 +153,12 @@ paths:
           description: not found
   "/parts/{id}/contained":
     get:
-      summary: Retrieves kits this fischertechnik part is contained in
+      summary: Retrieves kits this part is contained in
       tags:
       - Parts
       operationId: getPartContained
+      description: Returns fischertechnik kits the part of the given id is contained
+        in
       parameters:
       - name: id
         in: path
@@ -184,6 +187,7 @@ paths:
       tags:
       - Parts
       operationId: getPartAttachments
+      description: Returns attachments of the fischertechnik part with the given id
       parameters:
       - name: id
         in: path

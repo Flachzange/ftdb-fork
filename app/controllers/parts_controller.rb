@@ -316,7 +316,7 @@ class PartsController < ApplicationController
 					neg = s.starts_with? "-"
 					s = s.delete_prefix("-") if neg
 					next if s.length == 0
-					next if s.downcase == "fischertechnik"
+					next if s.downcase == "fischertechnik" # LLM searches for fischertechnik..
 
 					if not neg
 						searchCond = Part.where("0=1")
@@ -350,7 +350,7 @@ class PartsController < ApplicationController
 				end
 			end
 			if !params[:category].blank?
-				parts = parts.where(:part_groups => {:categories => {:id => Category.find_by_id(params[:category]).all_categories}})
+				parts = parts.where(:part_groups => {:categories => {:id => Category.find_by_id(params[:category])&.all_categories}})
 			end
 			if !params[:changedateFrom].blank?
 				date = DateTime.parse(params[:changedateFrom])
