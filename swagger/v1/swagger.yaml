@@ -29,7 +29,8 @@ paths:
       parameters:
       - name: searchtext
         in: query
-        description: Search for name of the part or kit
+        description: Search for name or number of the part or kit. Omit the fischertechnik
+          keyword.
         schema:
           type: string
       - name: searchcolums
@@ -100,10 +101,11 @@ paths:
           description: not found
   "/parts/{id}/partlist":
     get:
-      summary: Retrieves list of parts of a fischertechnik kit
+      summary: Retrieves list of parts of a kit
       tags:
       - Parts
       operationId: getPartPartlist
+      description: Returns the partlist of a fischertechnik kit of the given id
       parameters:
       - name: id
         in: path

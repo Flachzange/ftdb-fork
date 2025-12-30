@@ -7,7 +7,7 @@ RSpec.describe 'api/parts', type: :request do
 			operationId 'searchParts'
 			description 'Returns various information of a fischertechnik part or kit'
 			produces 'application/json'
-			parameter name: :searchtext, in: :query, type: :string, description: "Search for name of the part or kit"
+			parameter name: :searchtext, in: :query, type: :string, description: "Search for name or number of the part or kit. Omit the fischertechnik keyword."
 			parameter name: :searchcolums, in: :query, type: :string, description: "Columns to search in as json array", example: "[part_group.title, current_number]"
 			parameter name: :filters, in: :query, type: :string, description: "Pass filters as json object {fieldname: 'value to filter for'}"
 			parameter name: :category, in: :query, type: :integer, description: "Category id to filter for"
@@ -40,9 +40,10 @@ RSpec.describe 'api/parts', type: :request do
 	end
 
 	path '/parts/{id}/partlist' do
-		get 'Retrieves list of parts of a fischertechnik kit' do
+		get 'Retrieves list of parts of a kit' do
 			tags 'Parts'
 			operationId 'getPartPartlist'
+			description 'Returns the partlist of a fischertechnik kit of the given id'
 			produces 'application/json'
 			parameter name: :id, in: :path, type: :string
 
