@@ -7,7 +7,7 @@ RSpec.describe 'api/parts', type: :request do
 			operationId 'searchParts'
 			description 'Returns various information of a fischertechnik part or kit'
 			produces 'application/json'
-			parameter name: :searchtext, in: :query, type: :string, description: "Search for name or number of the part or kit. Omit the fischertechnik keyword."
+			parameter name: :searchtext, in: :query, type: :string, description: "Search for name or number of the part or kit."
 			parameter name: :searchcolums, in: :query, type: :string, description: "Columns to search in as json array", example: "[part_group.title, current_number]"
 			parameter name: :filters, in: :query, type: :string, description: "Pass filters as json object {fieldname: 'value to filter for'}"
 			parameter name: :category, in: :query, type: :integer, description: "Category id to filter for"

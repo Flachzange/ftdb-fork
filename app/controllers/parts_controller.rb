@@ -316,29 +316,30 @@ class PartsController < ApplicationController
 					neg = s.starts_with? "-"
 					s = s.delete_prefix("-") if neg
 					next if s.length == 0
+					next if s.downcase == "fischertechnik"
 
 					if not neg
 						searchCond = Part.where("0=1")
-						searchCond = searchCond.or(Part.where('lower(current_number) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'current_number'
-						searchCond = searchCond.or(Part.where('lower(part_hist_numbers.number) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'hist_numbers'
-						searchCond = searchCond.or(Part.where('lower(part_groups.title) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.title'
-						searchCond = searchCond.or(Part.where('lower(parts.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'remarks'
-						searchCond = searchCond.or(Part.where('lower(part_groups.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.remarks'
-						searchCond = searchCond.or(Part.where('lower(categories.title) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.category.title'
-						if params[:searchcolums]&.include? 'colors'
+						searchCond = searchCond.or(Part.where('lower(current_number) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'current_number'
+						searchCond = searchCond.or(Part.where('lower(part_hist_numbers.number) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'hist_numbers'
+						searchCond = searchCond.or(Part.where('lower(part_groups.title) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.title'
+						searchCond = searchCond.or(Part.where('lower(parts.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'remarks'
+						searchCond = searchCond.or(Part.where('lower(part_groups.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.remarks'
+						searchCond = searchCond.or(Part.where('lower(categories.title) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.category.title'
+						if params[:searchcolums].blank? or params[:searchcolums]&.include? 'colors'
 							i18nColorsToKey.keys().grep(/#{Regexp.quote(s)}/).map {|i18ncolor| i18nColorsToKey[i18ncolor]}.each do |color|
 								searchCond = searchCond.or(Part.where("color1 = ? or color2 = ? or color3 = ?", color, color, color))
 							end
 						end
 					else
 						searchCond = Part.where("1=1")
-						searchCond = searchCond.and(Part.where.not('lower(current_number) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'current_number'
-						searchCond = searchCond.and(Part.where.not('lower(part_hist_numbers.number) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'hist_numbers'
-						searchCond = searchCond.and(Part.where.not('lower(part_groups.title) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.title'
-						searchCond = searchCond.and(Part.where.not('lower(parts.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'remarks'
-						searchCond = searchCond.and(Part.where.not('lower(part_groups.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.remarks'
-						searchCond = searchCond.and(Part.where.not('lower(categories.title) LIKE ?', "%#{s}%")) if params[:searchcolums]&.include? 'part_group.category.title'
-						if params[:searchcolums]&.include? 'colors'
+						searchCond = searchCond.and(Part.where.not('lower(current_number) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'current_number'
+						searchCond = searchCond.and(Part.where.not('lower(part_hist_numbers.number) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'hist_numbers'
+						searchCond = searchCond.and(Part.where.not('lower(part_groups.title) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.title'
+						searchCond = searchCond.and(Part.where.not('lower(parts.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'remarks'
+						searchCond = searchCond.and(Part.where.not('lower(part_groups.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.remarks'
+						searchCond = searchCond.and(Part.where.not('lower(categories.title) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.category.title'
+						if params[:searchcolums].blank? or params[:searchcolums]&.include? 'colors'
 							i18nColorsToKey.keys().grep(/#{Regexp.quote(s)}/).map {|i18ncolor| i18nColorsToKey[i18ncolor]}.each do |color|
 								searchCond = searchCond.and(Part.where.not("color1 = ? or color2 = ? or color3 = ?", color, color, color))
 							end

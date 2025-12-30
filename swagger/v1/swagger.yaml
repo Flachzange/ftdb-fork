@@ -29,8 +29,7 @@ paths:
       parameters:
       - name: searchtext
         in: query
-        description: Search for name or number of the part or kit. Omit the fischertechnik
-          keyword.
+        description: Search for name or number of the part or kit.
         schema:
           type: string
       - name: searchcolums
