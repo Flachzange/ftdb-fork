@@ -48,7 +48,7 @@ RSpec.describe 'api/parts', type: :request do
 			parameter name: :id, in: :path, type: :string
 
 			response '200', 'found' do
-				schema type: :array, items: {allOf: [ {'$ref' => '#/components/schemas/part'}, { type: :object, properties: {amount: {type: :integer}}} ] }
+				schema type: :array, items: {allOf: [ {'$ref' => '#/components/schemas/part'}, { type: :object, properties: {amount: {type: :integer, description: "How many of this item the kit has"}}} ] }
 				let(:id) { Part.create!({current_number: "1234", part_group: PartGroup.create({title: "Group1"})}).id }
 				run_test!
 			end
@@ -90,7 +90,7 @@ RSpec.describe 'api/parts', type: :request do
 			parameter name: :id, in: :path, type: :string
 
 			response '200', 'found' do
-				schema type: :array, items: {allOf: [ {'$ref' => '#/components/schemas/part'}, { type: :object, properties: {amount: {type: :integer}}} ] }
+				schema type: :array, items: {allOf: [ {'$ref' => '#/components/schemas/part'}, { type: :object, properties: {amount: {type: :integer, description: "How many times this part is contained per kit"}}} ] }
 				let(:id) { Part.create!({current_number: "1234", part_group: PartGroup.create({title: "Group1"})}).id }
 				run_test!
 			end

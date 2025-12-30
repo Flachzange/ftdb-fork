@@ -43,7 +43,7 @@ RSpec.configure do |config|
 							color2: { type: :string, example: "red" },
 							color3: { type: :string, example: "" },
 							colors: { type: :array, items: { type: 'string', example: "black" } },
-							bio: { type: :boolean, example: false },
+							bio: { type: :boolean, example: false, description: "true if bio material" },
 							language: { type: :string, example: "de" },
 							year: { type: :integer, example: 1990 },
 							sfpartsid: { type: :string, example: "" },
@@ -85,11 +85,11 @@ RSpec.configure do |config|
 					part_group: {
 						type: :object, properties: {
 							title: { type: :string, example: "Baustein 30" },
-							remarks: { type: :string, example: "" },
+							remarks: { type: :string, example: "", description: "remarks shared by all variants" },
 							weight: { type: :number },
-							length: { type: :number },
-							width: { type: :number },
-							height: { type: :number },
+							length: { type: :number, description: "length of part" },
+							width: { type: :number, description: "width of part" },
+							height: { type: :number, description: "height of part" },
 							category: { '$ref' => '#/components/schemas/category' }
 						},
 						required: [ 'title' ]

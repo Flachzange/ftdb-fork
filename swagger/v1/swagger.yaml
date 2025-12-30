@@ -125,6 +125,7 @@ paths:
                     properties:
                       amount:
                         type: integer
+                        description: How many of this item the kit has
         '404':
           description: not found
   "/parts/{id}/variants":
@@ -179,6 +180,7 @@ paths:
                     properties:
                       amount:
                         type: integer
+                        description: How many times this part is contained per kit
         '404':
           description: not found
   "/parts/{id}/attachments":
@@ -237,6 +239,7 @@ components:
         bio:
           type: boolean
           example: false
+          description: true if bio material
         language:
           type: string
           example: de
@@ -323,14 +326,18 @@ components:
         remarks:
           type: string
           example: ''
+          description: remarks shared by all variants
         weight:
           type: number
         length:
           type: number
+          description: length of part
         width:
           type: number
+          description: width of part
         height:
           type: number
+          description: height of part
         category:
           "$ref": "#/components/schemas/category"
       required:
