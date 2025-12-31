@@ -40,12 +40,12 @@ RSpec.describe 'api/parts', type: :request do
 	end
 
 	path '/parts/{id}/partlist' do
-		get 'Retrieves list of parts of a kit' do
+		get 'Retrieves list of parts of a kit and their amount' do
 			tags 'Parts'
 			operationId 'getPartPartlist'
 			description 'Returns the partlist of a fischertechnik kit of the given id'
 			produces 'application/json'
-			parameter name: :id, in: :path, type: :string
+			parameter name: :id, in: :path, type: :string, description: "id of kit"
 
 			response '200', 'found' do
 				schema type: :array, items: {allOf: [ {'$ref' => '#/components/schemas/part'}, { type: :object, properties: {amount: {type: :integer, description: "How many of this item the kit has"}}} ] }
@@ -66,7 +66,7 @@ RSpec.describe 'api/parts', type: :request do
 			operationId 'getPartVariants'
 			description 'Returns variants of a fischertechnik part of the given id'
 			produces 'application/json'
-			parameter name: :id, in: :path, type: :string
+			parameter name: :id, in: :path, type: :string, description: "id of part"
 
 			response '200', 'found' do
 				schema type: :array, items: { '$ref' => '#/components/schemas/part' }
@@ -82,12 +82,12 @@ RSpec.describe 'api/parts', type: :request do
 	end
 
 	path '/parts/{id}/contained' do
-		get 'Retrieves kits this part is contained in' do
+		get 'Retrieves kits this part is contained in and their quantity' do
 			tags 'Parts'
 			operationId 'getPartContained'
 			description 'Returns fischertechnik kits the part of the given id is contained in'
 			produces 'application/json'
-			parameter name: :id, in: :path, type: :string
+			parameter name: :id, in: :path, type: :string, description: "id of part"
 
 			response '200', 'found' do
 				schema type: :array, items: {allOf: [ {'$ref' => '#/components/schemas/part'}, { type: :object, properties: {amount: {type: :integer, description: "How many times this part is contained per kit"}}} ] }
@@ -108,7 +108,7 @@ RSpec.describe 'api/parts', type: :request do
 			operationId 'getPartAttachments'
 			description 'Returns attachments of the fischertechnik part with the given id'
 			produces 'application/json'
-			parameter name: :id, in: :path, type: :string
+			parameter name: :id, in: :path, type: :string, description: "id of part"
 
 			response '200', 'found' do
 				schema type: :array, items: {'$ref' => '#/components/schemas/attachment'}

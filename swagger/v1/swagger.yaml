@@ -100,7 +100,7 @@ paths:
           description: not found
   "/parts/{id}/partlist":
     get:
-      summary: Retrieves list of parts of a kit
+      summary: Retrieves list of parts of a kit and their amount
       tags:
       - Parts
       operationId: getPartPartlist
@@ -108,6 +108,7 @@ paths:
       parameters:
       - name: id
         in: path
+        description: id of kit
         required: true
         schema:
           type: string
@@ -138,6 +139,7 @@ paths:
       parameters:
       - name: id
         in: path
+        description: id of part
         required: true
         schema:
           type: string
@@ -154,7 +156,7 @@ paths:
           description: not found
   "/parts/{id}/contained":
     get:
-      summary: Retrieves kits this part is contained in
+      summary: Retrieves kits this part is contained in and their quantity
       tags:
       - Parts
       operationId: getPartContained
@@ -163,6 +165,7 @@ paths:
       parameters:
       - name: id
         in: path
+        description: id of part
         required: true
         schema:
           type: string
@@ -193,6 +196,7 @@ paths:
       parameters:
       - name: id
         in: path
+        description: id of part
         required: true
         schema:
           type: string
