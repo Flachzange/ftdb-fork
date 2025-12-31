@@ -104,7 +104,7 @@ paths:
       tags:
       - Parts
       operationId: getPartPartlist
-      description: Returns the partlist of a fischertechnik kit of the given id
+      description: Returns the content of a fischertechnik kit of the given id
       parameters:
       - name: id
         in: path

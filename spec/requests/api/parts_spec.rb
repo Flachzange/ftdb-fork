@@ -43,7 +43,7 @@ RSpec.describe 'api/parts', type: :request do
 		get 'Retrieves list of parts of a kit and their amount' do
 			tags 'Parts'
 			operationId 'getPartPartlist'
-			description 'Returns the partlist of a fischertechnik kit of the given id'
+			description 'Returns the content of a fischertechnik kit of the given id'
 			produces 'application/json'
 			parameter name: :id, in: :path, type: :string, description: "id of kit"
 
