@@ -429,7 +429,7 @@ export default {
 			</div>
 		</template>
 		<template #groupheader="props">
-			<a :href='(props.data.part_group.category.sfpartsid ? "categories.php?id=" + props.data.part_group.category.sfpartsid : "categories/" + props.data.part_group.category.id + "?") + "&keyword=" + this.lastSearchTerm' class="link-dark">
+			<a :href='(props.data.part_group.category.sfpartsid ? "/categories.php?id=" + props.data.part_group.category.sfpartsid : "/categories/" + props.data.part_group.category.id + "?") + "&keyword=" + this.lastSearchTerm' class="link-dark">
 				{{ props.data.part_group.category.full_title }}
 			</a>
 		</template>
