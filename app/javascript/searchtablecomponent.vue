@@ -417,7 +417,7 @@ export default {
 					<div class="btn-group" role="group">
 						<slot name="headerbutton"></slot>
 						<Button icon="bi bi-download" :title="t('csvExport')" @click="this.exportCsv()" class="btn"></Button>
-						<MultiSelect :options="Object.entries(hidden_columns).map(entry => ({value: entry[0], text: t((entry[0].startsWith('part_group') ? '' : 'part.') + entry[0], { count: 2, defaultValue: t(entry[0].replace('part_group', 'part')) })})).sort((a,b) => a.text.localeCompare(b.text))" option-label="text" option-value="value" :show-toggle-all="false" :placeholder="t('columnsDisplay')" class="btn"
+						<MultiSelect :options="Object.entries(hidden_columns).filter(entry => !['image', 'part_group.title'].includes(entry[0])).map(entry => ({value: entry[0], text: t((entry[0].startsWith('part_group') ? '' : 'part.') + entry[0], { count: 2, defaultValue: t(entry[0].replace('part_group', 'part')) })})).sort((a,b) => a.text.localeCompare(b.text))" option-label="text" option-value="value" :show-toggle-all="false" :placeholder="t('columnsDisplay')" class="btn"
 							:default-value="Object.entries(hidden_columns).filter(entry => !entry[1]).map(entry => entry[0])"
 							:title="t('columnsDisplay')" @change="toggleColumn($event)">
 							<template #value>
