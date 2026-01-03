@@ -16,8 +16,6 @@ import { Popover } from 'bootstrap';
 const getPartListHiddenColums = () => {
 	return {
 		...{
-			'image': false,
-			'part_group.title': false,
 			'current_number': true,
 			'hist_numbers': false,
 			'year': true,
@@ -47,6 +45,8 @@ const getPartListHiddenColums = () => {
 		const hidden_columns = getPartListHiddenColums();
 		delete hidden_columns["articleCounts"];
 		delete hidden_columns["mycomment"];
+		delete hidden_columns["image"];
+		delete hidden_columns["part_group.title"];
 		window.localStorage.setItem('parts_hidden_columns', JSON.stringify(hidden_columns));
 	} catch (e) {
 		console.error("parts_hidden_columns cleanup failed", e);
