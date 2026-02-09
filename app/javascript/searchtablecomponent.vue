@@ -253,7 +253,7 @@ export default {
 					const url = new URL(window.location.href);
 					url.pathname = this.urlpath;
 					fetch(url.href, {headers: {'Accept': 'application/json'}}).then(response => response.json()).then(data => {
-						data.forEach(part => part.part_group.category.full_title = this.categories[part.part_group.category.id].full_title);
+						data.forEach(part => part.part_group.category.full_title = this.categories[part.part_group.category.id]?.full_title);
 						this.data.content = data;
 						this.data.totalElements = data.length;
 						this.isLoading = false;
