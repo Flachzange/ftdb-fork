@@ -265,7 +265,7 @@ export default {
 					this.fetchServerSideData(undefined, (data, err) => {
 						if (searchTerm === this.lastSearchTerm) {
 							this.isLoading = false;
-							data?.content?.forEach(part => part.part_group.category.full_title = this.categories[part.part_group.category.id].full_title);
+							data?.content?.forEach(part => part.part_group.category.full_title = this.categories[part.part_group.category.id]?.full_title);
 							this.data = data;
 						}
 					});
