@@ -551,7 +551,7 @@ export default {
 				</textarea>
 			</template>
 		</Column>
-		<Column sortable v-if="!hidden_columns['part_group.category.title']" :header="t('part.category.title')" style="min-width: 10vw;">
+		<Column sortable v-if="!hidden_columns['part_group.category.title']" field="part_group.category.id" :header="t('part.category.title')" style="min-width: 10vw;">
 			<template #body="props">
 				<a :href='"/categories/" + props.data.part_group.category.id'>
 					{{props.data.part_group.category.title}}
