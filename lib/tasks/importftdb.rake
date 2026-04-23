@@ -78,16 +78,21 @@ namespace :db do
 			jsonparts.each do |jsonpart|
 				jsonpartgroup = jsonpart["part_group"]
 				p "Importing Partlist #{jsonpart["id"]} (#{jsonpartgroup["title"]})..."
+				part = Part.find(jsonpart['id'])
 				URI.open("https://ft-datenbank.de/parts/#{jsonpart['id']}/partlist", "accept" => "application/json") do |f|
 					jsonpartlist = JSON.parse(f.readlines().join(""))
 					jsonpartlist.each do |jsonentry|
-						entry = PartListEntry.create({part: Part.find(jsonpart['id']), item: Part.find(jsonentry['id']), amount: jsonentry['amount']})
+						entry = PartListEntry.create({part: part, item: Part.find(jsonentry['id']), amount: jsonentry['amount']})
 						if not entry.save
 							entry.valid?
 							entry.save!(validate: false)
 						end
 					end
 				end
+				if not part.save
+					part.save!(validate: false)
+				end
+				part.create_snapshot!
 			end
 		end
 
