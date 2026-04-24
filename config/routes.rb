@@ -41,5 +41,4 @@ Rails.application.routes.draw do
 
   get "/about", to: "application#about"
   get "/token_refresh", to: "application#token_refresh"
-  get "/logs", to: "application#logs"
 end

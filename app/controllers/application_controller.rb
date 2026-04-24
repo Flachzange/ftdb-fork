@@ -22,15 +22,4 @@ class ApplicationController < ActionController::Base
 	def token_refresh
 		head :ok, content_type: "text/html"
 	end
-
-	def logs
-		if @user&.group == :admin
-			if Rails.env == "production"
-				@logs = `tail -n 100 log/production.log`
-			else
-				@logs = `tail -n 100 log/development.log`
-			end
-			render "/logs"
-		end
-	end
 end
