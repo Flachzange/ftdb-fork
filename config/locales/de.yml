@@ -156,6 +156,7 @@ de:
       taken: "Ist bereits vorhanden"
       takenVariant: "Variante ist in dieser Variantengruppe bereits vorhanden"
       part_list_year: "Erscheinungsjahr Einzelteil nach Kasten"
+      permalink: "Artikel mit Permalink"
   flash:
     update: "%{name} wurde erfolgreich gespeichert."
     destroy: "%{name} wurde gelöscht."

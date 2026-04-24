@@ -257,7 +257,12 @@ class PartsController < ApplicationController
 
 		# only admin may delete old parts with permalinks
 		if (!@part.ftdb30TicketNumber.nil? or !@part.sfpartsid.nil?) and @user.group != :admin
-			flash[:danger] = t('flash.error')
+			flash[:danger] = t('errors.messages.permalink')
+			render :show, status: :unprocessable_entity
+			return
+		end
+		if MyPart.find_by_part_id(params[:id]).count > 0
+			flash[:danger] = t('my_part.count')
 			render :show, status: :unprocessable_entity
 			return
 		end
