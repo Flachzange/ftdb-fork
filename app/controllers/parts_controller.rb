@@ -261,7 +261,7 @@ class PartsController < ApplicationController
 			render :show, status: :unprocessable_entity
 			return
 		end
-		if MyPart.find_by_part_id(params[:id]).count > 0
+		if MyPart.where(part_id: params[:id]).count > 0
 			flash[:danger] = t('my_part.count')
 			render :show, status: :unprocessable_entity
 			return
