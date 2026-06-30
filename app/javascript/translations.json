@@ -72,6 +72,7 @@
         "inclusion": "ist nicht in der Liste enthalten",
         "not_a_number": "ist keine Zahl",
         "part_list_year": "Erscheinungsjahr Einzelteil nach Kasten",
+        "permalink": "Artikel mit Permalink",
         "required": "erforderlich",
         "taken": "Ist bereits vorhanden",
         "takenVariant": "Variante ist in dieser Variantengruppe bereits vorhanden"
