@@ -182,11 +182,11 @@
 					<div v-show="variantstable?.data?.content?.length > 1">
 						<div class="accordion-item">
 							<h2 class="accordion-header" id="headingVariants">
-								<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseVariants" aria-expanded="true" aria-controls="collapseVariants">
+								<button class="accordion-button <%= params[:accordion].blank? ? '' : 'collapse'%>" type="button" data-bs-toggle="collapse" data-bs-target="#collapseVariants" aria-expanded="true" aria-controls="collapseVariants">
 									<%= t "part.variants" %>
 								</button>
 							</h2>
-							<div id="collapseVariants" class="accordion-collapse collapse show" aria-labelledby="headingVariants" data-bs-parent="#accordionPartsShow">
+							<div id="collapseVariants" class="accordion-collapse collapse <%= params[:accordion].blank? ? 'show' : ''%>" aria-labelledby="headingVariants" data-bs-parent="#accordionPartsShow">
 								<search-table ref="variantstable" :colors=<%=Part::COLORS.to_json%> :languages="<%=Part::LANGUAGES.to_json%>" urlpath=<%="/parts/#{@part.id}/variants"%> :serverside="false" state-key="dt-variantstable" :paged="false" size="small"/>
 							</div>
 						</div>
@@ -225,19 +225,49 @@
 					</div>
 					<% if @user&.group == :admin %>
 						<h2 class="accordion-header" id="headingContained">
-							<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseHistory" aria-expanded="false" aria-controls="collapseHistory">
-								<%= t "history" %>
-							</button>
+							<% if params[:accordion] == "history" %>
+								<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseHistory" aria-expanded="false" aria-controls="collapseHistory">
+									<%= t(:history) %>
+								</button>
+							<% else %>
+								<%= link_to t(:history), part_path(@part, :accordion => "history"), class: "btn accordion-button collapsed" %>
+							<% end %>
 						</h2>
-						<div id="collapseHistory" class="accordion-collapse collapse" aria-labelledby="headingContained" data-bs-parent="#accordionPartsShow">
-							<ul class="list-group">
-								<% @part.snapshots.each_with_index do |snapshot, idx| %>
-									<%= link_to({controller: "parts", action: "showhist", part_id: @part.id, idx: idx}, class: "list-group-item") do %>
-										<%= t(:effective, date: l(snapshot.created_at.localtime)) %>
-										<%= t(:by, username: snapshot.user&.username.to_s) if snapshot.user %>
-									<% end %>
-								<% end %>
-							</ul>
+						<div id="collapseHistory" class="accordion-collapse" aria-labelledby="headingContained" data-bs-parent="#accordionPartsShow">
+							<% if params[:accordion] == "history" %>
+								<% snapshot_prev = nil %>
+								<div class="col-lg-4">
+									<table class="table table-bordered">
+										<% @part.snapshots.each_with_index do |snapshot, idx| %>
+											<% changes = format_diff(snapshot_prev, snapshot) %>
+											<% if changes.size > 0 %>
+												<tr>
+													<th colspan=3>
+														<%= link_to({controller: "parts", action: "showhist", part_id: @part.id, idx: idx}, class: "list-group-item") do %>
+															<%= t(:effective, date: l(snapshot.created_at.localtime)) %>
+															<%= t(:by, username: snapshot.user&.username.to_s) if snapshot.user %>
+														<% end %>
+													</th>
+												</tr>
+												<% changes.each do |change| %>
+													<tr>
+														<td>
+															<%= t(change[:field], scope: :part) %>
+														</td>
+														<td>
+															<%= change[:old] %>
+														</td>
+														<td>
+															<%= change[:new] %>
+														</td>
+													</tr>
+												<% end %>
+											<% end %>
+											<% snapshot_prev = snapshot %>
+										<% end %>
+									</table>
+								</div>
+							<% end %>
 						</div>
 					<% end %>
 				</div>

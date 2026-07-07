@@ -12,25 +12,7 @@ xml.rss version: "2.0", "xmlns:atom": "http://www.w3.org/2005/Atom" do
 			diffs = [] if prev.nil?
 			diffs = ActiveSnapshot::Snapshot.diff(prev, part) unless prev.nil?
 
-			changes = []
-			diffs.each do |diff|
-				if diff[:action] == :update || diff[:action] == :create
-					if diff[:item_type] == "Part"
-						diff[:changes].except!(:created_at, :updated_at, :image_id).each do |field, change|
-							old, new = change
-							changes.push "<li>#{t(field, scope: :part)}: #{new}</li>"
-						end
-					elsif diff[:item_type] == "Attachment"
-						old, new = diff[:changes][:title]
-						changes.push "<li>#{t(:file, scope: :attachment)}: #{new}</li>"
-					end
-				elsif diff[:action] == :destroy
-					if diff[:item_type] == "Attachment"
-						old, new = diff[:changes][:title]
-						changes.push "<li>#{t('flash.destroy', name: t(:file, scope: :attachment))}: #{old}</li>"
-					end
-				end
-			end
+			changes = format_diff(prev, part)
 
 			if changes.length > 0
 				xml.item do
@@ -38,7 +20,8 @@ xml.rss version: "2.0", "xmlns:atom": "http://www.w3.org/2005/Atom" do
 					xml.description do
 						xml.text! "<ul>"
 						changes.each do |change|
-							xml.text! change
+							field, old, new = change
+							xml.text! "<li>#{t(field, scope: :part, default: field)}: #{old.to_s} &rightarrow; #{new.to_s}</li>"
 						end
 						xml.text! "</ul>"
 					end

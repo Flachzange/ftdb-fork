@@ -73,4 +73,21 @@ module ApplicationHelper
 			return fuzzy_match_part_by_name(title, part_hist_numbers).part
 		end
 	end
+
+	def format_diff(snapshot_prev, snapshot)
+		changes = []
+		ActiveSnapshot::Snapshot.diff(snapshot_prev, snapshot).each do |diff|
+			if diff[:item_type] == "Part" or diff[:item_type] == "PartGroup" or diff[:item_type] == "PartHistNumber" or diff[:item_type] == "PartListEntry"
+				diff[:changes].except!(:created_at, :updated_at, :image_id, :id, :part_id).each do |field, change|
+					old, new = change
+					changes.push({field: field, old: old, new: new})
+				end
+			elsif diff[:item_type] == "Attachment"
+				p diff
+				old, new = diff[:changes][:title]
+				changes.push({field: :attachment, old: old, new: new})
+			end
+		end unless snapshot_prev.nil?
+		return changes
+	end
 end
