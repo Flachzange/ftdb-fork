@@ -20,8 +20,7 @@ xml.rss version: "2.0", "xmlns:atom": "http://www.w3.org/2005/Atom" do
 					xml.description do
 						xml.text! "<ul>"
 						changes.each do |change|
-							field, old, new = change
-							xml.text! "<li>#{t(field, scope: :part, default: field)}: #{old.to_s} &rightarrow; #{new.to_s}</li>"
+							xml.text! "<li>#{t(change[:field], scope: :part, default: change[:field].to_s)}: #{change[:old].to_s} &#2192; #{change[:new].to_s}</li>"
 						end
 						xml.text! "</ul>"
 					end
