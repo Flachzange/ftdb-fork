@@ -18,11 +18,21 @@ xml.rss version: "2.0", "xmlns:atom": "http://www.w3.org/2005/Atom" do
 				xml.item do
 					xml.title part.title
 					xml.description do
-						xml.text! "<ul>"
+						xml.text! "<table border=1 style='table-layout: fixed; width: 100%;'>"
 						changes.each do |change|
-							xml.text! "<li>#{t(change[:field], scope: :part, default: change[:field].to_s)}: #{change[:old].to_s} &#2192; #{change[:new].to_s}</li>"
+							xml.text! "<tr>"
+								xml.text! "<td>"
+									xml.text! t(change[:field], scope: :part, default: change[:field].to_s)
+								xml.text! "</td>"
+								xml.text! "<td>"
+									xml.text! change[:old].to_s
+								xml.text! "</td>"
+								xml.text! "<td>"
+									xml.text! change[:new].to_s
+								xml.text! "</td>"
+							xml.text! "</tr>"
 						end
-						xml.text! "</ul>"
+						xml.text! "</table>"
 					end
 					xml.enclosure url: rails_blob_url(part.image&.file), type: part.image&.file&.content_type.presence || "application/octet-stream", length: part.image&.file&.byte_size || 0 if part.image&.file&.attached?
 					xml.enclosure url: part.image.url, type: part.image&.file&.content_type.presence || "application/octet-stream", length: part.image&.file&.byte_size || 0 unless part.image&.link.blank?
