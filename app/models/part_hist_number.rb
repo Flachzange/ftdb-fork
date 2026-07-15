@@ -15,7 +15,7 @@ class PartHistNumber < ApplicationRecord
 	validates :year, numericality: { only_integer: true, greater_than_or_equal_to: 1960, allow_nil: true }, presence: true
 	#validate :uniqueness_validation # disabled 2025-11-05: Sternlasche with 31581 in grey & red in the same year
 	validates_uniqueness_of :part, :scope => [:year, :number]
-	validates :number, presence: true, if: -> {part.hist_numbers.size >= 2 and self == part.hist_numbers.last}
+	validates :number, presence: true, if: -> {part.hist_numbers.size >= 2 and self == part.hist_numbers.sort{|a, b| a.year <=> b.year}.last}
 
 	private
 		def uniqueness_validation
