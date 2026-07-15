@@ -8,7 +8,7 @@ json.colors part.colors
 json.language part.language
 json.year part.year
 json.sfpartsid part.sfpartsid
-json.changedate [part.updated_at, part.part_group.updated_at].max
+json.changedate [part&.updated_at, part&.part_group&.updated_at].filter{|a| !a.nil?}.max
 json.model_count part.model_count
 json.hist_numbers do
 	json.array! part.hist_numbers do |histnum|
@@ -18,15 +18,15 @@ json.hist_numbers do
 end
 json.remarks part.remarks
 json.part_group do
-	json.id part.part_group.id
-	json.title part.part_group.title
-	json.remarks part.part_group.remarks
-	json.weight part.part_group.weight
-	json.length part.part_group.length
-	json.width part.part_group.width
-	json.height part.part_group.height
+	json.id part.part_group&.id
+	json.title part.part_group&.title
+	json.remarks part.part_group&.remarks
+	json.weight part.part_group&.weight
+	json.length part.part_group&.length
+	json.width part.part_group&.width
+	json.height part.part_group&.height
 	json.category do
-		json.partial! 'categories/category', category: part.part_group.category
+		json.partial! 'categories/category', category: part.part_group&.category
 	end
 end
 json.ftdb30TicketNumber part.ftdb30TicketNumber

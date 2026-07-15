@@ -26,6 +26,7 @@ class PartsControllerTest < ActionDispatch::IntegrationTest
 	end
 
 	test "get index all" do
+		Part.destroy_all
 		cat = Category.create!({title: "Testcategory"})
 		Part.create!({part_group_attributes: {title: "Baustein 30", category: cat}, color1: :grey, hist_numbers_attributes: [{number: "31003", year: 1996}]})
 		Part.create!({part_group_attributes: {title: "Start 100", category: cat}, hist_numbers_attributes: [{number: "30141", year: 1981}]})
@@ -38,6 +39,7 @@ class PartsControllerTest < ActionDispatch::IntegrationTest
 	end
 
 	test "get index all paged" do
+		Part.destroy_all
 		cat = Category.create!({title: "Testcategory"})
 		Part.create!({part_group_attributes: {title: "Baustein 30", category: cat}, color1: :grey, hist_numbers_attributes: [{number: "31003", year: 1996}]})
 		Part.create!({part_group_attributes: {title: "Start 100", category: cat}, hist_numbers_attributes: [{number: "30141", year: 1981}]})
@@ -64,6 +66,7 @@ class PartsControllerTest < ActionDispatch::IntegrationTest
 	end
 
 	test "get index sort" do
+		Part.destroy_all
 		cat = Category.create!({title: "Testcategory"})
 		Part.create!({part_group_attributes: {title: "Baustein 30", category: cat}, color1: :grey, hist_numbers_attributes: [{number: "31003", year: 1996}]})
 		Part.create!({part_group_attributes: {title: "Start 100", category: cat}, hist_numbers_attributes: [{number: "30141", year: 1981}]})
