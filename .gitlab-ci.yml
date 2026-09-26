@@ -2,6 +2,8 @@ include:
   # this defines steps in the stage 'deploy'
   - project: 'intern/ci-kit/docker-deployer'
     file: 'docker-deployer.yml'
+variables:
+  BUILDX_NO_DEFAULT_ATTESTATIONS: "1"
 
 stages:
   - build
