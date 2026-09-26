@@ -31,6 +31,7 @@ class Part < ApplicationRecord
 
 	belongs_to :part_group
 	has_many :hist_numbers, -> { order(year: :asc) }, :class_name => 'PartHistNumber', dependent: :destroy, index_errors: :nested_attributes_order
+	has_many :prod_periods, -> { order(from: :asc) }, :class_name => 'ProdPeriod', dependent: :destroy, index_errors: :nested_attributes_order
 	has_many :part_list, -> { includes(:item).order('parts.current_number') }, :class_name => 'PartListEntry', dependent: :destroy, index_errors: :nested_attributes_order
 	has_many :contained, :class_name => 'PartListEntry', inverse_of: :item
 	has_many :attachments, dependent: :destroy, index_errors: :nested_attributes_order
@@ -43,6 +44,7 @@ class Part < ApplicationRecord
 	scope :eager_variants, -> { eager_load(:part_group => :variants) }
 
 	accepts_nested_attributes_for :hist_numbers, :allow_destroy => true, reject_if: :all_blank
+	accepts_nested_attributes_for :prod_periods, :allow_destroy => true, reject_if: :all_blank
 	accepts_nested_attributes_for :attachments, :allow_destroy => true, reject_if: :all_blank
 	accepts_nested_attributes_for :part_list, :allow_destroy => true, reject_if: :all_blank
 	accepts_nested_attributes_for :part_group
@@ -59,12 +61,13 @@ class Part < ApplicationRecord
 		### Executed in the context of the instance / self
 
 		### Reload record from database to ensure a clean state and eager load the specified associations
-		instance = self.class.includes(:part_group, :hist_numbers, :part_list, :attachments).find(id)
+		instance = self.class.includes(:part_group, :hist_numbers, :prod_periods, :part_list, :attachments).find(id)
 
 		### Define the associated records that will be restored
 		{
 			part_group: instance.part_group,
 			hist_numbers: instance.hist_numbers,
+			prod_periods: instance.prod_periods,
 			part_list: instance.part_list,
 			attachments: instance.attachments
 		}
@@ -150,6 +153,7 @@ class Part < ApplicationRecord
 			if !part.nil?
 				part.part_group = reified_children_hash["part_group"]&.dig(0)
 				part.hist_numbers = reified_children_hash["hist_numbers"] || []
+				part.prod_periods = reified_children_hash["prod_periods"] || []
 				part.part_list = reified_children_hash["part_list"] || []
 				part.attachments = reified_children_hash["attachments"] || []
 				before_save

@@ -159,6 +159,12 @@
       "other": "Einzelteile",
       "part_list": "Stückliste",
       "price": "Erscheinungspreis",
+      "prod_periods": {
+        "from": "Von",
+        "one": "Produktions Zeitraum",
+        "other": "Produktions Zeiträume",
+        "until": "Bis"
+      },
       "remarks": "Beschreibung",
       "search": {
         "description": "Suche in Name, Artikelnummern und Beschreibungen",

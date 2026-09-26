@@ -41,6 +41,11 @@ de:
     title: "Name"
     image: "Bild"
     current_number: "Aktuelle Nummer"
+    prod_periods:
+      one: "Produktions Zeitraum"
+      other: "Produktions Zeiträume"
+      from: "Von"
+      until: "Bis"
     hist_numbers:
       one: "Artikelnummer"
       other: "Artikelnummern"

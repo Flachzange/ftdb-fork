@@ -65,6 +65,9 @@
 				<div class="row">
 					<%= render "item", key: t("part.current_number"), value: @part.current_number %>
 					<%= render "item", key: t("part.hist_numbers", count: @part.hist_numbers.size), vvalue: "formatHistNumbers(#{@part.hist_numbers.to_json})" %>
+					<% if @part.prod_periods.size > 0 %>
+						<%= render "item", key: t("part.prod_periods", count: @part.prod_periods.size), vvalue: "formatProdPeriods(#{@part.prod_periods.to_json})" %>
+					<% end %>
 					<%= render "item", key: t("part.colors"), value: @part.colors.map { |color| I18n.t(color, scope: "colors")}.join('/') %>
 					<%= render "item", key: t("part.bio"), value: t(@part.bio, scope: "bio") %>
 					<%= render "item", key: t("part.language"), value: t(@part.language, scope: "languages") %>

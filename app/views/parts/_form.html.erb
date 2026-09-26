@@ -134,16 +134,29 @@
 				</div>
 			<% end %>
 		</div>
-		<div class="col-lg-4" data-controller="nested-rondo" data-nested-rondo-field-class-value="hist_number-field">
-			<h2>
-				<%= t("part.hist_numbers.other") %>
-			</h2>
-			<div data-nested-rondo-target="fieldContain">
-				<%= form.fields_for :hist_numbers do |hist_numbers_form| %>
-					<%= render "hist_number_fields", f: hist_numbers_form, errors: part.errors %>
-				<% end %>
+		<div class="col-lg-4">
+			<div data-controller="nested-rondo" data-nested-rondo-field-class-value="hist_number-field">
+				<h2>
+					<%= t("part.hist_numbers.other") %>
+				</h2>
+				<div data-nested-rondo-target="fieldContain">
+					<%= form.fields_for :hist_numbers do |hist_numbers_form| %>
+						<%= render "hist_number_fields", f: hist_numbers_form, errors: part.errors %>
+					<% end %>
+				</div>
+				<%= link_to_add_association t('add', name: t('part.hist_numbers.one')), form, :hist_numbers %>
 			</div>
-			<%= link_to_add_association t('add', name: t('part.hist_numbers.one')), form, :hist_numbers %>
+			<div data-controller="nested-rondo" data-nested-rondo-field-class-value="prod_period-field">
+				<h2>
+					<%= t("part.prod_periods.other") %>
+				</h2>
+				<div data-nested-rondo-target="fieldContain">
+					<%= form.fields_for :prod_periods do |prod_periods_form| %>
+						<%= render "prod_period_fields", f: prod_periods_form, errors: part.errors %>
+					<% end %>
+				</div>
+				<%= link_to_add_association t('add', name: t('part.prod_periods.one')), form, :prod_periods %>
+			</div>
 		</div>
 		<div class="col-lg-4" data-controller="nested-rondo" data-nested-rondo-field-class-value="attachment-field">
 			<h2>

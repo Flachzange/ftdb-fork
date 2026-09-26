@@ -4,7 +4,7 @@ import { marked } from 'marked';
 import PrimeVue from 'primevue/config';
 import Button from 'primevue/button';
 import SearchTable from './searchtablecomponent.vue';
-import {formatHistNumbers, Presetftdb, i18n} from './common';
+import {formatHistNumbers, formatProdPeriods, Presetftdb, i18n} from './common';
 
 document.addEventListener('DOMContentLoaded', () => {
 	const app = createApp({
@@ -77,6 +77,9 @@ document.addEventListener('DOMContentLoaded', () => {
 			},
 			formatHistNumbers(histnums) {
 				return formatHistNumbers(histnums);
+			},
+			formatProdPeriods(periods) {
+				return formatProdPeriods(periods);
 			},
 			formatDimensions(dim) {
 				return dim.map(f => f.toLocaleString()).join("x");
