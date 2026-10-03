@@ -112,4 +112,13 @@ class PartTest < ActiveSupport::TestCase
 		item.save
 		assert_equal "test", part.reload.part_list.first.part_number
 	end
+
+	test "prod_periods_from_hist_numbers" do
+		assert_equal [], Part.create({}).prod_periods_from_hist_numbers
+		assert_equal [], Part.create({hist_numbers_attributes: []}).prod_periods_from_hist_numbers
+		assert_equal [{from: 1966}], Part.create({hist_numbers_attributes: [{number: "31003", year: 1966}]}).prod_periods_from_hist_numbers
+		assert_equal [{from: 1999, until: 2001}, {from: 2002, until: 2005}, {from: 2006, until: 2007}], Part.create({hist_numbers_attributes: [{number: "49113", year: 2002}, {number: "49112", year: 1999}, {number: "40994", year: 2006}, {year: 2008}]}).prod_periods_from_hist_numbers
+		assert_equal [{from: 2007, until: 2015}, {from: 2025}], Part.create({hist_numbers_attributes: [{number: "75302", year: 2007}, {year: 2016}, {number: "215786", year: 2025}]}).prod_periods_from_hist_numbers
+		assert_equal [{from: 2007, until: 2015}, {from: 2025}], Part.create({hist_numbers_attributes: [{number: "75302", year: 2007}, {number: "", year: 2016}, {number: "215786", year: 2025}]}).prod_periods_from_hist_numbers
+	end
 end

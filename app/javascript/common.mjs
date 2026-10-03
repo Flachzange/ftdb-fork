@@ -22,7 +22,7 @@ export const formatHistNumbers = (histnums) => {
 export const formatProdPeriods = (periods) => {
 	return periods?.sort((a,b) => a.from-b.from).map((period) => {
 		return `${period.from}-${period.until || ''}`;
-	}).filter(hn => hn != null).join(", ");
+	}).filter(hn => hn != null).join(",\n");
 };
 
 export const getLocalStorage = (key, defaultValue) => {

@@ -12,5 +12,5 @@ test('formatProdPeriods', () => {
 	expect(formatProdPeriods([])).toBe("");
 	expect(formatProdPeriods([{from: 1960, until: 1989}])).toBe("1960-1989");
 	expect(formatProdPeriods([{from: 1960}])).toBe("1960-");
-	expect(formatProdPeriods([{from: 1960, until: 1980}, {from: 1990, until: 1999}])).toBe("1960-1980, 1990-1999");
+	expect(formatProdPeriods([{from: 1960, until: 1980}, {from: 1990, until: 1999}])).toBe("1960-1980,\n1990-1999");
 });

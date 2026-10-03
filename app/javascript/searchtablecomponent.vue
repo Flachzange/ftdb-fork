@@ -10,7 +10,7 @@ import Select from 'primevue/select';
 import MultiSelect from 'primevue/multiselect';
 import { FilterMatchMode } from '@primevue/core/api';
 import { marked } from 'marked';
-import { formatHistNumbers, getLocalStorage, i18n } from './common';
+import { formatHistNumbers, formatProdPeriods, getLocalStorage, i18n } from './common';
 import { Popover } from 'bootstrap';
 
 const getPartListHiddenColums = () => {
@@ -20,6 +20,7 @@ const getPartListHiddenColums = () => {
 			'part_group.title': false,
 			'current_number': true,
 			'hist_numbers': false,
+			'prod_periods': true,
 			'year': true,
 			'remarks': true,
 			'part_group.remarks': true,
@@ -364,6 +365,8 @@ export default {
 			switch (field) {
 				case 'hist_numbers':
 					return data.map(el => `${el.number || "-"} (${el.year})`).join(", ");
+				case 'prod_periods':
+					return data.map(el => `${el.from} - ${el.until || ""}`).join(", ");
 				case 'image':
 					const url = new URL(window.location.href);
 					url.pathname = data;
@@ -382,6 +385,9 @@ export default {
 		},
 		formatHistNumbers(histnums) {
 			return formatHistNumbers(histnums);
+		},
+		formatProdPeriods(periods) {
+			return formatProdPeriods(periods);
 		},
 	},
 }
@@ -470,6 +476,11 @@ export default {
 		<Column v-if="!hidden_columns['hist_numbers']" field="hist_numbers" :header="t('part.hist_numbers', {count: 2})" style="min-width: 10vw;">
 			<template #body="props">
 				{{ formatHistNumbers(props.data.hist_numbers) }}
+			</template>
+		</Column>
+		<Column v-if="!hidden_columns['prod_periods']" field="prod_periods" :header="t('part.prod_periods', {count: 2})" style="min-width: 10vw;">
+			<template #body="props">
+				{{ formatProdPeriods(props.data.prod_periods) }}
 			</template>
 		</Column>
 		<Column sortable v-if="!hidden_columns['year']" field="year" :header="t('part.year')" style="min-width: 10vw;"></Column>

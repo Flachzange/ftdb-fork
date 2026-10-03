@@ -263,6 +263,10 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/hist_number"
+        prod_periods:
+          type: array
+          items:
+            "$ref": "#/components/schemas/prod_period"
         remarks:
           type: string
           example: ''
@@ -322,6 +326,17 @@ components:
           type: string
           example: '123456'
         year:
+          type: integer
+          example: 1990
+      required:
+      - year
+    prod_period:
+      type: object
+      properties:
+        from:
+          type: integer
+          example: 1990
+        until:
           type: integer
           example: 1990
       required:

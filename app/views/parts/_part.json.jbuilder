@@ -16,6 +16,12 @@ json.hist_numbers do
 		json.year histnum.year
 	end
 end
+json.prod_periods do
+	json.array! part.prod_periods do |pp|
+		json.from pp.from
+		json.until pp.until
+	end
+end
 json.remarks part.remarks
 json.part_group do
 	json.id part.part_group&.id

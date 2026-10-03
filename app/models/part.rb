@@ -167,6 +167,18 @@ class Part < ApplicationRecord
 		part_list.size > 0 || !model_count.nil?
 	end
 
+	def prod_periods_from_hist_numbers
+		prod_periods = []
+		sorted = hist_numbers.sort{|a, b| a.year && b.year ? a.year <=> b.year : a ? -1 : 1 }
+		sorted.each_cons(2) do |hn_cur, hn_next|
+			prod_periods.push({from: hn_cur.year, until: hn_next&.year-1}.compact) unless hn_cur.number.blank?
+		end
+		if sorted.size > 0 and !sorted.last.number.blank?
+			prod_periods.push({from: sorted.last&.year}.compact)
+		end
+		return prod_periods
+	end
+
 	private
 		def before_save
 			update_number

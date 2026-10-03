@@ -142,7 +142,7 @@
       "color3": "Drittfarbe",
       "colors": "Farbe",
       "contained": "Enthalten in",
-      "current_number": "Aktuelle Nummer",
+      "current_number": "Aktuelle Art.-Nr.",
       "dimensions": "Abmessungen (mm)",
       "height": "Höhe (mm)",
       "hist_numbers": {
@@ -161,8 +161,8 @@
       "price": "Erscheinungspreis",
       "prod_periods": {
         "from": "Von",
-        "one": "Produktions Zeitraum",
-        "other": "Produktions Zeiträume",
+        "one": "Produktionszeitraum",
+        "other": "Produktionszeiträume",
         "until": "Bis"
       },
       "remarks": "Beschreibung",

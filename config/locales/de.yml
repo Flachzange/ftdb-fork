@@ -40,10 +40,10 @@ de:
     other: 'Einzelteile'
     title: "Name"
     image: "Bild"
-    current_number: "Aktuelle Nummer"
+    current_number: "Aktuelle Art.-Nr."
     prod_periods:
-      one: "Produktions Zeitraum"
-      other: "Produktions Zeiträume"
+      one: "Produktionszeitraum"
+      other: "Produktionszeiträume"
       from: "Von"
       until: "Bis"
     hist_numbers:
