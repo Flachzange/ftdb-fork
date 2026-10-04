@@ -63,7 +63,6 @@
 			</div>
 			<div class="col-lg-4">
 				<div class="row">
-					<%= render "item", key: t("part.current_number"), value: @part.current_number %>
 					<%= render "item", key: t("part.hist_numbers", count: @part.hist_numbers.size), vvalue: "formatHistNumbers(#{@part.hist_numbers.to_json})" %>
 					<% if @part.prod_periods.size > 0 %>
 						<%= render "item", key: t("part.prod_periods", count: @part.prod_periods.size), vvalue: "formatProdPeriods(#{@part.prod_periods.to_json})" %>
