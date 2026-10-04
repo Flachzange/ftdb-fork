@@ -42,8 +42,8 @@ de:
     image: "Bild"
     current_number: "Aktuelle Art.-Nr."
     prod_periods:
-      one: "Produktionszeitraum"
-      other: "Produktionszeiträume"
+      one: "im ft-Programm"
+      other: "im ft-Programm"
       from: "Von"
       until: "Bis"
     hist_numbers:
