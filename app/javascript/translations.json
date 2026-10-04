@@ -161,8 +161,8 @@
       "price": "Erscheinungspreis",
       "prod_periods": {
         "from": "Von",
-        "one": "Produktionszeitraum",
-        "other": "Produktionszeiträume",
+        "one": "im ft-Programm",
+        "other": "im ft-Programm",
         "until": "Bis"
       },
       "remarks": "Beschreibung",
