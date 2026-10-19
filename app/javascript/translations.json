@@ -66,6 +66,7 @@
         "color_gap1": "Bitte zuerst Hauptfarbe setzen",
         "color_gap2": "Bitte zuerst Zweitfarbe setzen",
         "color_uniq": "Farbe bereits gesetzt",
+        "exclusion": "ist reserviert",
         "file_type": "kein erlaubtes Dateiformat",
         "greater_than_or_equal_to": "muss größer oder gleich %{count} sein",
         "hist_num_uniqueness": "Es gibt bereits diese Artikelnummer/Jahr Kombination",
