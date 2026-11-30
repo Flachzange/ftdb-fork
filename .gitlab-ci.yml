@@ -16,7 +16,7 @@ build-ruby:
   variables:
     RAILS_ENV: production
   script:
-    - apk add --no-cache build-base libpq-dev imagemagick-libs vips tzdata npm sqlite gcompat linux-headers yaml-dev
+    - apk add --no-cache build-base libpq-dev imagemagick-libs vips tzdata yarn sqlite gcompat linux-headers yaml-dev
     - yarn set version 4.1.0
     - yarn install --frozen-lockfile
     - yarn test
