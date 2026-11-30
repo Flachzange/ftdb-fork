@@ -17,7 +17,8 @@ build-ruby:
     RAILS_ENV: production
   script:
     - apk add --no-cache build-base libpq-dev imagemagick-libs vips tzdata npm sqlite gcompat linux-headers yaml-dev
-    - npm install -g yarn@4
+    - npm install -g corepack
+    - yarn set version 4
     - yarn install --frozen-lockfile
     - yarn test
     - export BUNDLE_APP_CONFIG=$(pwd)/.bundle
