@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<%
+	px_per_year = 100
+	row_height = 60
+	margin = 10
+	header_height = 24
+	label_height = 20
+	char_width = 9 # rough per-char width for font-size 16
+	img_size, img_pad = 40, 8
+
+	rows = Part.joins(:part_group)
+		.where(part_groups: {category: @category.all_categories})
+		.includes(:prod_periods, image: {file_attachment: :blob})
+		.map { |part| [part, part.prod_periods.select { |p| p.from.present? }] }
+		.reject { |_, periods| periods.empty? }
+		.sort_by { |_, periods| periods.first.from }
+
+	today = Date.today.year
+	min_year = rows.map { |_, ps| ps.first.from }.min || 1960
+	max_year = rows.map { |_, ps| ps.map { |p| p.until || today } }.flatten.max || min_year
+
+	x0 = margin + 20
+	content_top = margin + header_height + label_height
+	years = (min_year..max_year).to_a
+	label_step = [1, 2, 5, 10].find { |s| s * px_per_year >= 30 } || 10
+
+	period_width = ->(period) { ((period.until || today) - period.from + 1) * px_per_year }
+	has_image = ->(part) do
+		i = part.image
+		i && (i.file.attached? && i.file.content_type.to_s.starts_with?("image/") || !i.link.blank?)
+	end
+	truncate = ->(title, avail) do
+		max_chars = (avail / char_width).floor
+		return title if title.length <= max_chars
+		title[0, [max_chars - 1, 1].max] + "…"
+	end
+	wrap = ->(title, avail) do
+		max_chars = (avail / char_width).floor
+		return [title, ""] if title.length <= max_chars
+		idx = title.rindex(" ", title.length / 2) || title.length / 2
+		[truncate.call(title[0, idx].rstrip, avail), truncate.call(title[idx + 1..-1].to_s, avail)]
+	end
+	header = t(:timeline, title: @category.full_title)
+	width = ([x0 + header.length * 10] + rows.flat_map { |_, ps| ps.map { |p| x0 + (p.from - min_year) * px_per_year + period_width.call(p) } }).max + margin + 20
+	height = content_top + rows.size * row_height + margin + label_height
+%>
+<svg width="<%= width %>" height="<%= height %>" xmlns="http://www.w3.org/2000/svg">
+<text x="<%= x0 %>" y="<%= margin + 18 %>" font-size="18" font-weight="bold" fill="#0071bc"><%= header %></text>
+<% rows.each_with_index do |_, i| -%>
+	<% if i.odd? -%>
+	<rect x="<%= x0 %>" y="<%= content_top + i * row_height %>" width="<%= (max_year - min_year + 1) * px_per_year %>" height="<%= row_height %>" fill="#f5f8fb" />
+	<% end -%>
+<% end -%>
+<% years.each do |year| -%>
+	<% x = x0 + (year - min_year) * px_per_year -%>
+	<line x1="<%= x %>" y1="<%= content_top %>" x2="<%= x %>" y2="<%= height - margin - 5 %>" stroke="#ed1c24" />
+	<% if (year - min_year) % label_step == 0 -%>
+	<text x="<%= x %>" y="<%= margin + header_height + 14 %>" font-size="12" fill="#ed1c24" text-anchor="middle"><%= year %></text>
+	<text x="<%= x %>" y="<%= height - 5 %>" font-size="12" fill="#ed1c24" text-anchor="middle"><%= year %></text>
+	<% end -%>
+<% end -%>
+<% if min_year <= today && today <= max_year -%>
+<line x1="<%= x0 + (today - min_year) * px_per_year %>" y1="<%= content_top %>" x2="<%= x0 + (today - min_year) * px_per_year %>" y2="<%= height - margin - 5 %>" stroke="#ed1c24" stroke-width="2" stroke-dasharray="6 4" />
+<% end -%>
+<% rows.each_with_index do |(part, periods), i| -%>
+	<% y = content_top + i * row_height -%>
+	<% periods.each_with_index do |period, pi| -%>
+		<% x = x0 + (period.from - min_year) * px_per_year -%>
+		<% w = period_width.call(period) -%>
+		<% dash = %(stroke-dasharray="6,3").html_safe if period.until.nil? -%>
+		<% show_img = pi.zero? && has_image.call(part) -%>
+		<% avail = show_img ? w - img_pad * 3 - img_size : w - 20 -%>
+		<% lines = wrap.call(part.title, avail) -%>
+		<% tx = show_img ? x + img_pad * 2 + img_size : x + 10 -%>
+		<a href="<%= part_path(part) %>">
+		<g>
+			<title><%= part.title %> (<%= period.from %>–<%= period.until || 'today' %>)</title>
+			<rect x="<%= x %>" y="<%= y %>" width="<%= w %>" height="<%= row_height %>" rx="10" ry="10" fill="#e8f2fa" stroke="#0071bc" stroke-width="1.5" <%= dash %> />
+			<% if show_img -%>
+			<image x="<%= x + img_pad %>" y="<%= y + (row_height - img_size) / 2 %>" width="<%= img_size %>" height="<%= img_size %>" href="<%= part.image.url %>" preserveAspectRatio="xMidYMid meet" />
+			<% end -%>
+			<text x="<%= tx %>" y="<%= y + 24 %>" font-size="16" fill="#0071bc"><%= lines[0] %></text>
+			<% unless lines[1].blank? -%>
+			<text x="<%= tx %>" y="<%= y + 42 %>" font-size="16" fill="#0071bc"><%= lines[1] %></text>
+			<% end -%>
+		</g>
+		</a>
+	<% end -%>
+<% end -%>
+</svg>

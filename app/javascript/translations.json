@@ -206,6 +206,7 @@
         "default": "%d.%m.%Y %H:%M"
       }
     },
+    "timeline": "Zeitleiste %{title}",
     "titlehelp": "Hier klicken um Details zu diesem Artikel anzuzeigen."
   },
   "en": {

@@ -144,6 +144,7 @@ de:
   cancel: "Abbrechen"
   loginhelp: "Melde dich mit deinem ftc-Konto an um deinen Teilebestand zu verwalten."
   titlehelp: "Hier klicken um Details zu diesem Artikel anzuzeigen."
+  timeline: "Zeitleiste %{title}"
   resettable: "Standardwerte wiederherstellen"
   errors:
     format: "%{message}"

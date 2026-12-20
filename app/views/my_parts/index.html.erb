@@ -11,9 +11,7 @@
 	<div class="row">
 		<div class="col-12 mb-2">
 			<%= render "parts/searchtableapp", category: nil, serverside: false, urlpath: "/my_parts", editCount: false do %>
-				<% if Date.today >= Date.new(2025, 12, 25) %>
-					<p-button icon="bi bi-file-pdf" :title="t('pdfExport')" as="a" href="/my_parts.pdf" class="btn"></p-button>
-				<% end %>
+				<p-button icon="bi bi-file-pdf" :title="t('pdfExport')" as="a" href="/my_parts.pdf" class="btn"></p-button>
 			<% end %>
 		</div>
 	</div>

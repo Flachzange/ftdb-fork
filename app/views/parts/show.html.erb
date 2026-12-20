@@ -148,9 +148,7 @@
 										<% if !@user.nil? %>
 											<p-button icon="bi bi-subtract" :title="t('matchMyParts')" @click="this.matchMyParts()" class="btn" :disabled="mypartsloaded"></p-button>
 										<% end %>
-										<% if Date.today >= Date.new(2025, 12, 25) %>
-											<p-button icon="bi bi-file-pdf" :title="t('pdfExport')" as="a" href="<%="/parts/#{@part.id}/partlist.pdf"%>" class="btn"></p-button>
-										<% end %>
+										<p-button icon="bi bi-file-pdf" :title="t('pdfExport')" as="a" href="<%="/parts/#{@part.id}/partlist.pdf"%>" class="btn"></p-button>
 									</template>
 									<template #footer>
 										<div class="row">
