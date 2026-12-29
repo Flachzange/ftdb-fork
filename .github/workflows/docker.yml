@@ -1,7 +1,7 @@
 name: Standalone image
 on:
   push:
-    branches: [feature/docker-standalone, testing]
+    branches: [feature/docker-standalone, feature/catalog-import, testing]
   workflow_dispatch:
 
 permissions:
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   image:
-    if: github.repository == 'Flachzange/ftdb-fork' && (github.ref == 'refs/heads/feature/docker-standalone' || github.ref == 'refs/heads/testing')
+    if: github.repository == 'Flachzange/ftdb-fork' && (github.ref == 'refs/heads/feature/docker-standalone' || github.ref == 'refs/heads/testing' || github.ref == 'refs/heads/feature/catalog-import')
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
@@ -47,6 +47,12 @@ jobs:
           docker compose restart app
           docker compose up -d --no-build --pull never --wait --wait-timeout 180
           python3 docker/standalone.smoke.py
+      - name: Verify catalog import with synthetic records only
+        run: |
+          docker compose exec -T -e FTDB_CATALOG_CI=1 app bundle exec rails runner - < docker/catalog_check.rb
+          curl -fsS http://127.0.0.1:3080/parts/19160 -o /dev/null
+          curl -fsS http://127.0.0.1:3080/parts/19160/partlist.json | jq -e 'length == 0'
+          curl -fsS http://127.0.0.1:3080/parts/19160/contained.json | jq -e 'length == 0'
       - name: Show service diagnostics
         if: failure() && env.FTDB_DB_PASSWORD != ''
         run: |
@@ -56,6 +62,7 @@ jobs:
         if: always() && env.FTDB_DB_PASSWORD != ''
         run: docker compose down
       - name: Publish tested image
+        if: success() && github.ref != 'refs/heads/feature/catalog-import'
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
