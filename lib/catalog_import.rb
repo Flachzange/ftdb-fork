@@ -6,6 +6,7 @@ require "bigdecimal/util"
 
 # Initial catalog only. Never synchronize over user edits or inventory.
 class CatalogImport
+  include CatalogRequests
   ORIGIN = "https://ft-datenbank.de"
   TABLES = [Category, PartGroup, Part, PartHistNumber, ProdPeriod, Attachment, PartListEntry, MyPart].freeze
 
@@ -58,24 +59,19 @@ class CatalogImport
 
   # One worker per database, even if a second container is started.
   def details!
-    Part.connection_pool.with_connection do |db|
-      raise "Catalog import already running" unless db.select_value("SELECT pg_try_advisory_lock(42701, 1)")
-      begin
-        total = CatalogImportItem.count
-        raise "No catalog checkpoints. Run the initial import first." if total.zero?
-        pending = CatalogImportItem.where(completed_at: nil)
-        done = total - pending.count
-        puts "Catalog: #{done}/#{total} complete"
-        pending.find_each(batch_size: 100) do |item|
-          import_details(item)
-          done += 1
-          puts "Catalog: #{done}/#{total} complete (part #{item.id})" if done % 25 == 0 || done == total
-        rescue StandardError => e
-          warn "Stopped at part #{item.id}: #{e.message}. Resume with catalog:details."
-          raise
-        end
-      ensure
-        db.execute("SELECT pg_advisory_unlock(42701, 1)")
+    with_import_lock do
+      total = CatalogImportItem.count
+      raise "No catalog checkpoints. Run the initial import first." if total.zero?
+      pending = CatalogImportItem.where(completed_at: nil)
+      done = total - pending.count
+      puts "Catalog: #{done}/#{total} complete"
+      pending.find_each(batch_size: 100) do |item|
+        import_details(item)
+        done += 1
+        puts "Catalog: #{done}/#{total} complete (part #{item.id})" if done % 25 == 0 || done == total
+      rescue StandardError => e
+        warn "Stopped at part #{item.id}: #{e.message}. Resume with catalog:details."
+        raise
       end
     end
   end
@@ -149,27 +145,7 @@ class CatalogImport
   end
 
   def fetch(path)
-    attempts = 0
-    begin
-      sleep(1) if @requested
-      @requested = true
-      attempts += 1
-      request_json(path)
-    rescue Net::OpenTimeout, Net::ReadTimeout, EOFError, Errno::ECONNRESET, Net::HTTPBadResponse,
-           Net::HTTPClientException, Net::HTTPFatalError => e
-      response = e.response if e.respond_to?(:response)
-      raise if attempts >= 3 || (response && !%w[408 429 500 502 503 504].include?(response.code))
-
-      delay = 5 * attempts
-      if (header = response&.[]("Retry-After"))
-        wait = header.match?(/\A\d+\z/) ? header.to_i : (Time.httpdate(header) - Time.now).ceil
-        delay = [delay, wait].max
-      end
-      raise if delay > 300
-      warn "Retrying #{path} after #{delay}s"
-      sleep(delay)
-      retry
-    end
+    with_retry(path) { request_json(path) }
   end
 
   def request_json(path)

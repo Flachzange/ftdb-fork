@@ -55,6 +55,10 @@ jobs:
           curl -fsS http://127.0.0.1:3080/parts/19161/contained.json | jq -e 'length == 1 and .[0].id == 19160'
           curl -fsS http://127.0.0.1:3080/parts/19161/partlist.json | jq -e 'length == 0'
           docker compose exec -T app bundle exec rake catalog:status
+          image_path=$(curl -fsS http://127.0.0.1:3080/parts/19160.json | jq -er '.image')
+          [[ "$image_path" == /rails/active_storage/* ]]
+          curl -fsSL "http://127.0.0.1:3080$image_path" -o /tmp/catalog-image.png
+          file --mime-type -b /tmp/catalog-image.png | grep -Fx image/png
           curl -fsS http://127.0.0.1:3080/parts/19160/contained.json | jq -e 'length == 0'
       - name: Show service diagnostics
         if: failure() && env.FTDB_DB_PASSWORD != ''

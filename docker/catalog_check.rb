@@ -111,3 +111,81 @@ end
 retry_test = RetryFixture.new
 raise unless retry_test.send(:fetch, "/test") == [] && retry_test.delays == [12, 1]
 puts "Details, conflict protection, retry and resume OK"
+
+# No public requests: use in-memory HTTP responses and real disk storage.
+class MediaFixture < CatalogDownload
+  attr_reader :paths, :headers, :delays
+  PNG = Base64.strict_decode64("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=")
+  PDF = "%PDF-1.4\n% synthetic document\n%%EOF\n".b
+
+  def initialize
+    super
+    @paths = []
+    @headers = []
+    @delays = []
+  end
+
+  def sleep(seconds)
+    @delays << seconds
+  end
+
+  def request(uri, headers)
+    @paths << uri.path
+    @headers << headers
+    if uri.path == "/demo.jpg" || uri.path == "/external"
+      response = Net::HTTPFound.new("1.1", "302", "Found")
+      response["Location"] = uri.path == "/external" ? "https://example.org/no" : "/disk/demo.png"
+      yield response
+      return
+    end
+    data = case uri.path
+           when "/disk/demo.png" then PNG
+           when "/guide.pdf", "/poster.pdf" then PDF
+           when "/bad.pdf" then "<html>error</html>"
+           else raise "Unexpected request"
+           end
+    if headers["Range"]
+      raise unless headers["Range"] == "bytes=8-" && headers["If-Range"] == '"fixture"'
+      response = Net::HTTPPartialContent.new("1.1", "206", "Partial Content")
+      response["Content-Range"] = "bytes 8-#{data.bytesize - 1}/#{data.bytesize}"
+      data = data.byteslice(8..)
+    else
+      response = Net::HTTPOK.new("1.1", "200", "OK")
+    end
+    response["Content-Length"] = data.bytesize.to_s
+    response["ETag"] = '"fixture"'
+    if uri.path == "/guide.pdf" && @paths.count(uri.path) == 1
+      data = data.byteslice(0, 8)
+    end
+    response.define_singleton_method(:read_body) { |&block| block.call(data) }
+    yield response
+  end
+end
+
+downloader = MediaFixture.new
+media = CatalogMedia.new(download: downloader)
+origin = CatalogImport::ORIGIN
+copy = Attachment.create!(part: Part.find(19161), link: "#{origin}/demo.jpg", title: "Copy")
+media.run!
+raise unless downloader.paths.count("/demo.jpg") == 1 && downloader.paths.count("/guide.pdf") == 2
+raise unless downloader.delays.include?(5)
+raise unless part.reload.image.file.download == MediaFixture::PNG
+raise unless part.image.file.content_type == "image/png" && part.image.url.start_with?("/rails/active_storage/")
+raise unless copy.reload.file.blob == part.image.file.blob
+guide = Attachment.find_by!(link: "#{origin}/guide.pdf")
+raise unless guide.file.download == MediaFixture::PDF && guide.file.content_type == "application/pdf"
+raise unless guide.file.blob == Attachment.find_by!(title: "Poster").file.blob
+downloader.paths.clear
+CatalogMedia.new(download: downloader).run!
+raise unless downloader.paths.empty?
+guide.file.blob.service.delete(guide.file.blob.key)
+media.run!
+raise unless guide.reload.file.download == MediaFixture::PDF && downloader.paths.size == 1
+bad = Attachment.create!(part: part, link: "#{origin}/bad.pdf", title: "Invalid")
+external = Attachment.create!(part: part, link: "#{origin}/external", title: "External")
+expect_failure("2 media files unavailable") { media.run! }
+raise if external.reload.file.attached? || bad.reload.file.attached?
+raise unless bad.url == "#{origin}/bad.pdf"
+bad.destroy!
+external.destroy!
+puts "Media transfer, local storage, resume, deduplication and recovery OK"
