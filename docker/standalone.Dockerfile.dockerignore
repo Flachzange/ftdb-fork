@@ -37,3 +37,4 @@ public/assets/
 **/*.pem
 config/credentials*
 docker/catalog_check.rb
+docker/catalog_sync_check.rb

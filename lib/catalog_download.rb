@@ -107,6 +107,7 @@ class CatalogDownload
           next_check = file.pos + 8 * MIB
         end
         file.write(chunk)
+        CatalogProgress.current&.add(:bytes, chunk.bytesize)
       end
     end
     raise EOFError, "Incomplete media response" if path.size.zero? || (total && total != path.size)

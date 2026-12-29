@@ -23,6 +23,7 @@ class CatalogMedia
       local += 1 if blob && blob.service.exist?(blob.key)
     end
     puts "Media: #{local}/#{total} local, #{total - local} missing"
+    total - local
   end
 
   def run!
@@ -41,12 +42,18 @@ class CatalogMedia
 
       failures = 0
       total = files.count
+      progress = CatalogProgress.current
+      progress&.phase("media", total)
       files.find_each.with_index(1) do |attachment, index|
+        progress&.set(current_id: attachment.id)
         localize(attachment)
         puts "Media checked: #{index}/#{total}" if index % 25 == 0
       rescue CatalogDownload::Unavailable => e
         warn "Attachment #{attachment.id} (part #{attachment.part_id}): #{e.message}"
+        progress&.error("Part #{attachment.part_id}: #{e.message}")
         failures += 1
+      ensure
+        progress&.set(done: index)
       end
       puts "Media checked: #{total}, unavailable: #{failures}"
       raise "#{failures} media files unavailable. Links retained." if failures.positive?
@@ -64,6 +71,7 @@ class CatalogMedia
       return
     end
 
+    CatalogProgress.current&.add(:duplicates) if @urls.key?(source)
     blob = @urls[source] || download_blob(source)
     attachment.with_lock do
       raise "Source changed during download" unless attachment.link == source
@@ -95,6 +103,8 @@ class CatalogMedia
       raise CatalogDownload::Unavailable, "Unsupported file type #{type}" unless TYPES.include?(type)
       io.rewind
       name = URI::DEFAULT_PARSER.unescape(File.basename(URI.parse(source).path))
+      CatalogProgress.current&.add(:downloaded)
+      CatalogProgress.current&.add(:duplicates) if @contents.key?(digest)
       blob = @contents[digest] ||= ActiveStorage::Blob.create_and_upload!(
         io: io, filename: name, content_type: type, identify: false,
         metadata: { "catalog_sha256" => digest }

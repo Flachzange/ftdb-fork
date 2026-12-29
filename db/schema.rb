@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_29_210000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_29_220000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -55,6 +55,16 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_29_210000) do
     t.string "sfpartsid"
     t.datetime "completed_at"
     t.json "source_info"
+  end
+
+  create_table "catalog_sync_states", force: :cascade do |t|
+    t.string "kind", null: false
+    t.bigint "source_id", null: false
+    t.string "core", null: false
+    t.string "details"
+    t.string "local", null: false
+    t.datetime "missing_since"
+    t.index ["kind", "source_id"], name: "index_catalog_sync_states_on_kind_and_source_id", unique: true
   end
 
   create_table "categories", force: :cascade do |t|

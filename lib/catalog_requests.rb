@@ -33,6 +33,7 @@ module CatalogRequests
         delay = [delay, wait].max
       end
       raise if delay > 300
+      CatalogProgress.current&.add(:retries)
       warn "Retrying #{label} after #{delay}s"
       sleep(delay)
       retry

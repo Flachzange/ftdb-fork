@@ -12,18 +12,30 @@ class CatalogImport
 
   def import!
     check_target!
+    CatalogProgress.current&.phase("catalog", 2)
+    rows = download_index
+    import_rows(rows)
+  end
+
+  private def download_index
     categories = fetch("/categories.json")
+    CatalogProgress.current&.set(done: 1)
     result = fetch("/parts.json")
     parts = result.fetch("content")
     raise "Incomplete catalog" unless parts.is_a?(Array) && parts.any? && parts.size == result.fetch("totalElements")
     raise "Missing categories" unless categories.is_a?(Array) && categories.any?
 
-    rows = prepare(categories, parts)
+    CatalogProgress.current&.set(done: 2)
+    prepare(categories, parts)
+  end
+
+  private def import_rows(rows)
     transaction do
       if check_target! == :demo
         [PartHistNumber, Part, PartGroup, Category].each(&:delete_all)
       end
       insert_categories(rows.fetch(Category))
+      CatalogSyncState.seed!(rows)
       [PartGroup, Part, PartHistNumber, ProdPeriod, CatalogImportItem].each do |model|
         rows.fetch(model).each_slice(500) { |batch| model.insert_all!(batch) }
       end
@@ -62,9 +74,14 @@ class CatalogImport
       pending = CatalogImportItem.where(completed_at: nil)
       done = total - pending.count
       puts "Catalog: #{done}/#{total} complete"
+      progress = CatalogProgress.current
+      progress&.phase("details", total, done)
+      progress&.set(entries: PartListEntry.count, attachments: Attachment.count)
       pending.find_each(batch_size: 100) do |item|
+        progress&.set(current_id: item.id)
         import_details(item)
         done += 1
+        progress&.set(done: done)
         puts "Catalog: #{done}/#{total} complete (part #{item.id})" if done % 25 == 0 || done == total
       rescue StandardError => e
         warn "Stopped at part #{item.id}: #{e.message}. Resume with catalog:details."
@@ -80,6 +97,7 @@ class CatalogImport
       url = absolute_link(row.fetch("path"))
       attachment = part.attachments.find_or_initialize_by(link: url)
       next unless attachment.new_record? || (attachment.id == part.image_id && attachment.title == "Hauptbild")
+      CatalogProgress.current&.add(:attachments) if attachment.new_record?
       attachment.update!(title: row.fetch("title"), ftdb30TicketNumber: row["ftdb30TicketNumber"])
     end
   end
@@ -98,6 +116,7 @@ class CatalogImport
       verify_source!(part, item)
       add_links(part, links)
       import_entries(part, entries)
+      CatalogSyncState.complete!(part.id)
       item.record_baseline!(part.reload)
       item.update!(completed_at: Time.current)
     end
@@ -132,6 +151,7 @@ class CatalogImport
     # Preserve the source's historical numbers and release dates, including
     # historical exceptions to the editor's year constraint.
     rows.each_slice(500) { |batch| PartListEntry.insert_all!(batch) }
+    CatalogProgress.current&.add(:entries, rows.size)
     part.touch
   end
 
@@ -166,7 +186,7 @@ class CatalogImport
 
   def transaction
     Part.transaction do
-      names = (TABLES + [CatalogImportItem]).map(&:quoted_table_name).join(", ")
+      names = (TABLES + [CatalogImportItem, CatalogSyncState, ActiveStorage::Attachment]).map(&:quoted_table_name).join(", ")
       Part.connection.execute("LOCK TABLE #{names} IN SHARE ROW EXCLUSIVE MODE")
       yield
     end
@@ -174,7 +194,7 @@ class CatalogImport
 
   def check_target!
     raise "PostgreSQL required" unless Part.connection.adapter_name == "PostgreSQL"
-    raise "Target contains local data. Initial import refused." if CatalogImportItem.exists?
+    raise "Target contains local data. Initial import refused." if CatalogImportItem.exists? || CatalogSyncState.exists?
     return :empty if TABLES.none?(&:exists?)
     if TABLES.map(&:count) == [1, 1, 1, 1, 0, 0, 0, 0]
       part = Part.first
