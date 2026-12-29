@@ -45,6 +45,9 @@ namespace :catalog do
     CatalogMedia.status
     total = CatalogImportItem.count
     puts "Catalog: #{total - CatalogImportItem.where(completed_at: nil).count}/#{total} complete"
+    baselines = ActiveSnapshot::Snapshot.where(item_type: "Part", item_id: CatalogImportItem.select(:id),
+                                               identifier: CatalogImportItem::BASELINE).count
+    puts "Initial snapshots: #{baselines}/#{total}"
     puts "Part list entries: #{PartListEntry.count}, attachments: #{Attachment.count}"
   end
 

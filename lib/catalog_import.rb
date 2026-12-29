@@ -23,9 +23,6 @@ class CatalogImport
       if check_target! == :demo
         [PartHistNumber, Part, PartGroup, Category].each(&:delete_all)
       end
-      rows[CatalogImportItem] = rows.fetch(Part).map do |row|
-        row.slice(:id, :part_group_id, :current_number, :sfpartsid)
-      end
       insert_categories(rows.fetch(Category))
       [PartGroup, Part, PartHistNumber, ProdPeriod, CatalogImportItem].each do |model|
         rows.fetch(model).each_slice(500) { |batch| model.insert_all!(batch) }
@@ -101,6 +98,7 @@ class CatalogImport
       verify_source!(part, item)
       add_links(part, links)
       import_entries(part, entries)
+      item.record_baseline!(part.reload)
       item.update!(completed_at: Time.current)
     end
   end
@@ -216,6 +214,8 @@ class CatalogImport
       rows[Category] << { id: c.fetch("id"), title: c.fetch("title"), parent_id: c.fetch("parent_id"),
                           remarks: c["remarks"], sfpartsid: c["sfpartsid"] }
     end
+    rows[CatalogImportItem] = []
+    source_categories = categories.index_by { |category| category.fetch("id") }
     groups = {}
     parts.each do |p|
       id = p.fetch("id")
@@ -225,6 +225,16 @@ class CatalogImport
                 weight: g["weight"], width: g["width"], height: g["height"], length: g["length"], remarks: g["remarks"] }
       raise "Conflicting group #{gid}" if groups.key?(gid) && groups[gid] != group
       groups[gid] = group
+      category = source_categories.fetch(group.fetch(:category_id))
+      # Keep API timestamps separate from Rails timestamps. changedate is the
+      # later of the item and group updates, not a historical snapshot date.
+      rows[CatalogImportItem] << {
+        id: id, part_group_id: gid, current_number: p.fetch("current_number"), sfpartsid: p["sfpartsid"],
+        source_info: {
+          "changedate" => p["changedate"],
+          "category" => category.slice("id", "created_at", "updated_at")
+        }
+      }
       price = p.fetch("price")
       value = price.fetch("foreign_price")
       currency = price.fetch("foreign_currency")

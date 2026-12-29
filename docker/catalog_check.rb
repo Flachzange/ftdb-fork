@@ -6,14 +6,14 @@ class FixtureCatalog < CatalogImport
   def initialize
     @requests = []
     part = {
-      id: 19160, year: 2020, current_number: "TEST-1", color1: "red", language: "de",
+      id: 19160, changedate: "2020-05-01T10:00:00.123Z", year: 2020, current_number: "TEST-1", color1: "red", language: "de",
       part_group: { id: 22, title: "Test", category: { id: 3 } },
       price: { foreign_price: 1.23, foreign_currency: "EUR", base_price: 1.23 },
       hist_numbers: [{ year: 2020, number: "TEST-1" }],
       prod_periods: [{ from: 2020, until: 2022 }], image: "/demo.jpg"
     }
     @data = JSON.parse(JSON.generate({
-      "/categories.json" => [{ id: 3, title: "Child", parent_id: 2 }, { id: 2, title: "Root", parent_id: nil }],
+      "/categories.json" => [{ id: 3, title: "Child", parent_id: 2, updated_at: "2020-01-01T00:00:00Z" }, { id: 2, title: "Root", parent_id: nil }],
       "/parts.json" => { content: [part, part.merge(id: 19161, color1: "blue", image: nil)], totalElements: 2 },
       "/parts/19160.json" => part,
       "/parts/19160/attachments.json" => [{ title: "Foto", path: "/demo.jpg" }, { title: "PDF", path: "/guide.pdf" }]
@@ -68,6 +68,18 @@ test.data["/parts/19161/attachments.json"] = [{ "path" => "/poster.pdf", "title"
 expect_failure("Invalid amount") { test.details! }
 raise unless CatalogImportItem.where(completed_at: nil).pluck(:id) == [19161]
 raise if Attachment.exists?(part_id: 19161)
+raise if Part.find(19161).snapshots.exists?
+baseline = part.snapshots.find_by!(identifier: CatalogImportItem::BASELINE)
+raise unless baseline.metadata["origin"] == "local_initial_import"
+raise unless baseline.metadata.dig("source_info", "changedate") == "2020-05-01T10:00:00.123Z"
+raise unless baseline.metadata.dig("source_info", "category", "updated_at") == "2020-01-01T00:00:00Z"
+raise unless baseline.created_at.year > 2020
+groups = baseline.snapshot_items.group_by(&:child_group_name)
+raise unless groups.fetch("part_list").sole.object.fetch("item_id") == 19161
+raise unless groups.fetch("attachments").size == 2
+raise unless groups.fetch("hist_numbers").sole.object.fetch("number") == "TEST-1"
+raise unless groups.fetch("prod_periods").sole.object.fetch("from") == 2020
+raise unless groups.fetch("part_group").sole.item_id == 22
 raise unless PartListEntry.pluck(:part_id, :item_id, :amount, :part_number) == [[19160, 19161, 4, "OLD-7"]]
 
 test.data["/parts/19161/partlist.json"] = []
@@ -79,6 +91,7 @@ test.requests.clear
 test.details!
 raise unless test.requests.empty? && CatalogImportItem.where(completed_at: nil).empty?
 
+local_snapshot = part.reload.create_snapshot!
 # An existing different quantity must never be silently replaced.
 CatalogImportItem.find(19160).update!(completed_at: nil)
 test.data["/parts/19160/partlist.json"].first["amount"] = 5
@@ -87,6 +100,9 @@ raise unless PartListEntry.first.amount == 4
 test.data["/parts/19160/partlist.json"].first["amount"] = 4
 test.details!
 raise unless PartListEntry.count == 1 && Attachment.count == 3
+raise unless part.snapshots.order(:id).pluck(:id) == [baseline.id, local_snapshot.id]
+raise unless Part.find(19161).snapshots.count == 1
+puts "Baseline, source timestamps, rollback and local history checks OK"
 
 class RetryFixture < CatalogImport
   attr_reader :delays

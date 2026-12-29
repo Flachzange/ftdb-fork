@@ -97,3 +97,13 @@ cd /srv/app && FTDB_CONFIRM=media bundle exec rake catalog:media
 - Pro Quelle wird eine bereits gespeicherte Datei wiederverwendet. Bei verschiedenen URLs erkennt der Import identische Inhalte nach dem Download per SHA-256. Ein erneuter Lauf ersetzt keine bestehenden lokalen Dateien. Verlorene importierte Dateien werden nur bei identischem Inhalt wiederhergestellt.
 - Downloads laufen nacheinander. Es gibt weder eine Bandbreitenbegrenzung noch eine feste Pause zwischen Dateien. Nur bei Fehlern gelten die Wiederholungs- und Wartezeiten. Die Platzprüfung berücksichtigt die temporäre Datei und die Kopie in Active Storage. Standardreserve 1024 MiB (`FTDB_FREE_MIB`). Die Variable erwartet einen positiven ganzzahligen Wert.
 - Unvollständige Dateien liegen unter `storage/.catalog-downloads/`. Ein Teilabruf kann mit starkem ETag und HTTP-Range fortgesetzt werden. Sonst beginnt nur die betroffene Datei von vorn. Bei Platzmangel oder wiederholten Übertragungsfehlern stoppt der Lauf. Ursache beheben und den Medienlauf erneut starten.
+
+## Lokaler Ausgangsstand und spätere Historie
+
+Beim ersten Abschluss der Detailphase eines Artikels legt der Import genau einen ActiveSnapshot mit Kennung `ftdb:local:initial:v1` an. Das geschieht gemeinsam mit der Stückliste, den Anhangslinks und dem Fortschrittsvermerk in einer Transaktion. Der reine Stammdatenlauf allein erzeugt noch keinen fertigen Ausgangsstand. Der spätere Mediendownload erzeugt keine neue Artikelversion.
+
+Die Metadaten enthalten `origin=local_initial_import`, Quelladresse, Artikel- und Gruppen-ID. `source_info.changedate` ist der jüngere Änderungszeitpunkt von Artikel und Gruppe laut API. Die Zeitstempel der zugeordneten Kategorie werden übernommen, soweit vorhanden. Der lokale Snapshot behält seinen tatsächlichen Erstellungszeitpunkt. Fehlende Quellzeitpunkte werden nicht geschätzt.
+
+Der Snapshot enthält auch die lokalen IDs der Unterdatensätze mit ihren zum Importzeitpunkt bekannten Attributen. Für eine spätere Zuordnung kommen beispielsweise Nummer und Jahr, Produktionszeitraum, Komponenten-ID oder Anhangsticket und Link infrage. Die API liefert keine durchgängigen Original-IDs für diese Zeilen. Mehrdeutige Treffer müssen bei einer späteren Übernahme separat geklärt werden. Die frühere Originalhistorie wird weder abgerufen noch rekonstruiert.
+
+Bei `catalog:status` müssen nach einem erfolgreichen Gesamtlauf die Anzahl der abgeschlossenen Artikel und die Anzahl der initialen Snapshots jeweils der Anzahl der importierten Varianten entsprechen. Bereits vor dieser Version abgeschlossene Artikel erhalten rückwirkend keinen fiktiven Erststand.
