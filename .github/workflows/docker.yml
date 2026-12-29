@@ -23,7 +23,7 @@ jobs:
       FTDB_BIND: 127.0.0.1
       FTDB_PORT: "3080"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Build linux/amd64
@@ -61,6 +61,13 @@ jobs:
         run: |
           echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           trap 'docker logout ghcr.io' EXIT
-          docker push "$IMAGE:$FTDB_TAG"
+          docker push --platform linux/amd64 "$IMAGE:$FTDB_TAG"
           docker tag "$IMAGE:$FTDB_TAG" "$IMAGE:testing"
-          docker push "$IMAGE:testing"
+          docker push --platform linux/amd64 "$IMAGE:testing"
+          docker pull "$IMAGE:testing"
+          test "$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$IMAGE:testing")" = "$GITHUB_SHA"
+          if docker --config "$(mktemp -d)" manifest inspect "$IMAGE:testing" >/dev/null 2>&1; then
+            echo "Anonymous manifest read succeeded."
+          else
+            echo "Anonymous access unconfirmed. Use docker login for private packages."
+          fi
