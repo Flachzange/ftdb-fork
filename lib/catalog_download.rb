@@ -12,9 +12,8 @@ class CatalogDownload
   MIB = 1024 * 1024
 
   def initialize
-    @rate = Integer(ENV.fetch("FTDB_MEDIA_KIB_S", "1024")) * 1024
     @reserve = Integer(ENV.fetch("FTDB_FREE_MIB", "1024")) * MIB
-    raise "Invalid download limits" unless @rate.positive? && @reserve.positive?
+    raise "Invalid download limits" unless @reserve.positive?
   end
 
   def open(source)
@@ -43,7 +42,7 @@ class CatalogDownload
   def transfer(uri, path, validator)
     6.times do
       check_origin!(uri)
-      redirect = with_retry("media") do
+      redirect = with_retry("media", pace: false) do
         headers = { "Accept-Encoding" => "identity" }
         if path.file? && path.size.positive? && validator.file?
           headers["Range"] = "bytes=#{path.size}-"
@@ -100,7 +99,6 @@ class CatalogDownload
     end
 
     reserve!([total.to_i * 2 - offset, 0].max)
-    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     next_check = offset
     File.open(path, offset.zero? ? "wb" : "ab", 0o600) do |file|
       response.read_body do |chunk|
@@ -109,8 +107,6 @@ class CatalogDownload
           next_check = file.pos + 8 * MIB
         end
         file.write(chunk)
-        delay = (file.pos - offset).fdiv(@rate) - (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started)
-        sleep(delay) if delay.positive?
       end
     end
     raise EOFError, "Incomplete media response" if path.size.zero? || (total && total != path.size)

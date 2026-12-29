@@ -30,6 +30,7 @@ gem "i18n-js"
 
 # image preview
 gem 'image_processing'
+gem 'ruby-vips', '~> 2.3', require: false
 
 # replaces nested_form
 gem 'stimulus-rails'

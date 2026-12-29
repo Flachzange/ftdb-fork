@@ -154,7 +154,8 @@ class MediaFixture < CatalogDownload
     end
     response["Content-Length"] = data.bytesize.to_s
     response["ETag"] = '"fixture"'
-    if uri.path == "/guide.pdf" && @paths.count(uri.path) == 1
+    if uri.path == "/guide.pdf" && !@interrupted
+      @interrupted = true
       data = data.byteslice(0, 8)
     end
     response.define_singleton_method(:read_body) { |&block| block.call(data) }
@@ -168,7 +169,7 @@ origin = CatalogImport::ORIGIN
 copy = Attachment.create!(part: Part.find(19161), link: "#{origin}/demo.jpg", title: "Copy")
 media.run!
 raise unless downloader.paths.count("/demo.jpg") == 1 && downloader.paths.count("/guide.pdf") == 2
-raise unless downloader.delays.include?(5)
+raise unless downloader.delays == [5] # Only the failed request should introduce a pause.
 raise unless part.reload.image.file.download == MediaFixture::PNG
 raise unless part.image.file.content_type == "image/png" && part.image.url.start_with?("/rails/active_storage/")
 raise unless copy.reload.file.blob == part.image.file.blob
@@ -188,4 +189,8 @@ raise if external.reload.file.attached? || bad.reload.file.attached?
 raise unless bad.url == "#{origin}/bad.pdf"
 bad.destroy!
 external.destroy!
+require "vips"
+raise unless Vips::Image.new_from_buffer(part.image.file.download, "").width == 1
+expect_failure("Storage reserve reached") { downloader.send(:reserve!, 2**62) }
+raise unless downloader.headers.any? { |h| h["Range"] == "bytes=8-" }
 puts "Media transfer, local storage, resume, deduplication and recovery OK"

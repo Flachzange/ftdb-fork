@@ -15,10 +15,10 @@ module CatalogRequests
     end
   end
 
-  def with_retry(label)
+  def with_retry(label, pace: true)
     attempts = 0
     begin
-      sleep(1) if @requested
+      sleep(1) if pace && @requested
       @requested = true
       attempts += 1
       yield

@@ -8,7 +8,7 @@ Alle Befehle sind für die Shell des **app**-Containers mit dem neuen Image geda
 
 **Vor dem ersten Import PostgreSQL und Storage sichern.** Für eine leere Datenbank oder die unveränderte Demo genau einen der beiden Wege wählen.
 
-### Gesamtlauf
+### Gesamtlauf mit verlinkten Medien
 
 ```sh
 cd /srv/app && FTDB_CONFIRM=full bundle exec rake catalog:full
@@ -16,7 +16,7 @@ cd /srv/app && FTDB_CONFIRM=full bundle exec rake catalog:full
 
 Der erste Schritt übernimmt die Stammdaten und legt in derselben Transaktion pro Artikel einen Eintrag in `catalog_import_items` an. Danach werden in aufsteigender ID-Reihenfolge je Artikel die Stückliste und die Anhangsliste abgerufen. Bei 5.800 Artikeln ergeben sich 11.602 Anfragen ohne Wiederholungen und mindestens 3 Stunden 13 Minuten Laufzeit zuzüglich Antwortzeiten. Vor einem Massenabruf die zulässige Last mit den Betreibern abstimmen.
 
-Die Anfragen laufen seriell mit mindestens einer Sekunde Pause. Bei Zeitüberschreitungen und ausgewählten HTTP-Fehlern gibt es bis zu zwei Wiederholungen. Bei langen Wartevorgaben über fünf Minuten bricht der Lauf ab. Vor einem erneuten Start die Wartevorgabe des Servers beachten.
+Die JSON-Anfragen laufen seriell mit mindestens einer Sekunde Pause. Diese Pause gilt nicht für Mediendownloads. Bei Zeitüberschreitungen und ausgewählten HTTP-Fehlern gibt es bis zu zwei Wiederholungen. Bei langen Wartevorgaben über fünf Minuten bricht der Lauf ab. Vor einem erneuten Start die Wartevorgabe des Servers beachten.
 
 ### Fortschritt und Fortsetzung
 
@@ -34,7 +34,7 @@ cd /srv/app && FTDB_CONFIRM=details bundle exec rake catalog:details
 
 Je Artikel werden Anhangslinks, Stücklistenpositionen mit Menge und historischer Nummer sowie die Abschlussmarkierung zusammen gespeichert. Fertige Artikel einschließlich leerer Listen werden übersprungen. Gleichzeitige Detailimporte sind gesperrt. Unbekannte referenzierte Teile, ungültige Mengen oder abweichende lokale Stücklisten stoppen den Lauf am betroffenen Artikel. Vor dem Fortsetzen die gemeldete Ursache klären. Bei einem Fehler vor Abschluss der Stammdatenphase gibt es noch keine neuen Fortschrittseinträge. In diesem Fall den ursprünglichen Befehl nach Prüfung wiederholen.
 
-Es werden Links gespeichert, keine Binärdateien. Ein abgeschlossener Lauf synchronisiert spätere Änderungen des Online-Katalogs nicht. Vor dieser Version befüllte Datenbanken ohne Fortschrittseinträge werden nicht automatisch zugeordnet.
+Standardmäßig werden Links gespeichert. Für lokale Dateien siehe unten. Ein abgeschlossener Lauf synchronisiert spätere Änderungen des Online-Katalogs nicht. Vor dieser Version befüllte Datenbanken ohne Fortschrittseinträge werden nicht automatisch zugeordnet.
 
 ### Alternative – nur Stammdaten
 
@@ -58,4 +58,42 @@ Optional nach der Erstbefüllung einzeln starten. Die interne ID steht in der lo
 cd /srv/app && PART_ID=19160 bundle exec rake catalog:attachments
 ```
 
-Der Task prüft die Artikelzuordnung und ruft die Anhangsliste ab. Er ergänzt neue HTTP(S)-Links und benennt den Hauptbild-Platzhalter anhand der Quelldaten. Derselbe Link wird pro Artikel nur einmal gespeichert. Er entfernt keine Anhänge. Bilder, Anleitungen und andere Dokumente bleiben beim jeweiligen Anbieter. Zum Öffnen ist eine Verbindung dorthin erforderlich. Kein automatischer Massenabruf und keine laufende Synchronisation.
+Der Task prüft die Artikelzuordnung und ruft die Anhangsliste ab. Er ergänzt neue HTTP(S)-Links und benennt den Hauptbild-Platzhalter anhand der Quelldaten. Derselbe Link wird pro Artikel nur einmal gespeichert. Er entfernt keine Anhänge. Der Einzelabruf legt Links an. Mit dem separaten Medienlauf können auch diese Dateien lokal gespeichert werden.
+
+## Medien für den Offline-Betrieb
+
+Das App-Image muss die neuen Tasks enthalten. Das TrueNAS-Dataset `/mnt/ssd-storage/ftdb/storage` muss unter `/srv/app/storage` für UID 10001 schreibbar eingebunden sein. Dateispeicher und PostgreSQL gemeinsam sichern. Die reguläre Custom App benötigt keine dauerhaft gesetzten Importvariablen.
+
+| Einstellung | Verhalten |
+| --- | --- |
+| `FTDB_MEDIA=links` | Standard für Katalogläufe. Nur Verweise übernehmen. |
+| `FTDB_MEDIA=local` | Nach dem gewählten Kataloglauf die bekannten Medien lokal speichern. |
+| `FTDB_MEDIA=missing` | Nach einem Kataloglauf fehlende Dateien ergänzen. Auch der lokale Erstlauf überspringt vorhandene Dateien. |
+
+**Erstbefüllung mit Medien** als Alternative zum Gesamtlauf mit Links, einmalig auf einer leeren Datenbank oder der unveränderten Demo. Die Mediendownloads erfolgen nach Abschluss der Detailphase und verlängern die Laufzeit. Vor dem Massenabruf die Erlaubnis für die Übernahme der Dateien sowie die Last mit dem Betreiber klären.
+
+```sh
+cd /srv/app && FTDB_CONFIRM=full FTDB_MEDIA=local bundle exec rake catalog:full
+```
+
+**Unterbrochene Detailphase fortsetzen**, danach fehlende Medien laden:
+
+```sh
+cd /srv/app && FTDB_CONFIRM=details FTDB_MEDIA=missing bundle exec rake catalog:details
+```
+
+**Nur fehlende Medien nachladen**, etwa nach einem Downloadabbruch oder nach einem früheren Lauf mit Links. Der Medienlauf liest ausschließlich bereits gespeicherte Links der importierten Artikel und ruft keine Artikeldaten oder Stücklisten ab.
+
+```sh
+cd /srv/app && FTDB_CONFIRM=media bundle exec rake catalog:media
+```
+
+`catalog:status` zählt lokal vorhandene und fehlende Medienverweise ohne Download. Mehrere Verweise können dieselbe Datei nutzen. Rails liefert erfolgreich gespeicherte Dateien über die eigene Active-Storage-URL aus. Die ursprüngliche Adresse bleibt in der Datenbank. Die Dateinamen auf dem Dataset sind interne Rails-Schlüssel.
+
+### Grenzen und Fehlerbehandlung
+
+- Ausschließlich HTTPS auf `ft-datenbank.de` über Port 443, auch bei Weiterleitungen. Andere Ziele bleiben Links. Es werden keine Cookies verwendet.
+- Dateityperkennung anhand des Inhalts für JPEG, PNG, GIF, WebP, TIFF, BMP, AVIF, PDF, ZIP, MP4, FLV und AVI. Nicht erkannte Dateien, fremde Ziele und HTTP 404/410 werden gemeldet. Der Lauf verarbeitet die weiteren Dateien und meldet anschließend einen Fehler, wenn Medien fehlen.
+- Pro Quelle wird eine bereits gespeicherte Datei wiederverwendet. Bei verschiedenen URLs erkennt der Import identische Inhalte nach dem Download per SHA-256. Ein erneuter Lauf ersetzt keine bestehenden lokalen Dateien. Verlorene importierte Dateien werden nur bei identischem Inhalt wiederhergestellt.
+- Downloads laufen nacheinander. Es gibt weder eine Bandbreitenbegrenzung noch eine feste Pause zwischen Dateien. Nur bei Fehlern gelten die Wiederholungs- und Wartezeiten. Die Platzprüfung berücksichtigt die temporäre Datei und die Kopie in Active Storage. Standardreserve 1024 MiB (`FTDB_FREE_MIB`). Die Variable erwartet einen positiven ganzzahligen Wert.
+- Unvollständige Dateien liegen unter `storage/.catalog-downloads/`. Ein Teilabruf kann mit starkem ETag und HTTP-Range fortgesetzt werden. Sonst beginnt nur die betroffene Datei von vorn. Bei Platzmangel oder wiederholten Übertragungsfehlern stoppt der Lauf. Ursache beheben und den Medienlauf erneut starten.
