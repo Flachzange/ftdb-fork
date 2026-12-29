@@ -49,6 +49,11 @@ raise unless part.price_cents == 123 && part.color1 == :red && part.language == 
 raise unless part.prod_periods.first.until == 2022 && part.hist_numbers.first.number == "TEST-1"
 raise unless part.image.url == "https://ft-datenbank.de/demo.jpg"
 expect_failure("local data") { test.import! }
+remote = test.data.fetch("/parts/19160.json")
+remote["sfpartsid"] = "wrong-id"
+expect_failure("does not match") { test.attachments!(part.id) }
+raise if test.requests.include?("/parts/19160/attachments.json")
+remote.delete("sfpartsid")
 2.times { test.attachments!(part.id) }
 raise unless part.reload.image.title == "Foto" && part.attachments.count == 2
 raise unless part.attachments.find_by!(title: "PDF").url == "https://ft-datenbank.de/guide.pdf"

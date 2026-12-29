@@ -42,13 +42,11 @@ class CatalogImport
   def attachments!(id)
     part = Part.find(id)
     remote = fetch("/parts/#{id}.json")
+    check_identity!(part, remote)
     links = fetch("/parts/#{id}/attachments.json")
     raise "Invalid attachments" unless links.is_a?(Array)
     part.with_lock do
-      unless remote.fetch("id") == id && remote.fetch("part_group").fetch("id") == part.part_group_id &&
-             remote.fetch("current_number") == part.current_number && remote.fetch("sfpartsid") == part.sfpartsid
-        raise "Local part does not match remote part"
-      end
+      check_identity!(part, remote)
       links.each do |row|
         url = absolute_link(row.fetch("path"))
         attachment = part.attachments.find_or_initialize_by(link: url)
@@ -60,6 +58,13 @@ class CatalogImport
   end
 
   private
+
+  def check_identity!(part, remote)
+    return if remote.fetch("id") == part.id && remote.fetch("part_group").fetch("id") == part.part_group_id &&
+              remote.fetch("current_number") == part.current_number && remote["sfpartsid"] == part.sfpartsid
+
+    raise "Local part does not match remote part"
+  end
 
   def fetch(path)
     uri = URI(ORIGIN + path)
