@@ -28,7 +28,7 @@
 						<% end %>
 					<% end %>
 					<%if @user&.group == :admin && @snapshot %>
-						<%= link_to({controller: "parts", action: "restore", part_id: @part.id}, method: :delete, data: {confirm: t('restore.confirm')}, class: "btn btn-danger", title: t('restore.name')) do %>
+						<%= link_to({controller: "parts", action: "restore", part_id: @part.id, idx: params[:idx]}, method: :delete, data: {confirm: t('restore.confirm')}, class: "btn btn-danger", title: t('restore.name')) do %>
 							<i class="bi bi-recycle"></i>
 						<% end %>
 					<% end %>
@@ -242,7 +242,7 @@
 									<table class="table table-bordered">
 										<% @part.snapshots.each_with_index do |snapshot, idx| %>
 											<% changes = format_diff(snapshot_prev, snapshot) %>
-											<% if changes.size > 0 %>
+											<% if snapshot_prev.nil? || changes.any? %>
 												<tr>
 													<th colspan=3>
 														<%= link_to({controller: "parts", action: "showhist", part_id: @part.id, idx: idx}, class: "list-group-item") do %>
