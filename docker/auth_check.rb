@@ -54,7 +54,15 @@ User.transaction do
   end
   raise unless check(guest, :get, "/login", 200, headers: { "Accept-Language" => "en" }).body.include?("Sign in to FTDB")
   check(guest, :post, "/login", [403, 422], params: { username: "admin1", password: password })
-  login(owner, "ADMIN1", password)
+  signed_in = login(owner, "ADMIN1", password)
+  cookie = Array(signed_in.headers["set-cookie"]).flat_map(&:lines).find { |line| line.start_with?("_ftdb_local=") }
+  flags = cookie.to_s.strip.downcase.split(/;\s*/).drop(1)
+  raise "Session cookie flags missing" unless %w[secure httponly samesite=lax].all? { |flag| flags.include?(flag) }
+  private_page = check(owner, :get, "/admin/users", 200)
+  raise "Private page must not be cached" unless private_page.headers["cache-control"].split(/,\s*/).include?("no-store")
+  raise "Unexpected frame policy" unless %w[SAMEORIGIN DENY].include?(private_page.headers["x-frame-options"])
+  raise "Missing nosniff" unless private_page.headers["x-content-type-options"] == "nosniff"
+  puts "Session cookie, private cache and security headers OK"
   raise unless admin.reload.last_login_at
   raise unless check(owner, :get, "/", 200, headers: { "Accept-Language" => "de" }).body.include?("Benutzerverwaltung")
   check(owner, :get, "/parts/19160/showhist/0.json", 200)
@@ -148,5 +156,15 @@ User.transaction do
   raise if FtdbAuth::Local.current(Struct.new(:session).new({ local_id: admin.id, version: admin.session_version, expires: 1 }))
   puts "Private file delivery and administrator password reset OK"
   puts "Local authentication, CSRF, admin guard, roles, revocation and password change OK"
+  # Use a distinct test IP and the valid synthetic account in this isolated process.
+  10.times do
+    limited = client
+    limited.remote_addr = "192.0.2.17"
+    login(limited, "admin1", password)
+  end
+  limited = client
+  limited.remote_addr = "192.0.2.17"
+  login(limited, "admin1", password, 429)
+  puts "Local login rate limit OK"
   raise ActiveRecord::Rollback
 end
