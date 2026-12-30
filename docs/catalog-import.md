@@ -34,7 +34,7 @@ cd /srv/app && FTDB_CONFIRM=details bundle exec rake catalog:details
 
 Je Artikel werden Anhangslinks, Stücklistenpositionen mit Menge und historischer Nummer sowie die Abschlussmarkierung zusammen gespeichert. Fertige Artikel einschließlich leerer Listen werden übersprungen. Gleichzeitige Detailimporte sind gesperrt. Unbekannte referenzierte Teile, ungültige Mengen oder abweichende lokale Stücklisten stoppen den Lauf am betroffenen Artikel. Vor dem Fortsetzen die gemeldete Ursache klären. Bei einem Fehler vor Abschluss der Stammdatenphase gibt es noch keine neuen Fortschrittseinträge. In diesem Fall den ursprünglichen Befehl nach Prüfung wiederholen.
 
-Standardmäßig werden Links gespeichert. Für lokale Dateien siehe unten. Ein abgeschlossener Lauf synchronisiert spätere Änderungen des Online-Katalogs nicht. Vor dieser Version befüllte Datenbanken ohne Fortschrittseinträge werden nicht automatisch zugeordnet.
+Standardmäßig werden Links gespeichert. Für lokale Dateien siehe unten. Für spätere Änderungen gibt es den separaten Delta-Abgleich. Vor dieser Version befüllte Datenbanken ohne Fortschrittseinträge werden nicht automatisch zugeordnet.
 
 ### Alternative – nur Stammdaten
 
@@ -107,3 +107,51 @@ Die Metadaten enthalten `origin=local_initial_import`, Quelladresse, Artikel- un
 Der Snapshot enthält auch die lokalen IDs der Unterdatensätze mit ihren zum Importzeitpunkt bekannten Attributen. Für eine spätere Zuordnung kommen beispielsweise Nummer und Jahr, Produktionszeitraum, Komponenten-ID oder Anhangsticket und Link infrage. Die API liefert keine durchgängigen Original-IDs für diese Zeilen. Mehrdeutige Treffer müssen bei einer späteren Übernahme separat geklärt werden. Die frühere Originalhistorie wird weder abgerufen noch rekonstruiert.
 
 Bei `catalog:status` müssen nach einem erfolgreichen Gesamtlauf die Anzahl der abgeschlossenen Artikel und die Anzahl der initialen Snapshots jeweils der Anzahl der importierten Varianten entsprechen. Bereits vor dieser Version abgeschlossene Artikel erhalten rückwirkend keinen fiktiven Erststand.
+
+## Fortschritt ohne Rails-Start
+
+Im Container `app` alle 30 Sekunden die zuletzt geschriebene Statusdatei anzeigen. Strg+C beendet die Anzeige.
+
+```sh
+cd /srv/app && while true; do
+  clear
+  cat storage/catalog-status.json
+  sleep 30
+done
+```
+
+Der letzte Stand bleibt bis zum nächsten Lauf erhalten. Nach einem harten Abbruch kann `state` noch `running` melden. Dann auf `updated_at` achten. Die Prozentzahl gilt für die aktuelle Phase. Die Restlaufzeit in Sekunden basiert auf dem Durchsatz der letzten rund fünf Minuten. Bei wechselnden Dateigrößen ist sie eine grobe Schätzung. Vorhandene importierte Medien zählen beim Fortsetzen als erledigt. Volumen, Duplikate, Fehler und Wiederholungen beziehen sich auf den aktuellen Lauf. Fehler und Konflikte stehen fortlaufend in `storage/catalog-errors.log`. Das Verzeichnis liegt auf dem NAS unter `/mnt/ssd-storage/ftdb/storage`.
+
+## Delta-Abgleich nach dem Erstimport
+
+Voraussetzung ist eine abgeschlossene Detailphase. Eine laufende Datenübernahme vor einem Imagewechsel beenden oder regulär fertig laufen lassen. Vor dem Update PostgreSQL und Storage sichern. Bei einem älteren Import verwendet der erste Abgleich die initialen Snapshots als Vergleichsbasis. Fehlen diese, bricht er ab. Frühere Kategorien ohne Vergleichsbasis werden nur bei Übereinstimmung zugeordnet.
+
+Vorschau in der App-Shell, ohne Datenbankänderungen oder Mediendownloads:
+
+```sh
+cd /srv/app && bundle exec rake catalog:diff
+```
+
+Der Abgleich liest die Kategorien und den Artikelstamm. Zusätzliche Detailabrufe erfolgen für neue oder geänderte Artikel, einen geänderten Änderungszeitpunkt oder erneut aufgetauchte Artikel. Der Bericht unterscheidet neue Datensätze (new), Änderungen (update), nur lokal bearbeitete (local) oder angelegte Datensätze (local_only), online fehlende Datensätze (missing) und Konflikte (conflict). Geprüft wird pro Artikel, Gruppe und Kategorie. Lokale und externe Änderungen desselben Datensatzes werden nicht automatisch zusammengeführt.
+
+Konfliktfreie Änderungen übernehmen und fehlende Medien laden:
+
+```sh
+cd /srv/app && FTDB_CONFIRM=sync FTDB_MEDIA=missing bundle exec rake catalog:sync
+```
+
+Der Lauf ermittelt die Änderungen erneut und prüft vor dem Schreiben auf konkurrierende Bearbeitung. Ein Konflikt stoppt die Übernahme unabhängiger Änderungen nicht. Lokale ID-Kollisionen und daraus folgende Konflikte bleiben im Fehlerprotokoll. Online fehlende Artikel bleiben mit einem Vermerk in der Synchronisationstabelle erhalten. Die Stücklisten der konfliktfreien Artikel folgen der Quelle einschließlich entfernter Positionen. Alte Anhangslinks und Dateien bleiben erhalten. Neue URLs werden ergänzt. Ein Austausch des Dateiinhalts bei identischer URL wird nicht erkannt. Der Medienlauf erfolgt nach der Datenbanktransaktion und kann separat fortgesetzt werden.
+
+**Ausführliche Prüfung** ohne Änderungen an der Datenbank. Ruft für alle Artikel beide Detaillisten ab, auch wenn der Änderungszeitpunkt gleich blieb. Bei 5.800 Artikeln dauert dies mehrere Stunden. Die Prüfung kontrolliert zusätzlich die lokale Dateipräsenz. Abweichungen einschließlich beabsichtigter lokaler Ergänzungen führen zu einem Fehlerstatus. Es werden keine entfernten Binärdateien zum Vergleich heruntergeladen.
+
+```sh
+cd /srv/app && bundle exec rake catalog:verify
+```
+
+Für die Übernahme solcher Detailänderungen den regulären Abgleich mit Tiefenprüfung verwenden:
+
+```sh
+cd /srv/app && FTDB_CONFIRM=sync FTDB_DEEP=1 FTDB_MEDIA=missing bundle exec rake catalog:sync
+```
+
+Alle Tasks werden explizit gestartet. Es gibt keinen Zeitplan und keinen automatischen Import beim Containerstart.

@@ -1,3 +1,4 @@
+require "set"
 require "digest"
 require "marcel"
 
@@ -32,10 +33,12 @@ class CatalogMedia
       files = self.class.scope.with_attached_file
       @urls = {}
       @contents = {}
+      ready = Set.new
       files.find_each do |attachment|
         blob = attachment.file.blob
         next unless blob && blob.metadata["catalog_sha256"] && blob.service.exist?(blob.key)
 
+        ready << attachment.id
         @urls[attachment.link] = blob
         @contents[blob.metadata.fetch("catalog_sha256")] = blob
       end
@@ -43,8 +46,11 @@ class CatalogMedia
       failures = 0
       total = files.count
       progress = CatalogProgress.current
-      progress&.phase("media", total)
+      progress&.phase("media", total, ready.size)
+      checked = ready.size
       files.find_each.with_index(1) do |attachment, index|
+        next if ready.include?(attachment.id)
+        checked += 1
         progress&.set(current_id: attachment.id)
         localize(attachment)
         puts "Media checked: #{index}/#{total}" if index % 25 == 0
@@ -53,7 +59,7 @@ class CatalogMedia
         progress&.error("Part #{attachment.part_id}: #{e.message}")
         failures += 1
       ensure
-        progress&.set(done: index)
+        progress&.set(done: checked)
       end
       puts "Media checked: #{total}, unavailable: #{failures}"
       raise "#{failures} media files unavailable. Links retained." if failures.positive?

@@ -37,6 +37,12 @@ Part.transaction do
   raise "Unexpected baseline #{plan}" unless plan.values.all? { |actions| actions.values.uniq == [:same] }
   raise unless sync.requests.size == 2
   raise unless sync.compare!(deep: true)[Part].values.uniq == [:same]
+  # Simulate updating the app halfway through a pre-delta initial import.
+  CatalogSyncState.where.not(kind: "Part").delete_all
+  CatalogSyncState.where(kind: "Part", source_id: 19160).delete_all
+  raise unless sync.compare!(apply: true)[Part].values.uniq == [:same]
+  raise unless CatalogSyncState.where(kind: "Part").count == 2
+  puts "Partial legacy baseline recovery OK"
   data = sync.data
   parts = data.fetch("/parts.json").fetch("content")
   data["/parts/19160/partlist.json"].first["amount"] = 6

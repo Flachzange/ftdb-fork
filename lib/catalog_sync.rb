@@ -15,7 +15,7 @@ class CatalogSync < CatalogImport
       @plan = {}
       @detail = {}
       @refresh = Set.new
-      recover_baselines if @states.empty?
+      recover_baselines if @items.keys.any? { |id| !baseline(Part, id) } || @states.keys.none? { |kind, _| kind == "PartGroup" }
       CatalogIndex::PARENTS.each { |model| compare_model(model) }
       compare_details(deep)
       check_dependencies
@@ -52,7 +52,7 @@ class CatalogSync < CatalogImport
     raise "Missing initial snapshots" unless @items.keys.all? { |id| baseline(Part, id) }
     @source[Category].each_key do |id|
       next unless @source.core(Category, id) == @local.local(Category, id)
-      @states[["Category", id]] = CatalogSyncState.new(CatalogSyncState.baseline(@local, Category, id))
+      @states[["Category", id]] ||= CatalogSyncState.new(CatalogSyncState.baseline(@local, Category, id))
     end
   end
 
@@ -199,7 +199,7 @@ class CatalogSync < CatalogImport
         @items.fetch(id).update!(source_info: @incoming.fetch(id)[:source_info])
       end
       @states.each do |(kind, id), state|
-        action = @plan.fetch(kind.constantize).fetch(id)
+        action = @plan.fetch(CatalogIndex::PARENTS.find { |m| m.name == kind }).fetch(id)
         state.update!(missing_since: Time.current) if action == :missing && !state.missing_since
         state.update!(missing_since: nil) if action == :same && state.missing_since
       end

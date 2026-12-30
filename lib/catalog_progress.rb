@@ -63,6 +63,7 @@ class CatalogProgress
         @status[:phases] << @status.slice(:phase, :done, :total).merge(seconds: (clock - @phase_start).round)
       end
       @phase_start = clock
+      @media_start = @phase_start if name == "media"
       @samples = [[@phase_start, completed]]
       @status.merge!(phase: name, done: completed, total: total, current_id: nil)
       publish
@@ -108,9 +109,22 @@ class CatalogProgress
                    percent: total.positive? ? (100.0 * done / total).round(2) : nil,
                    eta_s: total.positive? && done == total ? 0 : eta, free_bytes: free,
                    mib_per_s: (@status[:bytes] / [elapsed, 0.001].max / 1_048_576).round(3))
+    @status[:mib_per_s] = (@status[:bytes] / [now - @media_start, 0.001].max / 1_048_576).round(3) if @media_start
+    @status[:downloaded_gib] = (@status[:bytes] / 1_073_741_824.0).round(3)
+    @status[:free_gib] = (free / 1_073_741_824.0).round(2) if free
     tmp = ROOT.join(".catalog-status-#{Process.pid}.tmp")
     File.open(tmp, "w", 0o600) { |file| file.puts JSON.pretty_generate(@status) }
     File.rename(tmp, STATUS)
-    puts @status.except(:phases).to_json
+    puts "#{@status[:task]} #{@status[:phase]} #{done}/#{total} (#{@status[:percent] || "–"} %) " \
+         "Laufzeit #{duration(elapsed)} | Rest #{duration(@status[:eta_s])} | " \
+         "#{@status[:downloaded_gib]} GiB, #{@status[:mib_per_s]} MiB/s | frei #{@status[:free_gib]} GiB | " \
+         "Duplikate #{@status[:duplicates]} | Fehler #{@status[:errors]} | Wiederholungen #{@status[:retries]}"
+    puts @status.to_json if @status[:state] != "running"
+  end
+
+  def duration(seconds)
+    return "–" unless seconds
+    hours, remainder = seconds.round.divmod(3600)
+    format("%02d:%02d:%02d", hours, *remainder.divmod(60))
   end
 end
