@@ -1,0 +1,60 @@
+name: FTDB Security
+on:
+  push:
+    branches: [testing]
+  pull_request:
+    branches: [testing]
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          ref: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'testing' || github.sha }}
+      - name: Check locked Ruby dependencies against updated advisories
+        run: |
+          docker run --rm -v "$PWD/Gemfile.lock:/audit/Gemfile.lock:ro" -w /audit ruby:3.3 \
+            sh -ec 'gem install bundler-audit -v 0.9.3 --no-document && bundle-audit check --update'
+
+  access:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      FTDB_TAG: security-${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          ref: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'testing' || github.sha }}
+      - name: Build isolated application and prepare temporary credentials
+        run: |
+          docker build -f docker/standalone.Dockerfile -t "ghcr.io/flachzange/ftdb-fork:$FTDB_TAG" .
+          echo "FTDB_DB_PASSWORD=ft$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "FTDB_SECRET_KEY_BASE=$(openssl rand -hex 64)" >> "$GITHUB_ENV"
+          mkdir -p postgres storage
+          sudo chown 10001:10001 storage
+          docker pull postgres:16-alpine
+      - name: Prepare isolated PostgreSQL with synthetic data
+        run: |
+          docker compose up -d --no-build --pull never --wait --wait-timeout 240
+          docker compose exec -T -e FTDB_CATALOG_CI=1 app bundle exec rails runner - < docker/catalog_check.rb
+          docker compose exec -T -e FTDB_CATALOG_CI=1 app bundle exec rails runner - < docker/catalog_sync_check.rb
+      - name: Verify providers, roles, sessions, files and RSS
+        run: |
+          docker compose exec -T app bundle exec rails runner - < docker/provider_check.rb
+          docker compose run --rm --no-deps -T -e FTDB_AUTH_MODE=local -e FTDB_REQUIRE_LOGIN=false --entrypoint bundle app exec rails runner - < docker/provider_check.rb
+          for rss in false true; do
+            docker compose run --rm --no-deps -T -e FTDB_AUTH_MODE=local -e FTDB_REQUIRE_LOGIN=true -e FTDB_RSS_ENABLED="$rss" --entrypoint bundle app exec rails runner - < docker/auth_check.rb
+          done
+      - name: Stop isolated services
+        if: always() && env.FTDB_DB_PASSWORD != ''
+        run: docker compose down
