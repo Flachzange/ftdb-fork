@@ -1,4 +1,6 @@
 json.id part.id
+json.base_title part.base_title
+json.alternative_title part.alternative_title
 json.current_number part.current_number
 json.bio part.bio
 json.color1 part.color1
