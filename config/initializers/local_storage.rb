@@ -2,7 +2,7 @@
 # standalone upload actions, including writes to the local disk service.
 if FtdbAuth.local?
   Rails.application.config.to_prepare do
-    ActiveStorage::DirectUploadsController.before_action(only: :create) { head :forbidden }
+    ActiveStorage::DirectUploadsController.prepend_before_action(only: :create) { head :forbidden }
     ActiveStorage::DiskController.prepend_before_action(only: :update) { head :forbidden }
   end
 end

@@ -34,13 +34,30 @@ User.transaction do
   guest = client
   check(guest, :get, "/", 303)
   check(guest, :get, "/up", 200)
+  # Cover every application route with an anonymous request. No real network.
+  covered = []
+  Rails.application.routes.routes.each do |route|
+    controller = route.defaults[:controller].to_s
+    next unless %w[parts categories my_parts application sessions admin/users passwords rails/pwa].include?(controller)
+    path = route.path.spec.to_s.sub("(.:format)", "").gsub(/:[a-z_]+/, "1")
+    next if %w[/login /service-worker].include?(path)
+    check(guest, route.verb.downcase.to_sym, path, 401, headers: { "Accept" => "application/json" })
+    covered << controller
+  end
+  raise unless (%w[parts categories my_parts application sessions admin/users passwords rails/pwa] - covered).empty?
+  puts "Anonymous application routes checked: #{covered.size}"
+  raise unless check(guest, :get, "/login", 200, headers: { "Accept-Language" => "de" }).body.include?("Anmelden")
   %w[/parts.json /parts.rss /parts/19160/partlist.pdf /api-docs /rails/active_storage/blobs/redirect/a/b].each do |path|
     check(guest, :get, path, 401, headers: { "Accept" => "application/json" })
   end
   check(guest, :post, "/login", [403, 422], params: { username: "admin1", password: password })
   login(owner, "ADMIN1", password)
   raise unless admin.reload.last_login_at
-  raise unless check(owner, :get, "/", 200).body.include?("Benutzerverwaltung")
+  raise unless check(owner, :get, "/", 200, headers: { "Accept-Language" => "de" }).body.include?("Benutzerverwaltung")
+  check(owner, :get, "/parts/19160/showhist/0.json", 200)
+  check(owner, :get, "/parts/19160/partlisthist/0.json", 200)
+  check(owner, :get, "/parts/19160/showhist/invalid.json", 404)
+  raise unless check(owner, :get, "/parts/19160", 200).body.include?("Importierte Historie")
   image = JSON.parse(check(owner, :get, "/parts/19160.json", 200).body).fetch("image")
   headers = { "Accept" => "image/png" }
   check(guest, :get, image, 401, headers: headers)
@@ -56,9 +73,32 @@ User.transaction do
   raise if admin.reload.disabled?
   login(guest, "reader", password)
   check(guest, :get, "/admin/users", 403)
+  check(guest, :get, "/parts/19160/showhist/0.json", 403)
+  check(guest, :get, "/parts/19160/partlisthist/0.json", 403)
+  raise if check(guest, :get, "/parts/19160", 200).body.include?("Importierte Historie")
+  check(guest, :get, "/categories/3/edit", 403)
+  check(guest, :get, "/parts.rss", 200)
+  headers = { "X-CSRF-Token" => token(guest, "/") }
+  check(guest, :delete, "/parts/19160/restore/0", 403, headers: headers)
+  check(guest, :post, "/rails/active_storage/direct_uploads", 403, headers: headers)
+  check(guest, :patch, "/parts/19160", 403, headers: headers, as: :json, params: { part: { year: 2001 } })
   check(guest, :get, "/parts/19160/edit", 403)
   check(guest, :post, "/my_parts", [403, 422], as: :json, params: { my_part: { part_id: 19160, count: 1 } })
   check(guest, :post, "/my_parts", 200, as: :json, headers: { "X-CSRF-Token" => token(guest, "/") }, params: { my_part: { part_id: 19160, count: 1 } })
+  admin.my_parts.create!(part_id: 19160, count: 7, comment: "owner-private")
+  check(guest, :post, "/my_parts", 200, as: :json, headers: headers,
+    params: { my_part: { part_id: 19160, count: 2, user_id: admin.id, comment: "reader-private" } })
+  raise unless admin.my_parts.find_by!(part_id: 19160).count == 7
+  raise unless reader.my_parts.find_by!(part_id: 19160).count == 2
+  count = MyPart.count
+  ["/my_parts.json", "/parts.json?include_my_parts=1"].each do |url|
+    mine = check(guest, :get, url, 200).body
+    theirs = check(owner, :get, url, 200).body
+    raise unless mine.include?("reader-private") && !mine.include?("owner-private")
+    raise unless theirs.include?("owner-private") && !theirs.include?("reader-private")
+  end
+  raise unless MyPart.count == count
+  puts "Personal inventory isolation and read-only component calculation OK"
   check(owner, :get, "/admin/users/#{reader.id}/edit", 200)
   check(owner, :patch, "/admin/users/#{reader.id}", 303, params: { authenticity_token: csrf, user: { disabled: "1" } })
   check(guest, :get, "/", 303)
@@ -67,6 +107,9 @@ User.transaction do
   check(guest, :get, "/", 303)
   login(guest, "reader", password)
   check(guest, :get, "/parts/19160/edit", 200)
+  check(guest, :get, "/parts/19160/showhist/0.json", 403)
+  check(guest, :get, "/admin/users", 403)
+  check(guest, :delete, "/parts/19160/restore/0", 403, headers: { "X-CSRF-Token" => token(guest, "/") })
   replacement = SecureRandom.hex(16)
   check(guest, :patch, "/password", 303, params: { authenticity_token: token(guest, "/password/edit"),
     current_password: password, password: replacement, password_confirmation: replacement })
@@ -81,6 +124,9 @@ User.transaction do
   check(guest, :get, "/", 303)
   login(guest, "reader", new_secret)
   raise unless reader.reload.authenticate(new_secret) && !reader.authenticate(replacement)
+  check(owner, :patch, "/admin/users/#{reader.id}", 303, params: { authenticity_token: csrf, user: { group: "user" } })
+  check(guest, :get, "/", 303)
+  raise if FtdbAuth::Local.current(Struct.new(:session).new({ local_id: admin.id, version: admin.session_version, expires: 1 }))
   puts "Private file delivery and administrator password reset OK"
   puts "Local authentication, CSRF, admin guard, roles, revocation and password change OK"
   raise ActiveRecord::Rollback

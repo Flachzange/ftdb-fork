@@ -61,6 +61,10 @@ jobs:
           curl -fsSL "http://127.0.0.1:3080$image_path" -o /tmp/catalog-image.png
           file --mime-type -b /tmp/catalog-image.png | grep -Fx image/png
           curl -fsS http://127.0.0.1:3080/parts/19160/contained.json | jq -e 'length == 0'
+      - name: Check default OAuth and local guest modes
+        run: |
+          docker compose exec -T app bundle exec rails runner - < docker/provider_check.rb
+          docker compose run --rm --no-deps -T -e FTDB_AUTH_MODE=local -e FTDB_REQUIRE_LOGIN=false --entrypoint bundle app exec rails runner - < docker/provider_check.rb
       - name: Check private local authentication and permissions
         run: |
           docker compose run --rm --no-deps -T -e FTDB_AUTH_MODE=local -e FTDB_REQUIRE_LOGIN=true --entrypoint bundle app exec rails runner - < docker/auth_check.rb
