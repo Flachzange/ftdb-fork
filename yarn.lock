@@ -3714,7 +3714,7 @@ __metadata:
     i18n-js: "npm:^4.4.3"
     jest: "npm:^30.2.0"
     jquery: "npm:^3.7.1"
-    jquery-ui: "npm:~1.13.3"
+    jquery-ui: "npm:~1.14.2"
     marked: "npm:^15.0.3"
     mini-css-extract-plugin: "npm:^2.9.4"
     popper.js: "npm:^1.16.1"
@@ -4600,16 +4600,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"jquery-ui@npm:~1.13.3":
-  version: 1.13.3
-  resolution: "jquery-ui@npm:1.13.3"
+"jquery-ui@npm:~1.14.2":
+  version: 1.14.2
+  resolution: "jquery-ui@npm:1.14.2"
   dependencies:
-    jquery: "npm:>=1.8.0 <4.0.0"
-  checksum: 10c0/d6c9b330e42ecd90cbf687ebd77c3f6572a4ef151c9572375fd82efe1dc4af21c0a568095af540805cbe1a1bea50306cfb6d12bff5297d646ae3d2fe3d6c54da
+    jquery: "npm:>=1.12.0 <5.0.0"
+  checksum: 10c0/83b65744c4f4f2e9fa12833feb76c964f9565ef8301ef4e224e93e6c867e10a45d7da3e93bc7bcaec5227a61e09a2a6d1ce0198d9c38de08e4ada3d53a628615
   languageName: node
   linkType: hard
 
-"jquery@npm:>=1.8.0 <4.0.0, jquery@npm:^3.7.1":
+"jquery@npm:>=1.12.0 <5.0.0":
+  version: 4.1.0
+  resolution: "jquery@npm:4.1.0"
+  checksum: 10c0/e4fff455c4f604b64594e14b75ceeb89647bdcc79def4cbaa1d6089d9ae81bdcef6f4dab5a795a196939926e2b81e3fb0a7cd762c736ab4aaddaa308ed6a99d6
+  languageName: node
+  linkType: hard
+
+"jquery@npm:^3.7.1":
   version: 3.8.0
   resolution: "jquery@npm:3.8.0"
   checksum: 10c0/e9e8b764042dd19adcfadb311b01d4d77a8c0094b70fd54c9310ed692d6aad0b5ffd1ad3759a8b453117c57327f33a15829b66dbff37c9ed446d8c06e1169cb0
