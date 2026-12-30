@@ -43,9 +43,8 @@ Rails.application.routes.draw do
     patch "movegroup", to: "parts#updatemovegroup"
     delete "restore/:idx", to: "parts#restore"
   end
-  resources :categories
-
-  resources :my_parts
+  resources :categories, only: [:index, :show, :edit, :update]
+  resources :my_parts, only: [:index, :create]
 
   root to: 'parts#index'
 

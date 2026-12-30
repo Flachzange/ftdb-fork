@@ -55,8 +55,8 @@ User.transaction do
   check(owner, :patch, "/admin/users/#{admin.id}", 422, params: { authenticity_token: csrf, user: { disabled: "1" } })
   raise if admin.reload.disabled?
   login(guest, "reader", password)
-  check(guest, :get, "/admin/users", 401)
-  check(guest, :get, "/parts/19160/edit", 401)
+  check(guest, :get, "/admin/users", 403)
+  check(guest, :get, "/parts/19160/edit", 403)
   check(guest, :post, "/my_parts", [403, 422], as: :json, params: { my_part: { part_id: 19160, count: 1 } })
   check(guest, :post, "/my_parts", 200, as: :json, headers: { "X-CSRF-Token" => token(guest, "/") }, params: { my_part: { part_id: 19160, count: 1 } })
   check(owner, :get, "/admin/users/#{reader.id}/edit", 200)

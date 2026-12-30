@@ -17,25 +17,33 @@ module ApplicationHelper
 		@user&.group == :editor || @user&.group == :admin
 	end
 
+  def history_allowed?
+    !FtdbAuth.local? || @user&.group == :admin
+  end
+
+  def deny_access
+    head(FtdbAuth.local? && @user ? :forbidden : :unauthorized)
+  end
+
   def get_user
     request.env.fetch("ftdb.user") { FtdbAuth.provider.current(request) }
   end
 
 	def signed_in_editor?
 		if !edit_allowed?
-			head :unauthorized
+			deny_access
 		end
 	end
 
 	def signed_in_admin?
 		if @user&.group != :admin
-			head :unauthorized
+			deny_access
 		end
 	end
 
 	def signed_in_user?
 		if @user.nil?
-			head :unauthorized
+			deny_access
 		end
 	end
 

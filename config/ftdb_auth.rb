@@ -20,7 +20,7 @@ module FtdbAuth
   module Local
     def self.current(request)
       session = request.session
-      return unless session[:local_id] && session[:expires].to_i > Time.current.to_i
+      return unless session[:local_id] && session[:version] && session[:expires].to_i > Time.current.to_i
 
       User.local_accounts.find_by(id: session[:local_id], disabled: false, session_version: session[:version])
     end

@@ -3,6 +3,12 @@
 # Table name: users
 #
 #  id         :integer          not null, primary key
+#  auth_provider   :string
+#  email           :string
+#  password_digest :string
+#  disabled        :boolean
+#  session_version :integer
+#  last_login_at   :datetime
 #  username   :string
 #  group      :integer
 #  created_at :datetime         not null
@@ -15,7 +21,7 @@ class User < ApplicationRecord
   scope :active_admins, -> { local_accounts.where(group: GROUPS.index(:admin), disabled: false) }
   validates :auth_provider, inclusion: { in: %w[oauth local] }
   with_options if: -> { auth_provider == "local" } do
-    before_validation { self.username = username.to_s.strip.downcase }
+    before_validation { self.username = self.class.normalize_login(username) }
     validates :username, format: { with: /\A[a-z0-9][a-z0-9_.-]{1,63}\z/ },
       uniqueness: { scope: :auth_provider }
     validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }, length: { maximum: 254 }

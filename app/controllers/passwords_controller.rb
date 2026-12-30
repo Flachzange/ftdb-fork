@@ -15,8 +15,9 @@ class PasswordsController < ApplicationController
     @user.with_lock do
       if version != @user.session_version || @user.disabled?
         head :unauthorized
-      elsif params[:password].blank? || !@user.update(password: params[:password].to_s,
-                                                       password_confirmation: params[:password_confirmation].to_s)
+      elsif params[:password].blank? || params[:password].to_s.include?("\0") ||
+            params[:password].to_s.bytesize > 72 || !@user.update(password: params[:password].to_s,
+              password_confirmation: params[:password_confirmation].to_s)
         flash.now[:danger] = "Passwörter müssen übereinstimmen und mindestens 15 Zeichen bis maximal 72 Bytes lang sein."
         render :edit, status: :unprocessable_entity
       else

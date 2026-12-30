@@ -4,6 +4,8 @@ class SessionsController < ApplicationController
     head :too_many_requests
   }
 
+  before_action :signed_in_user?, only: :destroy
+
   def new
     redirect_to root_path if @user
   end
