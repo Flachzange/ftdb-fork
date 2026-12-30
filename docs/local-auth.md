@@ -8,6 +8,27 @@
 
 `FTDB_REQUIRE_LOGIN` steuert den Lesezugriff. Ohne Angabe ist die Anmeldung im lokalen Modus erforderlich und im OAuth-Modus optional. Bei explizitem `false` sind auch im lokalen Modus Katalog und Dateilinks öffentlich lesbar. Für den privaten Testbetrieb ausdrücklich `true` setzen.
 
+## HTTP-Sicherheitsheader
+
+Bei lokaler Anmeldung sind die zusätzlichen Header automatisch aktiv, auch bei optionaler Anmeldung. Für OAuth bleiben die Rails-Vorgaben erhalten. Die folgenden Werte entsprechen den lokalen Standardeinstellungen unter `services.app.environment`.
+
+```yaml
+FTDB_SECURITY_HEADERS: "true"
+FTDB_CSP_MODE: "report"
+```
+
+Die Anwendung setzt die Referrer-Policy auf `same-origin` und schaltet Kamera, Mikrofon und Standort per Permissions-Policy ab. Die Standardwerte `SAMEORIGIN` und `nosniff` gelten auch für frühe Antworten der Anmeldeprüfung. HSTS bleibt Aufgabe des HTTPS-Proxys.
+
+| CSP-Modus | Verhalten bei aktivierten Headern |
+| --- | --- |
+| `report` | HTML-Seiten liefern `Content-Security-Policy-Report-Only`. Verstöße lassen sich in der Browserkonsole prüfen. |
+| `enforce` | HTML-Seiten liefern `Content-Security-Policy`. Der Browser blockiert Verstöße. |
+| `off` | Nur die CSP entfällt. |
+
+Die Anwendung richtet keinen Empfänger für Berichte ein. Die Gruppe `ftdb` hat ohne zusätzliche Konfiguration am Proxy keine Ziel-URL. Die Tests beobachten die Meldungen direkt in Chrome. Die Richtlinie erlaubt Skripte vom eigenen Ursprung und benötigt für die Vue-Templates noch `'unsafe-eval'`. Inline-Stile bleiben für PrimeVue und bestehende Layouts erlaubt. Bilder und Medien dürfen auch von externen HTTPS-Adressen stammen. Die FTDB setzt keine HTML-CSP auf JSON, PDFs und Bildantworten.
+
+Vor der Umstellung auf `enforce` die Browserkonsole bei Anmeldung, Suche, Bearbeitung und Dateianzeige prüfen. Bei Problemen auf `report` zurückstellen. `FTDB_SECURITY_HEADERS: "false"` schaltet alle Ergänzungen einschließlich CSP ab und erhält die Rails-Vorgaben. Nach Änderungen den App-Container neu erstellen. Ungültige Werte verhindern den Start. Keine Datenmigration erforderlich.
+
 ## RSS optional aktivieren
 
 Der Feed ist in allen Anmeldemodi standardmäßig deaktiviert. Ohne Freigabe fehlen Menüeintrag und RSS-Verweis im HTML. `/parts.rss` liefert HTTP 404. Auch eine RSS-Anfrage über die Formatauswahl des Katalogs liefert keinen Feed.

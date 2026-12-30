@@ -1,7 +1,7 @@
 name: FTDB Security
 on:
   push:
-    branches: [testing, feature/security-headers]
+    branches: [testing]
   pull_request:
     branches: [testing]
   schedule:
