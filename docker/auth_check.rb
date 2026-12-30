@@ -41,6 +41,12 @@ User.transaction do
   login(owner, "ADMIN1", password)
   raise unless admin.reload.last_login_at
   raise unless check(owner, :get, "/", 200).body.include?("Benutzerverwaltung")
+  image = JSON.parse(check(owner, :get, "/parts/19160.json", 200).body).fetch("image")
+  headers = { "Accept" => "image/png" }
+  check(guest, :get, image, 401, headers: headers)
+  location = check(owner, :get, image, 302, headers: headers).location
+  check(guest, :get, location, 401, headers: headers)
+  check(owner, :get, location, 200, headers: headers)
   check(owner, :get, "/admin/users", 200)
   csrf = token(owner, "/admin/users/new")
   account = { username: "reader", email: "reader@example.test", group: "user", password: password, password_confirmation: password }
@@ -68,6 +74,14 @@ User.transaction do
   login(guest, "reader", replacement)
   check(guest, :delete, "/logout", 303, params: { authenticity_token: token(guest, "/") })
   check(guest, :get, "/", 303)
+  login(guest, "reader", replacement)
+  new_secret = SecureRandom.hex(16)
+  check(owner, :patch, "/admin/users/#{reader.id}", 303, params: { authenticity_token: csrf,
+    user: { password: new_secret, password_confirmation: new_secret } })
+  check(guest, :get, "/", 303)
+  login(guest, "reader", new_secret)
+  raise unless reader.reload.authenticate(new_secret) && !reader.authenticate(replacement)
+  puts "Private file delivery and administrator password reset OK"
   puts "Local authentication, CSRF, admin guard, roles, revocation and password change OK"
   raise ActiveRecord::Rollback
 end

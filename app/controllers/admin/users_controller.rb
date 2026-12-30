@@ -26,7 +26,7 @@ class Admin::UsersController < ApplicationController
   def persist(view)
     attributes = params.require(:user).permit(:username, :email, :group, :disabled, :password, :password_confirmation)
     if attributes[:password].blank? && attributes[:password_confirmation].blank?
-      attributes.except!(:password, :password_confirmation)
+      attributes = attributes.except(:password, :password_confirmation)
     elsif attributes[:password].blank? || attributes[:password] != attributes[:password_confirmation]
       flash.now[:danger] = "Passwörter stimmen nicht überein."
     end

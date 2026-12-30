@@ -36,3 +36,7 @@ bundle exec rake assets:precompile
 ## License
 
 [MIT License](https://opensource.org/licenses/MIT).
+
+## Authentication
+
+See [local authentication and private test access](docs/local-auth.md) for provider selection, HTTPS, health checks and the first administrator.

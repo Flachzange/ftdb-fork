@@ -1,0 +1,43 @@
+# Lokale Anmeldung für den privaten Testbetrieb
+
+## Zwei getrennte Betriebsarten
+
+`FTDB_AUTH_MODE=oauth` bleibt die Vorgabe. Die Anwendung erwartet hierbei einen vorgeschalteten OAuth2-Dienst mit einem signierten JWT im Authorization-Header und passendem `JWT_PUBLIC_KEY`. Die Rolle stammt aus den Clientrollen für `ftdb4`. Bisherige Datenbankkonten werden diesem Modus zugeordnet.
+
+`FTDB_AUTH_MODE=local` aktiviert die lokale Anmeldung. Sie verwendet die PostgreSQL-Datenbank der App und ignoriert externe Anmeldeheader. Der gewählte Anbieter liefert für jede Anfrage ein Benutzerkonto an dieselben Rollenprüfungen. Auch bei gleichem Benutzernamen bleiben Konten, Rollen und persönliche Bestände der beiden Anbieter getrennt. Es gibt keine automatische Zuordnung oder Übernahme von Beständen.
+
+`FTDB_REQUIRE_LOGIN` steuert den Lesezugriff. Ohne Angabe ist die Anmeldung im lokalen Modus erforderlich und im OAuth-Modus optional. Bei explizitem `false` sind auch im lokalen Modus Katalog und Dateilinks öffentlich lesbar. Für den privaten Testbetrieb ausdrücklich `true` setzen.
+
+## Einführung auf TrueNAS
+
+1. Den externen FTDB-Proxy-Host bis zur Prüfung deaktivieren oder auf den Administrator beschränken. Einen laufenden Import vor dem Imagewechsel abschließen lassen. PostgreSQL und Storage sichern.
+2. In der Custom YAML beim Dienst `app` das Image mit lokaler Authentifizierung wählen. Unter `environment` die folgenden beiden Einträge ergänzen. Die bisherige Importquelle und das dauerhafte `SECRET_KEY_BASE` bleiben erhalten.
+
+```yaml
+FTDB_AUTH_MODE: "local"
+FTDB_REQUIRE_LOGIN: "true"
+```
+
+3. Falls die YAML bisher die Artikelliste für den Healthcheck abfragt, nur den Eintrag `services.app.healthcheck.test` ersetzen. Die übrigen Zeitvorgaben können bestehen bleiben.
+
+```yaml
+test: ["CMD", "ruby", "-rnet/http", "-e", "Net::HTTP.get_response(URI('http://127.0.0.1:3000/up')).value"]
+```
+
+4. Die App neu bereitstellen. Beim Start führt `db:prepare` die Migration aus. Der lokale Produktionsmodus verlangt HTTPS für die Anmeldung. In Nginx Proxy Manager das gültige Zertifikat zuweisen, HTTPS erzwingen, Caching deaktivieren und den ursprünglichen Host sowie das HTTPS-Schema an Rails weiterleiten. Den Backend-Port auf den Proxy beschränken. Keine direkte Internetfreigabe für Rails, PostgreSQL oder die TrueNAS-Verwaltung einrichten. Der Proxy muss die Weiterleitungsheader selbst setzen.
+5. Als Administrator über SSH den ersten Zugang interaktiv anlegen. Der Befehl fragt das Passwort verdeckt ab. Es steht weder in der YAML noch in der Shell-Historie.
+
+```sh
+docker exec -it ix-ftdb-app-1 bundle exec rake local_auth:bootstrap
+```
+
+6. Über die HTTPS-Adresse mit dem neuen Konto anmelden. Unter **Menü → Benutzerverwaltung** die Testkonten einzeln anlegen. Im zweiten privaten Browserfenster unangemeldet den Zugriff auf die Artikelliste und einen direkten Anhang prüfen. Bei bestehender Installation gegebenenfalls zuvor gespeicherte Website-Daten und alte Proxy-Caches löschen. Den Testzugang erst nach erfolgreicher Prüfung freigeben.
+
+## Betrieb
+
+- **Benutzer** lesen den Katalog und verwalten eigene Bestände. **Redakteure** bearbeiten zusätzlich Katalogdaten. **Administratoren** verwalten lokale Konten und haben die bisherigen administrativen Artikelrechte.
+- Die E-Mail-Adresse ist ein Kontaktdatum. Es gibt weder öffentliche Registrierung noch Mailversand. Passwörter werden mit bcrypt gespeichert. 15 Zeichen bis maximal 72 Bytes sind zulässig. Anfangspasswort individuell und über einen separaten sicheren Kanal übermitteln. Testnutzer ändern es im Menü selbst.
+- Bei vergessenen Passwörtern setzt ein Administrator im Bearbeitungsformular ein neues Passwort. Leere Passwortfelder behalten das bisherige Passwort bei. Ein zweiter vertrauenswürdiger Administrator ist für die Kontowiederherstellung sinnvoll.
+- Sperren, Rollen- und Passwortwechsel sowie „Überall abmelden“ machen bestehende Sitzungen des Kontos ungültig. Eine Anmeldung gilt maximal 12 Stunden. Der letzte aktive Administrator kann weder gesperrt noch herabgestuft werden.
+- Im privaten Modus schützt die Zugriffskontrolle auch RSS, JSON, PDFs und Active Storage. Die Swagger-Oberfläche ist im lokalen Modus abgeschaltet. Der Healthcheck unter `/up`, statische Oberflächenressourcen, das Skript für die Entfernung des alten Offline-Caches und die Anmeldung benötigen kein Konto.
+- Die Anmeldebegrenzung gilt pro IP-Adresse und Rails-Prozess. Der Standalone-Container nutzt einen Prozess und den Memory-Cache. Ein Neustart löscht dessen Zähler. Die korrekte Client-IP hinter dem Proxy prüfen. Die Protokolle enthalten keine eingegebenen Passwörter. Eine Zwei-Faktor-Anmeldung ist in diesem Stand nicht enthalten.
