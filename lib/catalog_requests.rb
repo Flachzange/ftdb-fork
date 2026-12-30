@@ -16,10 +16,19 @@ module CatalogRequests
     end
   end
 
+  def request_delay
+    @request_delay ||= begin
+      ms = ENV.fetch("FTDB_REQUEST_DELAY_MS", "250")
+      raise "FTDB_REQUEST_DELAY_MS must be a non-negative integer" unless ms.match?(/\A[0-9]+\z/)
+      ms.to_i / 1000.0
+    end
+  end
+
   def with_retry(label, pace: true)
+    interval = pace ? request_delay : 0
     attempts = 0
     begin
-      sleep(1) if pace && @requested
+      sleep(interval) if @requested && interval.positive?
       @requested = true
       attempts += 1
       yield

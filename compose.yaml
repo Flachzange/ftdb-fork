@@ -21,6 +21,7 @@ services:
         condition: service_healthy
     restart: unless-stopped
     environment:
+      FTDB_REQUEST_DELAY_MS: "${FTDB_REQUEST_DELAY_MS-250}"
       FTDB_SOURCE_URL: ${FTDB_SOURCE_URL-}
       DATABASE_HOST: db
       DATABASE_PORT: "5432"

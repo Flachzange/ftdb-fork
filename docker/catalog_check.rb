@@ -144,8 +144,23 @@ class RetryFixture < CatalogImport
   end
 end
 
-retry_test = RetryFixture.new
-raise unless retry_test.send(:fetch, "/test") == [] && retry_test.delays == [12, 1]
+original_delay = ENV["FTDB_REQUEST_DELAY_MS"]
+begin
+  { nil => [12, 0.25], "0" => [12], "125" => [12, 0.125], "1000" => [12, 1.0] }.each do |value, expected|
+    ENV["FTDB_REQUEST_DELAY_MS"] = value
+    retry_test = RetryFixture.new
+    raise unless retry_test.send(:fetch, "/test") == [] && retry_test.delays == expected
+    retry_test.send(:fetch, "/next")
+    raise unless retry_test.delays == expected + expected.drop(1)
+  end
+  ["", "-1", "2.5", "abc"].each do |bad|
+    ENV["FTDB_REQUEST_DELAY_MS"] = bad
+    expect_failure("FTDB_REQUEST_DELAY_MS") { RetryFixture.new.send(:fetch, "/invalid") }
+  end
+ensure
+  ENV["FTDB_REQUEST_DELAY_MS"] = original_delay
+end
+puts "Request delay default, overrides, validation and Retry-After OK"
 puts "Details, conflict protection, retry and resume OK"
 
 # No public requests: use in-memory HTTP responses and real disk storage.

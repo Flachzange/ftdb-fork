@@ -28,7 +28,7 @@ cd /srv/app && FTDB_CONFIRM=full bundle exec rake catalog:full
 
 Der erste Schritt übernimmt die Stammdaten und legt in derselben Transaktion pro Artikel einen Eintrag in `catalog_import_items` an. Danach werden in aufsteigender ID-Reihenfolge je Artikel die Stückliste und die Anhangsliste abgerufen. Bei 5.800 Artikeln ergeben sich 11.602 Anfragen ohne Wiederholungen und mindestens 3 Stunden 13 Minuten Laufzeit zuzüglich Antwortzeiten. Vor einem Massenabruf die zulässige Last mit den Betreibern abstimmen.
 
-Die JSON-Anfragen laufen seriell mit mindestens einer Sekunde Pause. Diese Pause gilt nicht für Mediendownloads. Bei Zeitüberschreitungen und ausgewählten HTTP-Fehlern gibt es bis zu zwei Wiederholungen. Bei langen Wartevorgaben über fünf Minuten bricht der Lauf ab. Vor einem erneuten Start die Wartevorgabe des Servers beachten.
+Die JSON-Anfragen laufen seriell. Zwischen den Anfragen wartet der Importer standardmäßig 250 ms. Die optionale Umgebungsvariable `FTDB_REQUEST_DELAY_MS` akzeptiert ganze Millisekunden ab 0. `1000` entspricht der früheren Pause von einer Sekunde, `0` schaltet die feste Pause aus. Die Einstellung gilt ab dem nächsten Importprozess. Mediendownloads bleiben ohne feste Pause. Wartezeiten nach Fehlern und `Retry-After` bleiben auch bei `0` aktiv. Bei Zeitüberschreitungen und ausgewählten HTTP-Fehlern gibt es bis zu zwei Wiederholungen. Bei langen Wartevorgaben über fünf Minuten bricht der Lauf ab. Vor einem erneuten Start die Wartevorgabe des Servers beachten.
 
 ### Fortschritt und Fortsetzung
 
