@@ -1,4 +1,4 @@
-FROM ruby:3.3-alpine AS build
+FROM ruby:4.0-alpine AS build
 
 ARG SECRET_KEY_BASE
 ENV SECRET_KEY_BASE=$SECRET_KEY_BASE

@@ -1,4 +1,4 @@
-FROM ruby:3.3-alpine AS base
+FROM ruby:4.0-alpine AS base
 WORKDIR /srv/app
 ENV RAILS_ENV=production BUNDLE_DEPLOYMENT=1 BUNDLE_PATH=/opt/bundle \
     BUNDLE_WITHOUT=development:test
