@@ -41,3 +41,35 @@ docker exec -it ix-ftdb-app-1 bundle exec rake local_auth:bootstrap
 - Sperren, Rollen- und Passwortwechsel sowie „Überall abmelden“ machen bestehende Sitzungen des Kontos ungültig. Eine Anmeldung gilt maximal 12 Stunden. Der letzte aktive Administrator kann weder gesperrt noch herabgestuft werden.
 - Im privaten Modus schützt die Zugriffskontrolle auch RSS, JSON, PDFs und Active Storage. Die Swagger-Oberfläche ist im lokalen Modus abgeschaltet. Der Healthcheck unter `/up`, statische Oberflächenressourcen, das Skript für die Entfernung des alten Offline-Caches und die Anmeldung benötigen kein Konto.
 - Die Anmeldebegrenzung gilt pro IP-Adresse und Rails-Prozess. Der Standalone-Container nutzt einen Prozess und den Memory-Cache. Ein Neustart löscht dessen Zähler. Die korrekte Client-IP hinter dem Proxy prüfen. Die Protokolle enthalten keine eingegebenen Passwörter. Eine Zwei-Faktor-Anmeldung ist in diesem Stand nicht enthalten.
+
+## Berechtigungsmatrix
+
+Die Tabelle gilt für `FTDB_AUTH_MODE=local` und `FTDB_REQUIRE_LOGIN=true`. Der Server prüft die Rolle unabhängig von sichtbaren Menüeinträgen.
+
+| Funktion | Gast | Benutzer | Redakteur | Administrator |
+| --- | --- | --- | --- | --- |
+| Anmeldung, Healthcheck, statische Oberfläche und Service-Worker-Skript | Ja | Ja | Ja | Ja |
+| Katalog, Kategorien, Suche, Varianten, Stücklisten, PDF, JSON, Kompatibilitätslinks, lokale Anhänge | Nein | Lesen | Lesen | Lesen |
+| RSS | Nein | Aktuelle Meldungen | Aktuelle Meldungen | Mit Änderungsvergleich |
+| Persönliche Bestände einschließlich JSON und PDF | Nein | Eigene | Eigene | Eigene |
+| Passwort ändern und überall abmelden | Nein | Eigenes Konto | Eigenes Konto | Eigenes Konto |
+| Artikel und Varianten anlegen, bearbeiten, verschieben, Anhänge über das Artikelformular pflegen | Nein | Nein | Ja | Ja |
+| Kategorien bearbeiten | Nein | Nein | Ja | Ja |
+| Artikel löschen | Nein | Nein | Ohne alte Permalinks | Auch mit alten Permalinks |
+| Lokale Versionen und historische Stücklisten lesen | Nein | Nein | Nein | Ja |
+| Importierte Historie auf der Artikelseite lesen | Nein | Nein | Nein | Ja |
+| Lokale Version wiederherstellen | Nein | Nein | Nein | Ja |
+| Lokale Konten verwalten und Passwörter zurücksetzen | Nein | Nein | Nein | Ja |
+| Separate Active-Storage-Uploads, Swagger, Selbstregistrierung | Nein | Nein | Nein | Nein |
+
+Die bisherigen Löschbedingungen für Artikel in Beständen und Stücklisten gelten auch für Administratoren. Das importierte Archiv lässt sich nicht als lokale Version wiederherstellen. Der Schutz von Dateien gilt für die eigene Instanz. Externe Links unterliegen den Regeln ihres jeweiligen Anbieters.
+
+Bei lokalem Gastzugriff sind Katalog, Anhänge und aktuelle RSS-Meldungen öffentlich. Historische Daten und persönliche Bestände bleiben geschützt. Im OAuth-Modus gelten die bisherigen Leserechte für die Historie und die Rollen aus dem JWT. Bei der Standardkonfiguration sind öffentliche Katalogantworten für die Offline-Nutzung zugelassen. Personenbezogene Antworten werden nicht in den Offline-Cache übernommen.
+
+Die Sprache der Kontoverwaltung folgt der Browsersprache. Der CLI-Befehl zur Ersteinrichtung verwendet Deutsch, mit `FTDB_LOCALE=en` Englisch.
+
+## Prüfung und Grenzen
+
+Die GitHub-Prüfung verwendet synthetische Daten in PostgreSQL. `docker/auth_check.rb` prüft die Anmeldepflicht für die im Test erfassten Rails-Routen und ausgewählte Rollenentscheidungen, persönliche Bestände, Sitzungen, Anhangslinks und Übersetzungen. `docker/provider_check.rb` prüft den öffentlichen lokalen Modus und den Standardbetrieb mit temporär signierten JWTs. Es findet kein Zugriff auf den produktiven Anmeldedienst statt.
+
+Vor dem externen Einsatz sind Proxy-Konfiguration, TLS, Client-IP und Cache-Verhalten im Zielnetz zu kontrollieren. Die Tests ersetzen weder eine vollständige Browserprüfung noch einen Test mit dem tatsächlichen OAuth-Dienst. Ein Rückwechsel auf OAuth ordnet lokale Benutzer nicht automatisch zu. Ein Wechsel zu älterem Anwendungscode ohne Anbietertrennung ist nach Anlage lokaler Konten nur mit konsistentem Backup oder einer geplanten Datenmigration sinnvoll.

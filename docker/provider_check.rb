@@ -7,6 +7,10 @@ User.transaction do
   http.https!
   http.get "/parts.json"
   raise unless http.response.status == 200
+  raise unless (http.response.headers["X-FTDB-Offline"] == "public") == !FtdbAuth.local?
+  http.get "/service-worker.js"
+  raise unless http.response.status == 200
+  raise unless http.response.body.include?("X-FTDB-Offline") == !FtdbAuth.local?
   private_account = User.local_accounts.create!(username: "identity", group: :admin,
     email: "test@example.test", password: SecureRandom.hex(16))
   if FtdbAuth.local?
@@ -27,6 +31,8 @@ User.transaction do
       http.get "/parts/19160/edit", headers: { "Authorization" => "Bearer #{token}" }
       raise "Role #{role} status #{http.response.status}" unless http.response.status == (role == "user" ? 401 : 200)
       raise if http.response.body.include?(token)
+      http.get "/parts.json", headers: { "Authorization" => "Bearer #{token}" }
+      raise unless http.response.status == 200 && http.response.headers["X-FTDB-Offline"].nil?
       raise unless User.find_by!(username: "identity", auth_provider: "oauth").group.to_s == role
     end
     raise unless private_account.reload.group == :admin

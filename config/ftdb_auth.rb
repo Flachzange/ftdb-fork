@@ -59,7 +59,12 @@ module FtdbAuth
 
     def call(env)
       request = ActionDispatch::Request.new(env)
-      return @app.call(env) if %w[/up /service-worker /service-worker.js].include?(request.path_info)
+      return @app.call(env) if request.path_info == "/up"
+      if %w[/service-worker /service-worker.js].include?(request.path_info)
+        return @app.call(env) unless FtdbAuth.local? || FtdbAuth.required?
+        return [200, { "content-type" => "application/javascript", "cache-control" => "no-store" },
+                [Rails.root.join("app/views/pwa/private-worker.js").read]] if request.get? || request.head?
+      end
       if FtdbAuth.local? && Rails.env.production? && !request.ssl?
         return [403, { "content-type" => "text/plain" }, ["HTTPS required"]]
       end

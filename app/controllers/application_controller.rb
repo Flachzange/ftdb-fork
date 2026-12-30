@@ -12,6 +12,12 @@ class ApplicationController < ActionController::Base
 
 	after_action do
 		response.headers["Content-Language"] = I18n.locale.to_s
+    if @user
+      response.headers["Cache-Control"] = "private, no-store"
+    elsif !FtdbAuth.local? && !FtdbAuth.required? && request.get? && request.format.json? &&
+          %w[parts categories].include?(controller_name)
+      response.headers["X-FTDB-Offline"] = "public"
+    end
 	end
 
 	def about
