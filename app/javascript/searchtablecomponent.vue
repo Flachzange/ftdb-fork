@@ -449,14 +449,14 @@ export default {
 		<Column v-if="!hidden_columns['image']" field="image" :header="t('part.image')" style="min-width: 10vw;">
 			<template #body="props">
 				<a :href='props.data.ftdb30TicketNumber ? "/ft-article/" + props.data.ftdb30TicketNumber : "/parts/" + props.data.id'>
-					<img :src="props.data.image" v-if="props.data.image && !isLoading" style="max-width: 100%; max-height: 96px;" :alt="`image of ${props.data.part_group.title}`"/>
+					<img :src="props.data.image" v-if="props.data.image && !isLoading" style="max-width: 100%; max-height: 96px;" :alt="`image of ${props.data.base_title ?? props.data.part_group.title}`"/>
 				</a>
 			</template>
 		</Column>
-		<Column sortable v-if="!hidden_columns['part_group.title']" field="part_group.title" :show-filter-match-modes="false" :header="t('part.title')" style="min-width: 10vw;">
+		<Column sortable v-if="!hidden_columns['part_group.title']" field="part_group.title" sort-field="base_title" :show-filter-match-modes="false" :header="t('part.title')" style="min-width: 10vw;">
 			<template #body="props">
 				<a :href='props.data.ftdb30TicketNumber ? "/ft-article/" + props.data.ftdb30TicketNumber : "/parts/" + props.data.id' @mouseover='showPartsPopover(props.data.id)' @mouseleave='hidePartsPopover()' :title="t('titlehelp')">
-					{{props.data.part_group.title}}
+					{{props.data.base_title ?? props.data.part_group.title}}
 				</a>
 			</template>
 			<template #filter="{ filterModel }">
@@ -497,7 +497,7 @@ export default {
 				<span v-html="formatMarkdown(props.data.part_group.remarks)" class="text-wrap"/>
 			</template>
 			<template #filter="{ filterModel }">
-			    <InputText v-model="filterModel.value" type="text" :placeholder="t('filter') + ' ' + ('part_group.remarks')"></InputText>
+			    <InputText v-model="filterModel.value" type="text" :placeholder="t('filter') + ' ' + t('part_group.remarks')"></InputText>
 			</template>
 		</Column>
 		<Column sortable v-if="!hidden_columns['part_group.weight']" field="part_group.weight" :header="t('part.weight')" style="min-width: 10vw;">
