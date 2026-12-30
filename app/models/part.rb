@@ -124,6 +124,18 @@ class Part < ApplicationRecord
 		alternative_title.presence || part_group&.title
 	end
 
+	# Reified snapshots have an id but are not persisted ActiveRecord objects.
+	# Use the stored integers for colors and language, not the symbolic readers.
+	def variant_conflict?
+		return false unless part_group&.persisted?
+
+		peers = Part.where(part_group_id: part_group.id).where(attributes.slice(*VARIANT_FIELDS))
+		peers = peers.where.not(id: id) if id
+		names = [base_title]
+		names << nil if base_title == part_group.title
+		peers.exists?(alternative_title: names)
+	end
+
 	def title
 		ret = base_title
 		ret += " #{colors.map { |color| I18n.t(color, scope: "colors")}.join('/') }" if !colors.blank?
@@ -203,16 +215,7 @@ class Part < ApplicationRecord
 		end
 
 		def unique_variant
-			return unless part_group&.persisted?
-
-			# Use stored integers for colors and language, not the symbolic readers.
-			peers = Part.where(part_group_id: part_group.id).where(attributes.slice(*VARIANT_FIELDS))
-			peers = peers.where.not(id: id) if persisted?
-			names = [base_title]
-			names << nil if base_title == part_group.title
-			if peers.exists?(alternative_title: names)
-				errors.add(:part_group, I18n.t('errors.messages.takenVariant'))
-			end
+			errors.add(:part_group, I18n.t('errors.messages.takenVariant')) if variant_conflict?
 		end
 
 		def color_validation

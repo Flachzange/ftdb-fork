@@ -63,6 +63,46 @@ RSpec.describe 'Restoring a part snapshot', type: :request do
     expect(replacement.reload.part_group).to eq(old_group)
   end
 
+  it 'allows identical features with different effective names' do
+    part.update!(alternative_title: 'Edition')
+    move_part
+    part.update!(alternative_title: 'Later')
+    peer = Part.create!(part_group: old_group)
+    restore
+    expect(part.reload.part_group).to eq(old_group)
+    expect(part.base_title).to eq('Edition')
+    expect(peer.reload.base_title).to eq('Original')
+  end
+
+  it 'rejects a saved explicit name that duplicates the group fallback' do
+    part.update!(alternative_title: old_group.title)
+    move_part
+    peer = Part.create!(part_group: old_group)
+    restore
+    expect(flash[:danger]).to be_present
+    expect(part.reload.part_group).to eq(current_group)
+    expect(peer.reload.part_group).to eq(old_group)
+  end
+
+  it 'rejects a saved fallback that duplicates an explicit name' do
+    move_part
+    Part.create!(part_group: old_group, alternative_title: old_group.title)
+    restore
+    expect(flash[:danger]).to be_present
+    expect(part.reload.part_group).to eq(current_group)
+  end
+
+  it 'clears later names when restoring snapshots created before alternative_title existed' do
+    snapshot = part.create_snapshot!(user: admin)
+    root = snapshot.snapshot_items.find_by!(item_type: 'Part')
+    root.update!(object: root.object.except('alternative_title'))
+    part.update!(alternative_title: 'Later')
+    restore
+    expect(part.reload.alternative_title).to be_nil
+    expect(part.base_title).to eq(old_group.title)
+    expect(root.reload.object).not_to have_key('alternative_title')
+  end
+
   it 'rolls back a recreated parent when a historical child belongs to someone else' do
     number = PartHistNumber.create!(part: part, year: 1995, number: '12345')
     move_part

@@ -29,7 +29,8 @@ class PartSnapshotRestore
 
       groups = PartGroup.where(id: [original_id, group.id]).order(:id).lock.index_by(&:id)
       restore_group(group, groups[group.id])
-      check_variant(saved)
+      # Do not run full Part validations here: their callbacks write to containing kits.
+      raise Conflict if saved.variant_conflict?
       restore_children(items, root)
       @part.reload
       raise Conflict unless @part.part_group_id == group.id
@@ -57,13 +58,6 @@ class PartSnapshotRestore
     end
   end
 
-  def check_variant(saved)
-    # Part's validation callbacks also write to containing kits. Compare the
-    # stored variant keys directly instead of running those callbacks.
-    keys = saved.attributes.slice("part_group_id", "color1", "color2", "color3", "language", "bio", "year")
-    raise Conflict if Part.where(keys).where.not(id: @part.id).exists?
-  end
-
   def restore_children(items, root)
     owned = items.reject { |item| item == root || item.child_group_name == "part_group" }
     owned.each do |item|
@@ -78,6 +72,9 @@ class PartSnapshotRestore
       keep = owned.select { |item| item.child_group_name == name }.map(&:item_id)
       model.where(part_id: @part.id).where.not(id: keep).lock.each(&:destroy!)
     end
+    # Older snapshots lack the column. Use the same group fallback we checked
+    # above instead of retaining a name assigned after the snapshot.
+    root.item.alternative_title = nil unless root.object.key?("alternative_title")
     root.restore_item!
     owned.each(&:restore_item!)
   end
