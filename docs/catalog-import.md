@@ -104,7 +104,7 @@ Beim ersten Abschluss der Detailphase eines Artikels legt der Import genau einen
 
 Die Metadaten enthalten `origin=local_initial_import`, Quelladresse, Artikel- und Gruppen-ID. `source_info.changedate` ist der jüngere Änderungszeitpunkt von Artikel und Gruppe laut API. Die Zeitstempel der zugeordneten Kategorie werden übernommen, soweit vorhanden. Der lokale Snapshot behält seinen tatsächlichen Erstellungszeitpunkt. Fehlende Quellzeitpunkte werden nicht geschätzt.
 
-Der Snapshot enthält auch die lokalen IDs der Unterdatensätze mit ihren zum Importzeitpunkt bekannten Attributen. Für eine spätere Zuordnung kommen beispielsweise Nummer und Jahr, Produktionszeitraum, Komponenten-ID oder Anhangsticket und Link infrage. Die API liefert keine durchgängigen Original-IDs für diese Zeilen. Mehrdeutige Treffer müssen bei einer späteren Übernahme separat geklärt werden. Die frühere Originalhistorie wird weder abgerufen noch rekonstruiert.
+Der Snapshot enthält auch die lokalen IDs der Unterdatensätze mit ihren zum Importzeitpunkt bekannten Attributen. Für eine spätere Zuordnung kommen beispielsweise Nummer und Jahr, Produktionszeitraum, Komponenten-ID oder Anhangsticket und Link infrage. Die API liefert keine durchgängigen Original-IDs für diese Zeilen. Mehrdeutige Treffer müssen bei einer späteren Übernahme separat geklärt werden. Der Erstimport lässt ältere Versionen aus. Sie lassen sich separat archivieren.
 
 Bei `catalog:status` müssen nach einem erfolgreichen Gesamtlauf die Anzahl der abgeschlossenen Artikel und die Anzahl der initialen Snapshots jeweils der Anzahl der importierten Varianten entsprechen. Bereits vor dieser Version abgeschlossene Artikel erhalten rückwirkend keinen fiktiven Erststand.
 
@@ -155,3 +155,45 @@ cd /srv/app && FTDB_CONFIRM=sync FTDB_DEEP=1 FTDB_MEDIA=missing bundle exec rake
 ```
 
 Alle Tasks werden explizit gestartet. Es gibt keinen Zeitplan und keinen automatischen Import beim Containerstart.
+
+## Originalhistorie separat archivieren
+
+Nach der Detailphase kann die App einzelne bekannte Versionen oder eine Liste von Versionen übernehmen. Die beiden GET-Aufrufe pro Version lesen den Artikelstand und seine Stückliste als JSON. Beispiel für die interne Artikel-ID 19160 und den Index 0, sofern dieser Stand existiert:
+
+```sh
+cd /srv/app && FTDB_CONFIRM=history PART_ID=19160 HIST_IDX=0 bundle exec rake catalog:history
+```
+
+Der Index ist die Position in der Snapshot-Liste der Quelle ab 0. Die öffentliche Artikelliste enthält keine Anzahl. Die HTML-Übersicht der Versionen liegt im Admin-Bereich. Ein ungültiger Index kann einen Serverfehler verursachen. Der Import probiert keine unbekannten Indizes aus.
+
+### Versionsliste vom Betreiber
+
+Dieser Befehl erzeugt im Rails-Projekt der **Quelle** eine Liste aller vorhandenen Artikelversionen in der Reihenfolge von `Part#histentry`. Er enthält keine Benutzerdaten. Ausführung im Projektverzeichnis durch den Betreiber mit der passenden Rails-Umgebung:
+
+```sh
+RAILS_ENV=production bundle exec rails runner '
+rows = []
+Part.find_each do |part|
+  part.snapshots.each_with_index do |snap, idx|
+    rows << { part_id: part.id, idx: idx, created_at: snap.created_at.utc.iso8601(6) }
+  end
+end
+File.write("catalog-history.json", JSON.generate(rows))
+'
+```
+
+Auf TrueNAS die Datei unter `/mnt/ssd-storage/ftdb/storage/catalog-history.json` ablegen. Ein Ausschnitt mit ausgewählten Einträgen ist ebenfalls möglich. Formatbeispiel mit fiktivem Zeitpunkt:
+
+```json
+[{"part_id":19160,"idx":0,"created_at":"2020-05-01T10:00:00Z"}]
+```
+
+In der App-Shell starten oder fortsetzen:
+
+```sh
+cd /srv/app && FTDB_CONFIRM=history bundle exec rake catalog:history
+```
+
+Alle genannten Artikel müssen lokal importiert sein. Jede vollständige Version wird sofort gespeichert. Ein Fehler stoppt den Lauf. Nach Korrektur denselben Befehl wiederholen. Bereits vorhandene Kombinationen aus Artikel-ID und Index werden übersprungen. Eine aktualisierte Liste kann neue Stände ergänzen. Der Index muss stabil bleiben. Widerspricht ein übermittelter Zeitpunkt einem bereits gespeicherten, stoppt der Lauf. Ohne Zeitpunkt sind Verschiebungen nicht erkennbar. Der Artikelwert `changedate` wird nicht als Snapshot-Zeit ausgegeben.
+
+Auf der lokalen Artikelseite erscheint das Archiv unter „Importierte Historie“. Es ist für Leser der Artikelseite sichtbar. Die historische Stückliste zeigt die übermittelten Mengen und Nummern. Eingebettete Komponentenstammdaten können den heutigen Stand enthalten. Historische Dateiinhalte, Anhangslisten und Bearbeiter sind im JSON nicht enthalten. Das Archiv bleibt von wiederherstellbaren lokalen Snapshots und dem Delta-Abgleich getrennt. Es ändert keine aktuellen Artikeldaten.

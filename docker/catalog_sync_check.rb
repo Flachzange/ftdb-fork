@@ -94,6 +94,7 @@ class HistoryFixture < CatalogHistory
   end
 end
 
+original_ids = Part.find(19160).snapshots.pluck(:id)
 history = HistoryFixture.new
 entry = { "part_id" => 19160, "idx" => 0 }
 history.run!([entry])
@@ -102,6 +103,6 @@ revision = CatalogRevision.find_by!(part_id: 19160, source_index: 0)
 raise unless revision.article["id"] == 19160 && revision.components.first.values_at("amount", "part_number") == [4, "OLD-7"]
 history.run!([entry.merge("created_at" => "2020-05-01T10:00:00Z")])
 raise unless history.paths.size == 2 && revision.reload.effective_at.year == 2020
-raise unless CatalogRevision.count == 1 && Part.find(19160).snapshots.count == 1
+raise unless CatalogRevision.count == 1 && Part.find(19160).snapshots.pluck(:id) == original_ids
 raise unless Net::HTTP.get(URI("http://127.0.0.1:3000/parts/19160")).include?("Importierte Historie")
 puts "Catalog history JSON, parts list, local display and resume OK"
