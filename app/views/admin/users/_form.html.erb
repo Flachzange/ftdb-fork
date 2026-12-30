@@ -1,23 +1,23 @@
 <main class="container py-4" style="max-width: 36rem">
-  <h1 class="h3"><%= @account.new_record? ? "Konto anlegen" : "Konto bearbeiten" %></h1>
-  <% @account.errors.full_messages.each do |message| %>
+  <h1 class="h3"><%= @account.new_record? ? t("local_auth.new") : t("local_auth.edit_account") %></h1>
+  <% @account.local_validation_messages.each do |message| %>
     <p class="alert alert-danger"><%= message %></p>
   <% end %>
   <%= form_with model: [:admin, @account], local: true do |f| %>
-    <%= f.label :username, "Benutzername", class: "form-label" %>
+    <%= f.label :username, t("local_auth.username"), class: "form-label" %>
     <%= f.text_field :username, required: true, class: "form-control", autocomplete: "off" %>
-    <p class="form-text">2 bis 64 Zeichen aus a–z, 0–9, Punkt, Bindestrich und Unterstrich. Mit Buchstabe oder Ziffer beginnen.</p>
-    <%= f.label :email, "E-Mail", class: "form-label" %>
+    <p class="form-text"><%= t("local_auth.username_hint") %></p>
+    <%= f.label :email, t("local_auth.email"), class: "form-label" %>
     <%= f.email_field :email, required: true, class: "form-control mb-3" %>
-    <%= f.label :group, "Rolle", class: "form-label" %>
-    <%= f.select :group, [["Benutzer", "user"], ["Redakteur", "editor"], ["Administrator", "admin"]], { selected: @account.group.to_s }, class: "form-select mb-3" %>
-    <p><%= f.check_box :disabled %> <%= f.label :disabled, "Konto sperren" %></p>
-    <%= f.label :password, "Neues Passwort", class: "form-label" %>
+    <%= f.label :group, t("local_auth.role"), class: "form-label" %>
+    <%= f.select :group, [[t("local_auth.user"), "user"], [t("local_auth.editor"), "editor"], [t("local_auth.admin"), "admin"]], { selected: @account.group.to_s }, class: "form-select mb-3" %>
+    <p><%= f.check_box :disabled %> <%= f.label :disabled, t("local_auth.disable") %></p>
+    <%= f.label :password, t("local_auth.new_password"), class: "form-label" %>
     <%= f.password_field :password, required: @account.new_record?, autocomplete: "new-password", class: "form-control" %>
-    <p class="form-text">15 Zeichen bis 72 Bytes. <%= "Leer lassen, um das Passwort beizubehalten." if @account.persisted? %></p>
-    <%= f.label :password_confirmation, "Passwort wiederholen", class: "form-label" %>
+    <p class="form-text"><%= t("local_auth.password_rules") %> <%= t("local_auth.password_hint") if @account.persisted? %></p>
+    <%= f.label :password_confirmation, t("local_auth.repeat"), class: "form-label" %>
     <%= f.password_field :password_confirmation, required: @account.new_record?, autocomplete: "new-password", class: "form-control mb-3" %>
-    <%= f.submit "Speichern", class: "btn btn-primary" %>
-    <%= link_to "Abbrechen", admin_users_path, class: "btn btn-link" %>
+    <%= f.submit t("local_auth.save"), class: "btn btn-primary" %>
+    <%= link_to t("local_auth.cancel"), admin_users_path, class: "btn btn-link" %>
   <% end %>
 </main>

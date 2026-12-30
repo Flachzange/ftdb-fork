@@ -50,6 +50,7 @@ User.transaction do
   %w[/parts.json /parts.rss /parts/19160/partlist.pdf /api-docs /rails/active_storage/blobs/redirect/a/b].each do |path|
     check(guest, :get, path, 401, headers: { "Accept" => "application/json" })
   end
+  raise unless check(guest, :get, "/login", 200, headers: { "Accept-Language" => "en" }).body.include?("Sign in to FTDB")
   check(guest, :post, "/login", [403, 422], params: { username: "admin1", password: password })
   login(owner, "ADMIN1", password)
   raise unless admin.reload.last_login_at
@@ -64,7 +65,12 @@ User.transaction do
   location = check(owner, :get, image, 302, headers: headers).location
   check(guest, :get, location, 401, headers: headers)
   check(owner, :get, location, 200, headers: headers)
-  check(owner, :get, "/admin/users", 200)
+  raise unless check(owner, :get, "/admin/users", 200, headers: { "Accept-Language" => "en" }).body.include?("User management")
+  ui = JSON.parse(Rails.root.join("app/javascript/translations.json").read)
+  %w[de en].each do |lang|
+    raise unless I18n.t(:local_auth, locale: lang).stringify_keys == ui.fetch(lang).fetch("local_auth")
+  end
+  puts "German and English account translations OK"
   csrf = token(owner, "/admin/users/new")
   account = { username: "reader", email: "reader@example.test", group: "user", password: password, password_confirmation: password }
   check(owner, :post, "/admin/users", 303, params: { authenticity_token: csrf, user: account })

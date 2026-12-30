@@ -20,7 +20,7 @@ class SessionsController < ApplicationController
     end
     unless valid && !account.disabled?
       Rails.logger.warn("Local login rejected ip=#{request.remote_ip}")
-      flash.now[:danger] = "Anmeldung fehlgeschlagen."
+      flash.now[:danger] = t("local_auth.failed")
       return render :new, status: :unauthorized
     end
 

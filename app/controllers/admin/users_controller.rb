@@ -27,12 +27,12 @@ class Admin::UsersController < ApplicationController
     attributes = params.require(:user).permit(:username, :email, :group, :disabled, :password, :password_confirmation)
     if attributes[:password].to_s.include?("\0") || attributes[:password].to_s.bytesize > 72
       attributes = attributes.except(:password, :password_confirmation)
-      flash.now[:danger] = "Ungültiges Passwort."
+      flash.now[:danger] = t("local_auth.password_rules")
     elsif attributes[:password].blank? && attributes[:password_confirmation].blank?
       attributes = attributes.except(:password, :password_confirmation)
     elsif attributes[:password].blank? || attributes[:password] != attributes[:password_confirmation]
       attributes = attributes.except(:password, :password_confirmation)
-      flash.now[:danger] = "Passwörter stimmen nicht überein."
+      flash.now[:danger] = t("local_auth.mismatch")
     end
 
     User.transaction do
@@ -45,10 +45,10 @@ class Admin::UsersController < ApplicationController
       @account = view == :new ? User.local_accounts.new : User.local_accounts.lock.find(params[:id])
       @account.assign_attributes(attributes)
       if admins.one? && admins.first.id == @account.id && (@account.disabled? || @account.group != :admin)
-        flash.now[:danger] = "Der letzte aktive Administrator muss erhalten bleiben."
+        flash.now[:danger] = t("local_auth.last_admin")
       end
       if flash[:danger].blank? && @account.save
-        flash[:success] = "Konto gespeichert."
+        flash[:success] = t("local_auth.saved")
         if @account.id == @user.id && @account.session_version != @user.session_version
           reset_session
           redirect_to login_path, status: :see_other
@@ -60,7 +60,7 @@ class Admin::UsersController < ApplicationController
       end
     end
   rescue ActiveRecord::RecordNotUnique
-    flash.now[:danger] = "Benutzername bereits vergeben."
+    flash.now[:danger] = t("local_auth.taken")
     render view, status: :unprocessable_entity
   end
 end
