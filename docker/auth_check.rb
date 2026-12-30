@@ -12,7 +12,25 @@ def check(http, verb, path, status, **args)
   http.public_send(verb, path, **args)
   response = http.response
   raise "#{verb} #{path} expected #{status}, got #{response.status}" unless Array(status).include?(response.status)
+  unless response.headers["referrer-policy"] == "same-origin" &&
+         response.headers["permissions-policy"] == "camera=(), microphone=(), geolocation=()" &&
+         response.headers["x-content-type-options"] == "nosniff" &&
+         %w[SAMEORIGIN DENY].include?(response.headers["x-frame-options"])
+    raise "Missing security headers on #{path}"
+  end
+  html = response.media_type == "text/html"
+  mode = ENV.fetch("FTDB_CSP_MODE", "report")
+  %w[content-security-policy content-security-policy-report-only].zip(%w[enforce report]).each do |key, value|
+    raise "Unexpected #{key} on #{path}" unless response.headers[key].present? == (html && mode == value)
+  end
   response
+end
+
+def save_page(name, response)
+  keys = %w[content-security-policy content-security-policy-report-only permissions-policy referrer-policy x-frame-options x-content-type-options]
+  headers = keys.to_h { |key| [key, response.headers[key]] }.compact
+  Rails.root.join("storage/menu-#{name}.json").write(headers.to_json)
+  Rails.root.join("storage/menu-#{name}.html").write(response.body)
 end
 
 def token(http, path)
@@ -47,6 +65,7 @@ User.transaction do
   raise unless (%w[parts categories my_parts application sessions admin/users passwords rails/pwa] - covered).empty?
   puts "Anonymous application routes checked: #{covered.size}"
   raise unless check(guest, :get, "/login", 200, headers: { "Accept-Language" => "de" }).body.include?("Anmelden")
+  save_page("login", guest.response) if ENV["FTDB_MENU_CHECK"] == "1"
   rss = ENV["FTDB_RSS_ENABLED"] == "true"
   check(guest, :get, "/parts.rss", rss ? 401 : 404, headers: { "Accept" => "application/rss+xml" })
   %w[/parts.json /parts/19160/partlist.pdf /api-docs /rails/active_storage/blobs/redirect/a/b].each do |path|
@@ -83,9 +102,12 @@ User.transaction do
   puts "German and English account translations OK"
   if ENV["FTDB_MENU_CHECK"] == "1"
     { "new" => "/admin/users/new", "list" => "/admin/users", "catalog" => "/" }.each do |name, path|
-      Rails.root.join("storage/menu-#{name}.html").write(check(owner, :get, path, 200).body)
+      save_page(name, check(owner, :get, path, 200))
     end
   end
+  pdf = check(owner, :get, "/parts/19160/partlist.pdf", 200)
+  raise "Expected PDF" unless pdf.body.start_with?("%PDF-")
+  puts "Security headers on HTML, API, PDF, files and auth responses OK"
   csrf = token(owner, "/admin/users/new")
   account = { username: "reader", email: "reader@example.test", group: "user", password: password, password_confirmation: password }
   check(owner, :post, "/admin/users", 303, params: { authenticity_token: csrf, user: account })
@@ -116,7 +138,7 @@ User.transaction do
   check(guest, :post, "/my_parts", 200, as: :json, headers: headers,
     params: { my_part: { part_id: 19160, count: 2, user_id: admin.id, comment: "reader-private" } })
   if ENV["FTDB_MENU_CHECK"] == "1"
-    Rails.root.join("storage/menu-article.html").write(check(owner, :get, "/parts/19161", 200).body)
+    save_page("article", check(owner, :get, "/parts/19161", 200))
   end
   raise unless admin.my_parts.find_by!(part_id: 19160).count == 7
   raise unless reader.my_parts.find_by!(part_id: 19160).count == 2

@@ -1,12 +1,30 @@
 # Synthetic integration tests. No external OAuth infrastructure or network.
 require "action_dispatch/testing/integration"
 raise if FtdbAuth.required?
+# Exercise configuration combinations independently of the booted provider.
+html = ->(_) { [200, { "content-type" => "text/html; charset=utf-8" }, []] }
+%w[true false].product(%w[report enforce off]).each do |flag, mode|
+  cfg = { "FTDB_SECURITY_HEADERS" => flag, "FTDB_CSP_MODE" => mode }
+  headers = FtdbSecurityHeaders.new(html, cfg).call({})[1]
+  raise unless headers.key?("permissions-policy") == (flag == "true")
+  raise unless headers.key?("content-security-policy") == (flag == "true" && mode == "enforce")
+  raise unless headers.key?("content-security-policy-report-only") == (flag == "true" && mode == "report")
+end
+%w[FTDB_SECURITY_HEADERS FTDB_CSP_MODE].each do |key|
+  begin
+    FtdbSecurityHeaders.new(html, { key => "invalid" })
+    raise "Invalid setting accepted"
+  rescue ArgumentError => error
+    raise unless error.message.include?(key)
+  end
+end
 User.transaction do
   http = ActionDispatch::Integration::Session.new(Rails.application)
   http.host! "ftdb.example.test"
   http.https!
   http.get "/parts.json"
   raise unless http.response.status == 200
+  raise "Unexpected header default" unless (http.response.headers["referrer-policy"] == "same-origin") == FtdbAuth.local?
   raise unless (http.response.headers["X-FTDB-Offline"] == "public") == !FtdbAuth.local?
   http.get "/parts.rss"
   raise unless http.response.status == 404

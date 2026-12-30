@@ -1,7 +1,7 @@
 name: FTDB RSpec
 on:
   push:
-    branches: [testing]
+    branches: [testing, feature/security-headers]
   pull_request:
     branches: [testing]
 permissions:
