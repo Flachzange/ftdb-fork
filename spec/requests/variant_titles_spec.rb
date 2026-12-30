@@ -54,6 +54,24 @@ RSpec.describe 'Variant names and group moves', type: :request do
     expect(part.snapshots.count).to eq(0)
   end
 
+  it 'restores the deleted group and the original article if the snapshot fails' do
+    allow(part).to receive(:create_snapshot!).and_raise(ActiveRecord::RecordInvalid.new(part))
+    expect {
+      PartGroupMove.call(part, target_id: target.id, copy_remarks: true, user: editor)
+    }.to raise_error(ActiveRecord::RecordInvalid)
+    expect(source.reload.remarks).to eq('Source note')
+    expect(part.reload.part_group).to eq(source)
+    expect(part.alternative_title).to be_nil
+    expect(part.remarks).to eq('Personal')
+  end
+
+  it 'sorts the paginated list by the displayed name' do
+    other = Part.create!(part_group: target)
+    part.update!(alternative_title: 'Edition')
+    get '/parts.json', params: { sortBy: 'base_title', size: 10, page: 1 }
+    expect(response.parsed_body.fetch('content').pluck('id')).to eq([part.id, other.id])
+  end
+
   it 'finds both names through the name column while retaining the API group name' do
     part.update!(alternative_title: 'Edition')
     %w[Edition Original].each do |term|

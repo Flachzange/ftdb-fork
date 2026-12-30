@@ -381,6 +381,7 @@ class PartsController < ApplicationController
 					when "year" then "parts.year"
 					when "changedate" then "parts.updated_at"
 					when "part_group.title" then "part_groups.title"
+					when "base_title" then Arel.sql("COALESCE(parts.alternative_title, part_groups.title)")
 					when "part_group.weight" then "part_groups.weight"
 					when "part_group.length" then "part_groups.length"
 					when "part_group.width" then "part_groups.width"
