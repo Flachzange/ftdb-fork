@@ -23,7 +23,7 @@ jobs:
       FTDB_BIND: 127.0.0.1
       FTDB_PORT: "3080"
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Build linux/amd64

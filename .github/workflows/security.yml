@@ -16,13 +16,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
           ref: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'testing' || github.sha }}
       - name: Check locked Ruby dependencies against updated advisories
         run: |
-          docker run --rm -v "$PWD/Gemfile.lock:/audit/Gemfile.lock:ro" -w /audit ruby:3.3 \
+          docker run --rm -v "$PWD/Gemfile.lock:/audit/Gemfile.lock:ro" -w /audit ruby:3.4 \
             sh -ec 'gem install bundler-audit -v 0.9.3 --no-document && bundle-audit check --update'
 
   access:
@@ -31,7 +31,7 @@ jobs:
     env:
       FTDB_TAG: security-${{ github.run_id }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
           ref: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'testing' || github.sha }}
