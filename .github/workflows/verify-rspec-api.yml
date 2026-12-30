@@ -1,0 +1,48 @@
+name: Verify API contract
+on:
+  push:
+    branches: [feature/rspec-api]
+permissions:
+  contents: read
+jobs:
+  suites:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RAILS_ENV: test
+      DISABLE_SPRING: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler: 2.6.7
+      - name: Install system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libvips42 libsqlite3-dev libpq-dev xvfb
+          npm install --prefix "$RUNNER_TEMP/yarn" @yarnpkg/cli-dist@4.1.0
+          echo "$RUNNER_TEMP/yarn/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Prepare test database and assets
+        id: setup
+        run: |
+          bundle config set frozen true
+          bundle install --jobs 4
+          yarn install --immutable
+          mkdir -p app/assets/builds
+          yarn build
+          yarn build:css
+          bundle exec rails db:test:prepare
+      - name: Generate OpenAPI via rswag
+        run: |
+          bundle exec rake rswag:specs:swaggerize
+          ruby -rjson -e 'File.read("swagger/v1/swagger.yaml").each_line { |line| puts "SPECJSON " + line.to_json }'
+      - run: yarn test --runInBand
+      - run: xvfb-run -a bundle exec rspec
+        if: always() && steps.setup.outcome == 'success'
+      - run: bundle exec rails test
+        if: always() && steps.setup.outcome == 'success'
+      - run: xvfb-run -a bundle exec rails test:system
+        if: always() && steps.setup.outcome == 'success'
