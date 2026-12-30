@@ -1,0 +1,44 @@
+name: FTDB RSpec
+on:
+  push:
+    branches: [testing]
+  pull_request:
+    branches: [testing]
+permissions:
+  contents: read
+jobs:
+  rspec:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RAILS_ENV: test
+      DISABLE_SPRING: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler: 2.6.7
+      - name: Install system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libvips42 libsqlite3-dev libpq-dev xvfb
+          npm install --prefix "$RUNNER_TEMP/yarn" @yarnpkg/cli-dist@4.1.0
+          echo "$RUNNER_TEMP/yarn/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Prepare test database and assets
+        run: |
+          bundle config set frozen true
+          bundle install --jobs 4
+          yarn install --immutable
+          mkdir -p app/assets/builds
+          yarn build
+          yarn build:css
+          bundle exec rails db:test:prepare
+      - name: Run RSpec
+        run: xvfb-run -a bundle exec rspec
+      - name: Verify the committed OpenAPI contract
+        run: |
+          bundle exec rake rswag:specs:swaggerize
+          git diff --exit-code -- swagger/v1/swagger.yaml

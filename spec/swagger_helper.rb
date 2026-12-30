@@ -38,27 +38,27 @@ RSpec.configure do |config|
 						type: :object,
 						properties: {
 							id: { type: :integer },
-							current_number: { type: :string, example: "123456", description: "The part number as of today" },
-							color1: { type: :string, example: "black" },
-							color2: { type: :string, example: "red" },
-							color3: { type: :string, example: "" },
+							current_number: { type: :string, nullable: true, example: "123456", description: "The part number as of today" },
+							color1: { type: :string, nullable: true, example: "black" },
+							color2: { type: :string, nullable: true, example: "red" },
+							color3: { type: :string, nullable: true, example: "" },
 							colors: { type: :array, items: { type: 'string', example: "black" }, description: "Color of the part" },
 							bio: { type: :boolean, example: false, description: "true if bio material" },
-							language: { type: :string, example: "de" },
-							year: { type: :integer, example: 1990, description: "The year the part was first produced in" },
-							sfpartsid: { type: :string, example: "" },
+							language: { type: :string, nullable: true, example: "de" },
+							year: { type: :integer, nullable: true, example: 1990, description: "The year the part was first produced in" },
+							sfpartsid: { type: :string, nullable: true, example: "" },
 							changedate: { type: :string, example: "2024-12-07T09:47:22.599Z" },
 							hist_numbers: { type: :array, items: { '$ref' => '#/components/schemas/hist_number' } },
 							prod_periods: { type: :array, items: { '$ref' => '#/components/schemas/prod_period' } },
-							remarks: { type: :string, example: "", description: "remarks unique to this variant" },
+							remarks: { type: :string, nullable: true, example: "", description: "remarks unique to this variant" },
 							part_group: { '$ref' => '#/components/schemas/part_group' },
-							ftdb30TicketNumber: { type: :integer, example: 1234 },
+							ftdb30TicketNumber: { type: :integer, nullable: true, example: 1234 },
 							image: { type: :string, example: "path/to/image", description: "Path to the image relative to the host" },
-							model_count: { type: :number },
+							model_count: { type: :number, nullable: true },
 							price: {type: :object, properties: {
-								foreign_price: {type: :number, example: 1.23, description: "Price in foreign currency"},
-								foreign_currency: {type: :string, example: "EUR"},
-								base_price: {type: :number, example: 1.23, description: "Price in base currency (EUR)"}
+								foreign_price: {type: :number, nullable: true, example: 1.23, description: "Price in foreign currency"},
+								foreign_currency: {type: :string, nullable: true, example: "EUR"},
+								base_price: {type: :number, nullable: true, example: 1.23, description: "Price in base currency (EUR)"}
 							}},
 							my_part: { '$ref' => '#/components/schemas/my_part' }
 						},
@@ -69,11 +69,11 @@ RSpec.configure do |config|
 						properties: {
 							id: { type: :integer },
 							title: { type: :string, example: "Einzelteile" },
-							sfpartsid: { type: :string, example: "" },
-							remarks: { type: :string, example: "" },
-							parent_id: { type: :integer },
+							sfpartsid: { type: :string, nullable: true, example: "" },
+							remarks: { type: :string, nullable: true, example: "" },
+							parent_id: { type: :integer, nullable: true },
 						},
-						required: [ 'id', 'full_title' ]
+						required: [ 'id', 'title' ]
 					},
 					hist_number: {
 						type: 'object',
@@ -94,11 +94,11 @@ RSpec.configure do |config|
 					part_group: {
 						type: :object, properties: {
 							title: { type: :string, example: "Baustein 30", description: "name of part" },
-							remarks: { type: :string, example: "", description: "remarks shared by all variants" },
-							weight: { type: :number, description: "weight of part" },
-							length: { type: :number, description: "length of part" },
-							width: { type: :number, description: "width of part" },
-							height: { type: :number, description: "height of part" },
+							remarks: { type: :string, nullable: true, example: "", description: "remarks shared by all variants" },
+							weight: { type: :number, nullable: true, description: "weight of part" },
+							length: { type: :number, nullable: true, description: "length of part" },
+							width: { type: :number, nullable: true, description: "width of part" },
+							height: { type: :number, nullable: true, description: "height of part" },
 							category: { '$ref' => '#/components/schemas/category' }
 						},
 						required: [ 'title' ]
@@ -113,7 +113,7 @@ RSpec.configure do |config|
 					attachment: {
 						type: :object, properties: {
 							title: { type: :string, example: "CAD-Zeichnung oder älteres Foto eines Bauteils" },
-							ftdb30TicketNumber: { type: :string  },
+							ftdb30TicketNumber: { type: :string, nullable: true  },
 							path: { type: :string },
 						},
 						required: [ 'title', 'path' ]
