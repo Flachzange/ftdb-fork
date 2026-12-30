@@ -5,6 +5,8 @@ class PartsController < ApplicationController
     deny_access unless history_allowed?
   end
 
+	before_action :require_existing_part, only: %i[partlist contained attachments]
+
 	def index
 		respond_to do |format|
 			format.html do
@@ -26,7 +28,7 @@ class PartsController < ApplicationController
 			end
 			format.json do
 				last = Part.order(:updated_at).last
-				if stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version + (@user&.cache_key_with_version || ""))
+				if !last || stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version + (@user&.cache_key_with_version || ""))
 					parts = get_parts
 					@totalElements = params[:size].to_i > 0 ? parts.total_entries : parts.count
 					@parts = parts
@@ -291,6 +293,10 @@ class PartsController < ApplicationController
 	end
 
 	private
+		def require_existing_part
+			head :not_found unless Part.exists?(id: params[:part_id])
+		end
+
     def snapshot_index
       raw = params[:idx].to_s
       raise ActiveRecord::RecordNotFound unless raw.match?(/\A-?[0-9]{1,10}\z/)

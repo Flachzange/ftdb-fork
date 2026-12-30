@@ -3,7 +3,7 @@ class CategoriesController < ApplicationController
 
 	def index
 		last = Category.order(:updated_at).last
-		if stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version)
+		if !last || stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version)
 			@categories = Category.all.to_json
 			render json: @categories
 		end
