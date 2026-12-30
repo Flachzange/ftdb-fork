@@ -91,8 +91,8 @@ class PartsController < ApplicationController
 				format.pdf do
 					return head(:not_found) if @partlist.empty?
 					partlistprint = @partlist.map{|entry| {part: entry.item_eager_all, part_number: entry.part_number, amount: entry.amount}}
-					pdf = PartPdf.new(partlistprint).header(t(:partlist, name: @partlist.first.part.part_group.title)).table
-					send_data pdf.render, filename: "#{I18n.transliterate(t(:partlist, name: @partlist.first.part.part_group.title))}.pdf", type: "application/pdf"
+					pdf = PartPdf.new(partlistprint).header(t(:partlist, name: @partlist.first.part.base_title)).table
+					send_data pdf.render, filename: "#{I18n.transliterate(t(:partlist, name: @partlist.first.part.base_title))}.pdf", type: "application/pdf"
 				end
 			end
 		end
@@ -237,32 +237,15 @@ class PartsController < ApplicationController
 
 	def updatemovegroup
 		@part = Part.find(params[:part_id])
-		part_group = @part.part_group
-
-		update_param = params.require(:part).permit(:part_group_id)
-		if update_param["part_group_id"] == "0"
-			@part_group = @part.part_group.dup
-			@part_group.title += "(1)"
-			if !@part_group.save
-				flash[:danger] = t('flash.error')
-				render :editmovegroup, status: :unprocessable_entity
-				return
-			end
-			update_param["part_group_id"] = @part_group.id
-		end
-
-		if @part.update(update_param)
-			if part_group.variants.count == 0
-				part_group.destroy
-			end
-			@part.create_snapshot!(user: @user)
-			flash[:success] = t('flash.update', name: @part.title)
-			redirect_to @part
-		else
-			flash[:danger] = t('flash.error')
-			flash[:danger] = @part.errors.messages[:part_group].to_sentence if @part.errors.messages.has_key? :part_group
-			render :editmovegroup, status: :unprocessable_entity
-		end
+		move = params.require(:part).permit(:part_group_id, :copy_remarks)
+		PartGroupMove.call(@part, target_id: move.require(:part_group_id),
+			copy_remarks: move[:copy_remarks] == "1", user: @user)
+		flash[:success] = t('flash.update', name: @part.title)
+		redirect_to @part
+	rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotDestroyed => error
+		flash.now[:danger] = error.record.errors.full_messages.to_sentence.presence || t('flash.error')
+		@part.reload
+		render :editmovegroup, status: :unprocessable_entity
 	end
 
 	def destroy
@@ -305,9 +288,11 @@ class PartsController < ApplicationController
 
 		def part_params
 			permit_group = [:id, :title, :weight, :remarks, :category_id, :length, :width, :height]
-			permit = [:year, :color1, :color2, :color3, :language, :remarks, :image, :bio, :model_count, :price, :price_currency, :base_price, hist_numbers_attributes: [:id, :number, :year, :_destroy], prod_periods_attributes: [:id, :from, :until, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id], part_group_attributes: permit_group]
+			permit = [:alternative_title, :year, :color1, :color2, :color3, :language, :remarks, :image, :bio, :model_count, :price, :price_currency, :base_price, hist_numbers_attributes: [:id, :number, :year, :_destroy], prod_periods_attributes: [:id, :from, :until, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id], part_group_attributes: permit_group]
 			params.require(:part).permit(permit)
 		end
+
+		TITLE_MATCH = "lower(part_groups.title) LIKE :term OR lower(coalesce(parts.alternative_title, '')) LIKE :term".freeze
 
 		def get_parts
 			i18nColorsToKey = Part::COLORS.map {|col| [I18n.t(col, scope: "colors").downcase, Part::COLORS.index(col)]}.to_h
@@ -320,7 +305,7 @@ class PartsController < ApplicationController
 					wildcardvalue = "%" + wildcardvalue + "%" if !wildcardvalue.include? "%" # only do contains if this is not a wildcard search
 					case key
 					when "part_group.title"
-						parts = parts.where("lower(part_groups.title) LIKE ?", "#{wildcardvalue}")
+						parts = parts.where(TITLE_MATCH, term: wildcardvalue)
 					when "current_number"
 						parts = parts.where("lower(current_number) LIKE ?", "#{wildcardvalue}")
 					when "remarks"
@@ -350,7 +335,7 @@ class PartsController < ApplicationController
 						searchCond = Part.where("0=1")
 						searchCond = searchCond.or(Part.where('lower(current_number) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'current_number'
 						searchCond = searchCond.or(Part.where('lower(part_hist_numbers.number) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'hist_numbers'
-						searchCond = searchCond.or(Part.where('lower(part_groups.title) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.title'
+						searchCond = searchCond.or(Part.where(TITLE_MATCH, term: "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.title'
 						searchCond = searchCond.or(Part.where('lower(parts.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'remarks'
 						searchCond = searchCond.or(Part.where('lower(part_groups.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.remarks'
 						searchCond = searchCond.or(Part.where('lower(categories.title) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.category.title'
@@ -363,7 +348,7 @@ class PartsController < ApplicationController
 						searchCond = Part.where("1=1")
 						searchCond = searchCond.and(Part.where.not('lower(current_number) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'current_number'
 						searchCond = searchCond.and(Part.where.not('lower(part_hist_numbers.number) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'hist_numbers'
-						searchCond = searchCond.and(Part.where.not('lower(part_groups.title) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.title'
+						searchCond = searchCond.and(Part.where.not(TITLE_MATCH, term: "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.title'
 						searchCond = searchCond.and(Part.where.not('lower(parts.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'remarks'
 						searchCond = searchCond.and(Part.where.not('lower(part_groups.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.remarks'
 						searchCond = searchCond.and(Part.where.not('lower(categories.title) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.category.title'

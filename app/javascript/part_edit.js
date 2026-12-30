@@ -15,7 +15,7 @@ const partlistPartsTemplate = (repo) => {
 	);
 	$container.find(".select2-result-repository__title").text(formatHistNumbers(repo.hist_numbers));
 	const color = repo.color1 ? i18n.t(repo.color1, {scope: "colors"}) : '';
-	$container.find(".select2-result-repository__description").text(repo.part_group.title + ' ' + color);
+	$container.find(".select2-result-repository__description").text((repo.base_title ?? repo.part_group.title) + ' ' + color);
 	$container.find(".select2-result-repository__cat").append(repo.part_group.category.title);
 	$container.find(".select2-result-repository__statistics").append(repo.remarks);
 	return $container;

@@ -62,7 +62,7 @@ class PartPdf
 				end
 				bounding_box([bounds.width/9 * 4, bounds.top], width: bounds.width/9 * 5, height: bounds.height) do
 					bounding_box([margin, bounds.top - margin], width: bounds.width - 2*margin, height: bounds.height - 2*margin) do
-						text entry[:part].part_group.title, valign: :top
+						text entry[:part].base_title, valign: :top
 						text entry[:comment], valign: :bottom
 					end
 					stroke_bounds

@@ -36,6 +36,10 @@ de:
     noparts: 'Keine Einzelteile'
     remarks: "Beschreibung"
   part:
+    alternative_title: "Individueller Artikelname"
+    alternative_title_hint: "Leer lassen, um den Gruppennamen zu verwenden."
+    copy_remarks: "Bisherige Gruppenbeschreibung an die Artikelbeschreibung anhängen"
+    move_warning: "Beim Wechsel in eine andere Gruppe wird die bisherige Gruppe gelöscht. Ohne Übernahme geht ihre Beschreibung verloren."
     one: 'Einzelteil'
     other: 'Einzelteile'
     title: "Name"
@@ -63,7 +67,7 @@ de:
     variants_of: "Varianten %{name}"
     contained: "Enthalten in"
     part_list: "Stückliste"
-    remarks: "Beschreibung"
+    remarks: "Artikelbeschreibung"
     year: "Erscheinungsjahr"
     search:
       title: "Teilesuche"
@@ -87,7 +91,7 @@ de:
     true: 'Ja'
     false: 'Nein'
   part_group:
-    remarks: "Beschreibung (alle Varianten)"
+    remarks: "Gruppenbeschreibung"
   part_list:
     total_amount: "Anzahl unterschiedlicher Teile:"
     total_size: "Gesamtzahl Teile:"
