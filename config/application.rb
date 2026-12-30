@@ -1,4 +1,5 @@
 require_relative "boot"
+require_relative "ftdb_auth"
 
 require "rails/all"
 
@@ -28,6 +29,11 @@ module Ftdb
     config.i18n.fallbacks = [:de]
 
     # compress json
+    if FtdbAuth.local?
+      config.session_store :cookie_store, key: "_ftdb_local", httponly: true,
+        secure: Rails.env.production?, same_site: :lax, expire_after: 12.hours
+    end
+    config.middleware.use FtdbAuth::Gate
     config.middleware.use Rack::Deflater
   end
 end

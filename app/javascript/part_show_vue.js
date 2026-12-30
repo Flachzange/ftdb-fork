@@ -36,13 +36,13 @@ document.addEventListener('DOMContentLoaded', () => {
 				return i18n.t(scope, options);
 			},
 			mycommentChanged(event) {
-				fetch('/my_parts', {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({my_part: {part_id: event.target.dataset.id, comment: event.target.value}})}).catch(error => {
+				fetch('/my_parts', {method: 'POST', headers: {'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content, 'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({my_part: {part_id: event.target.dataset.id, comment: event.target.value}})}).then(response => { if (!response.ok) throw new Error("Save failed"); }).catch(error => {
 					alert("Failed to save!");
 				});
 			},
 			myAmountChanged(event) {
 				const articleCountsSingle = parseInt(event.target.value);
-				fetch('/my_parts', {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({my_part: {part_id: event.target.dataset.id, count: articleCountsSingle}})}).catch(error => {
+				fetch('/my_parts', {method: 'POST', headers: {'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content, 'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({my_part: {part_id: event.target.dataset.id, count: articleCountsSingle}})}).then(response => { if (!response.ok) throw new Error("Save failed"); }).catch(error => {
 					alert("Failed to save!");
 				});
 				this.updateTotalArticleCounts(articleCountsSingle);

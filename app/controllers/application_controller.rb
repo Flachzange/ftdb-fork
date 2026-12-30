@@ -1,10 +1,10 @@
 class ApplicationController < ActionController::Base
 	include ApplicationHelper
-	protect_from_forgery unless: -> { request.format.json? }
+	protect_from_forgery with: :exception, unless: -> { !FtdbAuth.local? && request.format.json? }
 
 	before_action do
 		@user = get_user
-		if @user&.group == :admin
+		if !FtdbAuth.local? && @user&.group == :admin
 			Rack::MiniProfiler.authorize_request
 		end
 		I18n.locale = request.env['HTTP_ACCEPT_LANGUAGE']&.scan(/^[a-z]{2}/)&.map{|l| l.to_sym}&.filter{|l| I18n.available_locales.include? l}&.first.presence || I18n.default_locale

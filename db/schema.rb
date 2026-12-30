@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_30_080000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_30_120000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -195,6 +195,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_30_080000) do
   end
 
   create_table "users", force: :cascade do |t|
+    t.string "auth_provider", default: "oauth", null: false
+    t.string "email"
+    t.string "password_digest"
+    t.boolean "disabled", default: false, null: false
+    t.integer "session_version", default: 0, null: false
+    t.datetime "last_login_at"
+    t.index ["username"], name: "unique_local_username", unique: true, where: "auth_provider = 'local'"
     t.string "username"
     t.integer "group"
     t.datetime "created_at", null: false

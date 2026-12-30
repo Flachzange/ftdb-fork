@@ -17,31 +17,9 @@ module ApplicationHelper
 		@user&.group == :editor || @user&.group == :admin
 	end
 
-	def map_group(jwt_payload)
-		roles = jwt_payload.dig("resource_access", "ftdb4", "roles")
-		return :admin if roles&.include? "admin"
-		return :editor if roles&.include? "editor"
-		return :user
-	end
-
-	def get_user
-		if !request.headers["HTTP_AUTHORIZATION"].blank?
-			token = request.headers["HTTP_AUTHORIZATION"].split(" ")[1]
-			jwt_public_key = Rails.application.config.respond_to?(:jwt_public_key) ? Rails.configuration.jwt_public_key : nil
-			decoded_token = JWT.decode(token, jwt_public_key, !Rails.env.development?, { algorithm: 'RS256' })
-			payload = decoded_token[0]
-			group = map_group(payload)
-			user = User.create_with(group: group).find_or_create_by(username: payload["preferred_username"])
-			if user.group != group
-				user.group=group
-				user.save
-			end
-			return user
-		end
-	rescue JWT::ExpiredSignature
-		logger.error("JWT Signature expired");
-		return nil
-	end
+  def get_user
+    request.env.fetch("ftdb.user") { FtdbAuth.provider.current(request) }
+  end
 
 	def signed_in_editor?
 		if !edit_allowed?

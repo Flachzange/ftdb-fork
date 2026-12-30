@@ -1,0 +1,22 @@
+<main class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h1 class="h3">Benutzerverwaltung</h1>
+    <%= link_to "Konto anlegen", new_admin_user_path, class: "btn btn-primary" %>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Benutzername</th><th>E-Mail</th><th>Rolle</th><th>Status</th><th>Letzte Anmeldung (UTC)</th><th></th></tr></thead>
+      <tbody>
+        <% @accounts.each do |account| %>
+          <tr>
+            <td><%= account.username %></td><td><%= account.email %></td>
+            <td><%= { user: "Benutzer", editor: "Redakteur", admin: "Administrator" }[account.group] %></td>
+            <td><%= account.disabled? ? "Gesperrt" : "Aktiv" %></td>
+            <td><%= account.last_login_at&.utc&.strftime("%d.%m.%Y %H:%M") || "Noch nie" %></td>
+            <td><%= link_to "Bearbeiten", edit_admin_user_path(account) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</main>

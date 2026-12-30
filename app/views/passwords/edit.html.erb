@@ -1,0 +1,11 @@
+<main class="container py-4" style="max-width: 32rem">
+  <h1 class="h3">Passwort ändern</h1>
+  <p>Mindestens 15 Zeichen, höchstens 72 Bytes. Danach bitte auf allen Geräten neu anmelden.</p>
+  <%= form_with url: password_path, method: :patch, local: true do |f| %>
+    <% { current_password: "Aktuelles Passwort", password: "Neues Passwort", password_confirmation: "Neues Passwort wiederholen" }.each do |field, label| %>
+      <%= f.label field, label, class: "form-label" %>
+      <%= f.password_field field, required: true, autocomplete: field == :current_password ? "current-password" : "new-password", class: "form-control mb-3" %>
+    <% end %>
+    <%= f.submit "Passwort ändern", class: "btn btn-primary" %>
+  <% end %>
+</main>
