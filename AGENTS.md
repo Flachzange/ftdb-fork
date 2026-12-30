@@ -15,7 +15,7 @@ Rails 8 app for ft-datenbank.de (Fischertechnik parts database): server-rendered
   - `bin/ci` = setup + `bin/bundler-audit` + `rails test` + seed replant; note its `bin/importmap audit` step is stale (no importmap in this app)
 - Swagger: `RAILS_ENV=test rails rswag` regenerates `swagger/v1/` from `spec/requests/api/`
 - Data: `rake db:importsfpartscsv` (needs `IMPORT_ROOT` env pointing at an SFParts CSV dir), `rake db:importftdb`, `rake db:fixtures:dump` / `db:fixtures:load`
-- Ruby: use ≥3.2 (CI: 3.3; Rails 8.1). `.ruby-version` (3.1.2) is stale. Yarn 4 (berry) — use `yarn`, not npm
+- Ruby: use 3.4 (Docker and CI, Rails 8.1). Yarn 4 (berry) — use `yarn`, not npm
 
 ## Domain model
 

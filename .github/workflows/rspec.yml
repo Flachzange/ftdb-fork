@@ -19,7 +19,7 @@ jobs:
           persist-credentials: false
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.3'
+          ruby-version: '3.4'
           bundler: 2.6.7
       - name: Install system libraries
         run: |
@@ -38,6 +38,8 @@ jobs:
           bundle exec rails db:test:prepare
       - name: Run RSpec
         run: xvfb-run -a bundle exec rspec
+      - name: Run Rails tests
+        run: bundle exec rails test
       - name: Verify the committed OpenAPI contract
         run: |
           bundle exec rake rswag:specs:swaggerize
