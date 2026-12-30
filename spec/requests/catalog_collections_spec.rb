@@ -11,6 +11,14 @@ RSpec.describe 'Catalog collections', type: :request do
     expect(response.parsed_body).to eq('content' => [], 'totalElements' => 0)
   end
 
+  it 'returns an empty result for a search without matches' do
+    category = Category.create!(title: 'Components')
+    Part.create!(part_group: PartGroup.create!(title: 'Block', category: category))
+    get '/parts.json', params: { searchtext: 'nomatchingpart' }
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to eq('content' => [], 'totalElements' => 0)
+  end
+
   %w[partlist contained attachments].each do |collection|
     it "distinguishes an empty #{collection} from an unknown part" do
       category = Category.create!(title: 'Components')
