@@ -1,6 +1,7 @@
 {
   "name": "ftdb",
   "private": true,
+  "packageManager": "yarn@4.1.0",
   "dependencies": {
     "@hotwired/stimulus": "^3.2.2",
     "@popperjs/core": "^2.11.8",
