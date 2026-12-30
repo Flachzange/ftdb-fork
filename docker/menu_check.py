@@ -1,4 +1,4 @@
-"""Click the navbar in the rendered CI pages using the published build assets."""
+"""Exercise the navbar and inventory comment autocomplete using built assets."""
 import subprocess
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -9,6 +9,29 @@ from urllib.request import urlopen
 CHECK = b"""
 <script>
 window.addEventListener('load', () => {
+  if (location.pathname === '/article') {
+    const field = document.querySelector('#mycomment');
+    const result = document.body.dataset;
+    result.suggestion = 'initialization';
+    if (!field || !window.jQuery?.fn.autocomplete) return;
+    const input = window.jQuery(field);
+    if (!input.autocomplete('instance')) return;
+    result.suggestion = 'search';
+    field.focus();
+    field.value = 'private';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    setTimeout(() => {
+      const menu = input.autocomplete('widget')[0];
+      const items = menu.querySelectorAll('.ui-menu-item');
+      if (!menu.getClientRects().length || items.length !== 1 ||
+          items[0].textContent.trim() !== 'owner-private') return;
+      result.suggestion = 'selection';
+      items[0].click();
+      if (field.value === 'owner-private' && !menu.getClientRects().length)
+        result.suggestion = 'passed';
+    }, 750);
+    return;
+  }
   const button = document.querySelector('#header .dropdown-toggle');
   const menu = button.parentElement.querySelector('.dropdown-menu');
   for (const open of [true, false, true]) {
@@ -22,7 +45,7 @@ window.addEventListener('load', () => {
 </script>
 """
 pages = {"/" + name: Path("storage/menu-" + name + ".html").read_bytes()
-         for name in ("new", "list", "catalog")}
+         for name in ("new", "list", "catalog", "article")}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -51,9 +74,16 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
         with TemporaryDirectory() as profile:
             dom = subprocess.check_output([
                 "google-chrome", "--headless", "--disable-gpu", "--window-size=1600,1000",
-                "--user-data-dir=" + profile, "--dump-dom",
+                "--user-data-dir=" + profile, "--dump-dom", "--virtual-time-budget=1500",
                 "http://127.0.0.1:" + str(server.server_port) + path
             ], timeout=45)
+            if path == "/article":
+                if b'data-suggestion="passed"' not in dom:
+                    stage = next((s for s in ("initialization", "search", "selection")
+                                  if f'data-suggestion="{s}"'.encode() in dom), "page load")
+                    raise RuntimeError("Inventory autocomplete failed during " + stage)
+                print("Inventory autocomplete and private suggestion selection OK")
+                continue
             if b'data-menu-check="passed"' not in dom:
                 raise RuntimeError("Menu toggle failed on " + path)
             print("Navbar open/close/reopen OK", path)

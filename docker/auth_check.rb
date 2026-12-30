@@ -115,6 +115,9 @@ User.transaction do
   admin.my_parts.create!(part_id: 19160, count: 7, comment: "owner-private")
   check(guest, :post, "/my_parts", 200, as: :json, headers: headers,
     params: { my_part: { part_id: 19160, count: 2, user_id: admin.id, comment: "reader-private" } })
+  if ENV["FTDB_MENU_CHECK"] == "1"
+    Rails.root.join("storage/menu-article.html").write(check(owner, :get, "/parts/19161", 200).body)
+  end
   raise unless admin.my_parts.find_by!(part_id: 19160).count == 7
   raise unless reader.my_parts.find_by!(part_id: 19160).count == 2
   count = MyPart.count
