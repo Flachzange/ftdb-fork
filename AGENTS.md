@@ -27,9 +27,31 @@ Rails 8 app for ft-datenbank.de (Fischertechnik parts database): server-rendered
 ## Conventions & quirks
 
 - i18n: locale negotiated per request from `Accept-Language` header (app/controllers/application_controller.rb:10); `de` is the real translation file, `en` is a stub; user-facing strings go through `t()` keys in `config/locales/de.yml` (interpolation style: `"%{name} ..."`)
-- Auth: JWT RS256 from the `Authorization` header, decoded in `get_user` (app/helpers/application_helper.rb)
+- Upstream authentication uses an RS256 JWT from the `Authorization` header. Start at `get_user` in `app/helpers/application_helper.rb`. On branches with modular authentication, follow the selected provider in `config/ftdb_auth.rb`.
 - Legacy compatibility routes exist (`details.php`, `ArticleVariant.aspx`, `ft-article/:id`, `categories.php`, `binary/:id`, ... — config/routes.rb); `categories#showsfpartsid` renders the same views as `show`
 - `app/views/categories/show.svg.erb` renders a standalone SVG Gantt timeline at `/categories/:id.svg` (view-only logic, no controller ivars beyond `@category`)
 - PDF export via Prawn (app/pdf/part_pdf.rb); prices via money-rails
 - Model files carry auto-generated schema comments (annotate gem) — keep them in sync when adding columns
 - Databases: SQLite for dev/test (`db/development.sqlite3`, `db/test.sqlite3`), Postgres in production only
+
+## Flachzange/ftdb-fork
+
+### Branches and contributions
+
+- Obtain explicit user approval before changing GitHub repositories. Keep writes within the approved scope. A feature implementation does not imply approval to merge, deploy or submit an upstream request.
+- Keep the upstream tracking branch free of fork-specific changes. Verify the current upstream project and target branch before preparing a contribution.
+- Use `testing` for integration and `feature/<topic>` for isolated development. Keep independent changes in separate commits. Keep security fixes separate and report sensitive findings privately to the maintainers.
+- For an upstream PR or MR, start `upstream/<topic>` at the current upstream target. Apply only relevant changes and tests. Review the complete diff against that target for unrelated migrations, import tooling, deployment files and fork-only instructions.
+
+### Compatibility
+
+- Preserve upstream behavior for installations without fork-specific settings. Keep optional features modular. Document configuration, defaults, upgrade steps and rollback constraints.
+- Keep deployment settings in environment variables or deployment files. Avoid hard-coded source hosts, NAS mount paths and secrets in application code. Catalog requests require an explicit `FTDB_SOURCE_URL`. Preserve the source binding of existing catalogs.
+- Prefer additive, backward-compatible migrations. Preserve user identities, inventories, local edits, snapshots and import checkpoints. Separate destructive steps from routine startup and document their impact.
+- Keep identity providers separate from shared server-side role and ownership checks. Preserve the existing OAuth/JWT integration. Never silently fall back to another provider or link accounts by matching usernames.
+
+### Verification
+
+- Run tests appropriate to the change. Verify upstream defaults and affected optional modes. For authentication changes, cover anonymous access, roles, ownership, session revocation and direct file access across HTML and API routes.
+- Use isolated databases and synthetic fixtures for import and migration tests. Check both new installations and upgrades where relevant. Keep catalog synchronization and history imports explicit and independent of application startup.
+- Distinguish tested behavior from assumptions. Record any missing coverage, deployment dependencies and remaining compatibility risks before merging.
