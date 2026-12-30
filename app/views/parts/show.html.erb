@@ -224,6 +224,7 @@
 							</ul>
 						</div>
 					</div>
+                    <%= render "catalog_history", part: @part unless @snapshot %>
 					<% if @user&.group == :admin %>
 						<h2 class="accordion-header" id="headingContained">
 							<% if params[:accordion] == "history" %>

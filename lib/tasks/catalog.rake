@@ -70,6 +70,7 @@ namespace :catalog do
     baselines = ActiveSnapshot::Snapshot.where(item_type: "Part", item_id: CatalogImportItem.select(:id),
                                                identifier: CatalogImportItem::BASELINE).count
     puts "Initial snapshots: #{baselines}/#{total}"
+    puts "Archived source revisions: #{CatalogRevision.count}"
     puts "Part list entries: #{PartListEntry.count}, attachments: #{Attachment.count}"
     puts "Missing upstream: #{CatalogSyncState.where.not(missing_since: nil).count}"
   end
@@ -79,5 +80,19 @@ namespace :catalog do
     id = Integer(ENV.fetch("PART_ID"), 10)
     abort "Invalid PART_ID" unless id.positive?
     catalog_run("attachments") { CatalogImport.new.attachments!(id) }
+  end
+end
+
+namespace :catalog do
+  desc "Archive public historical articles and parts lists by source index"
+  task history: :environment do
+    catalog_run("history", confirm: true) do
+      entries = if ENV.key?("PART_ID") || ENV.key?("HIST_IDX")
+        [{ "part_id" => Integer(ENV.fetch("PART_ID"), 10), "idx" => Integer(ENV.fetch("HIST_IDX"), 10) }]
+      else
+        JSON.parse(Rails.root.join("storage/catalog-history.json").read)
+      end
+      CatalogHistory.new.run!(entries)
+    end
   end
 end

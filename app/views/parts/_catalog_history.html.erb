@@ -1,0 +1,27 @@
+<% revisions = CatalogRevision.where(part_id: part.id).order(source_index: :desc) %>
+<% if revisions.any? %>
+  <section class="mt-3" v-pre>
+    <h3>Importierte Historie · ft-datenbank.de</h3>
+    <% revisions.each do |revision| %>
+      <% article = revision.article %>
+      <details class="mb-2">
+        <summary>
+          #<%= revision.source_index %> · <%= article.dig("part_group", "title") %> · <%= article["current_number"] %>
+          <% if revision.effective_at %> · <%= revision.effective_at.utc.iso8601 %><% end %>
+        </summary>
+        <p><%= article["remarks"] %></p>
+        <p><%= article.dig("part_group", "remarks") %></p>
+        <table class="table table-sm">
+          <caption>Stückliste · <%= revision.components.size %> Positionen</caption>
+          <thead><tr><th>Menge</th><th>Nummer</th><th>Teile-ID</th></tr></thead>
+          <tbody>
+            <% revision.components.each do |item| %>
+              <tr><td><%= item["amount"] %></td><td><%= item["part_number"] %></td><td><%= item["id"] %></td></tr>
+            <% end %>
+          </tbody>
+        </table>
+        <details><summary>Artikeldaten (JSON)</summary><pre><%= JSON.pretty_generate(article) %></pre></details>
+      </details>
+    <% end %>
+  </section>
+<% end %>
