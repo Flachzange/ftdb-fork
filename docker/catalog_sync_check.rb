@@ -1,5 +1,6 @@
 # Runs after the synthetic initial import. Everything here rolls back.
 raise "CI only" unless ENV["FTDB_CATALOG_CI"] == "1"
+ENV["FTDB_SOURCE_URL"] = "http://127.0.0.1:3000"
 class SyncFixture < CatalogSync
   attr_reader :requests, :data
 
@@ -88,9 +89,8 @@ class HistoryFixture < CatalogHistory
   end
   def fetch(path)
     @paths << path
-    response = Net::HTTP.get_response(URI("http://127.0.0.1:3000#{path}"))
-    response.value
-    JSON.parse(response.body)
+    raise unless CatalogSource.url == "http://127.0.0.1:3000"
+    request_json(path)
   end
 end
 

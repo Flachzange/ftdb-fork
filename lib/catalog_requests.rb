@@ -5,6 +5,7 @@ module CatalogRequests
   private
 
   def with_import_lock
+    CatalogSource.check!
     Part.connection_pool.with_connection do |db|
       raise "Catalog import already running" unless db.select_value("SELECT pg_try_advisory_lock(42701, 1)")
       begin

@@ -2,6 +2,18 @@
 
 Der neue Task ist für die Erstbefüllung von PostgreSQL vorgesehen. Er wird beim Start der App nicht ausgeführt. Er ist unabhängig von der Anmeldung und erfordert keine Cookies. Der alte Task `db:importftdb` löscht Bestände und ist hierfür ungeeignet.
 
+## Quelle ausdrücklich konfigurieren
+
+`FTDB_SOURCE_URL` hat keinen Standardwert. In der TrueNAS Custom YAML unter `services.app.environment` die folgende Zeile zu den vorhandenen Einträgen hinzufügen. Die URL ist ein Beispiel und muss zur gewünschten FTDB-Instanz passen.
+
+```yaml
+FTDB_SOURCE_URL: "https://ft-datenbank.de"
+```
+
+Bei Verwendung der mitgelieferten Compose-Datei die Variable in der zugehörigen `.env` setzen. Nach Änderungen den App-Container neu erstellen. Die Adresse muss aus dem Container erreichbar sein. Zulässig sind HTTP und HTTPS mit optionalem Port und abschließendem Schrägstrich, z. B. `http://ftdb-test:3000`. HTTP nur in vertrauenswürdigen Netzen verwenden. Zugangsdaten, Unterpfade, Query und Fragment sind unzulässig. Die Quelle muss das gleiche FTDB-API-Format liefern.
+
+Ohne konfigurierte Quelle funktionieren die Webanwendung und `catalog:status` weiterhin. Alle Katalogabrufe einschließlich Vorschau, Medien und Historie brechen vor dem ersten Netzwerkzugriff ab. Der erste erfolgreiche Stammdaten- oder Einzelanhangimport bindet die Datenbank an die Quelle. Bei einer Abweichung die ursprüngliche Adresse wieder eintragen. Für andere Quellen getrennte Datenbanken und Storage-Verzeichnisse verwenden. Bei bestehenden Importen aus der alten Version übernimmt die Migration die damals fest vorgegebene Adresse. Eine leere oder reine Demo-Datenbank bleibt ungebunden.
+
 ## Gesamtlauf oder nur Stammdaten
 
 Alle Befehle sind für die Shell des **app**-Containers mit dem neuen Image gedacht. Der reguläre App-Start führt lediglich die Schema-Migration aus. Ein permanenter Importdienst ist nicht erforderlich. Während eines Gesamtlaufs die Sitzung offen lassen, die App nicht aktualisieren und keine Katalogdaten ändern.
@@ -48,7 +60,7 @@ cd /srv/app && FTDB_CONFIRM=initial bundle exec rake catalog:import
 
 Der Task akzeptiert nur leere Katalogtabellen oder den bekannten Demoartikel ohne weitere Bestände. Er prüft dies vor dem Download und unter einer Tabellensperre erneut. Die Demo wird innerhalb der Transaktion ersetzt. Bei einem Fehler bleiben vorhandene Daten erhalten. Ein erneuter Import in einen befüllten Bestand wird abgelehnt.
 
-Zwei HTTPS-Abrufe holen Kategorien und Artikel. Original-IDs für Kategorien, Gruppen und Varianten, historische Nummern, Produktionszeiträume, Preise und Hauptbildlinks werden übernommen. Gleiche Artikelnummern sind zulässig. Keine Binärdateien, Stücklisten, Benutzer, persönlichen Bestände oder früheren Bearbeitungsstände. Leere Stücklisten bedeuten daher noch keine Aussage über den tatsächlichen Lieferumfang.
+Zwei API-Abrufe holen Kategorien und Artikel. Original-IDs für Kategorien, Gruppen und Varianten, historische Nummern, Produktionszeiträume, Preise und Hauptbildlinks werden übernommen. Gleiche Artikelnummern sind zulässig. Keine Binärdateien, Stücklisten, Benutzer, persönlichen Bestände oder früheren Bearbeitungsstände. Leere Stücklisten bedeuten daher noch keine Aussage über den tatsächlichen Lieferumfang.
 
 ## Weitere Anhänge eines Artikels
 
@@ -92,7 +104,7 @@ cd /srv/app && FTDB_CONFIRM=media bundle exec rake catalog:media
 
 ### Grenzen und Fehlerbehandlung
 
-- Ausschließlich HTTPS auf `ft-datenbank.de` über Port 443, auch bei Weiterleitungen. Andere Ziele bleiben Links. Es werden keine Cookies verwendet.
+- Nur die konfigurierte Quelle mit gleichem Protokoll, Host und Port, auch bei Weiterleitungen. Andere Ziele bleiben Links. Es werden keine Cookies verwendet.
 - Dateityperkennung anhand des Inhalts für JPEG, PNG, GIF, WebP, TIFF, BMP, AVIF, PDF, ZIP, MP4, FLV und AVI. Nicht erkannte Dateien, fremde Ziele und HTTP 404/410 werden gemeldet. Der Lauf verarbeitet die weiteren Dateien und meldet anschließend einen Fehler, wenn Medien fehlen.
 - Pro Quelle wird eine bereits gespeicherte Datei wiederverwendet. Bei verschiedenen URLs erkennt der Import identische Inhalte nach dem Download per SHA-256. Ein erneuter Lauf ersetzt keine bestehenden lokalen Dateien. Verlorene importierte Dateien werden nur bei identischem Inhalt wiederhergestellt.
 - Downloads laufen nacheinander. Es gibt weder eine Bandbreitenbegrenzung noch eine feste Pause zwischen Dateien. Nur bei Fehlern gelten die Wiederholungs- und Wartezeiten. Die Platzprüfung berücksichtigt die temporäre Datei und die Kopie in Active Storage. Standardreserve 1024 MiB (`FTDB_FREE_MIB`). Die Variable erwartet einen positiven ganzzahligen Wert.

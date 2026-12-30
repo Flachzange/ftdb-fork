@@ -8,10 +8,9 @@ export IMPORT_ROOT=/home/Downloads/ftdb/import/SFParts-2024-05-10a
 rake db:importsfpartscsv
 ```
 
-## Import from ft-datenbank.de
-```sh
-rake db:importftdb
-```
+## Catalog import
+
+Set `FTDB_SOURCE_URL` explicitly before running any remote catalog task. See the [catalog import guide](docs/catalog-import.md). The legacy `db:importftdb` task is destructive and separate from the catalog importer.
 
 ## Helpful commands
 * Dump database to fixtures: `rake db:fixtures:dump`

@@ -1,6 +1,7 @@
 namespace :catalog do
   def catalog_run(name, confirm: false)
     abort "Set FTDB_CONFIRM=#{name} to continue" if confirm && ENV["FTDB_CONFIRM"] != name
+    CatalogSource.check!
     media = ENV.fetch("FTDB_MEDIA", "links")
     abort "Invalid FTDB_MEDIA" unless %w[links local missing].include?(media)
     CatalogProgress.run(name) { yield media }
@@ -63,6 +64,7 @@ namespace :catalog do
 
   desc "Show local import progress without network access"
   task status: :environment do
+    puts "Catalog source: #{CatalogSource.where(id: 1).pick(:origin) || 'unbound'}"
     puts CatalogProgress::STATUS.read if CatalogProgress::STATUS.file?
     CatalogMedia.status
     total = CatalogImportItem.count

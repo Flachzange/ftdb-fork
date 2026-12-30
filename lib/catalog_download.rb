@@ -34,9 +34,9 @@ class CatalogDownload
   private
 
   def check_origin!(uri)
-    return if uri.is_a?(URI::HTTPS) && uri.host == "ft-datenbank.de" && uri.port == 443 && !uri.userinfo
+    return if CatalogSource.matches?(uri)
 
-    raise Unavailable, "External or insecure media origin"
+    raise Unavailable, "Media outside configured FTDB source"
   end
 
   def transfer(uri, path, validator)
@@ -74,7 +74,7 @@ class CatalogDownload
   end
 
   def request(uri, headers, &block)
-    Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 10, read_timeout: 90) do |http|
+    Net::HTTP.start(uri.hostname, uri.port, use_ssl: uri.is_a?(URI::HTTPS), open_timeout: 10, read_timeout: 90) do |http|
       http.max_retries = 0
       http.request(Net::HTTP::Get.new(uri.request_uri, headers), &block)
     end

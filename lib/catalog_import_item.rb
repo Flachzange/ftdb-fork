@@ -13,7 +13,7 @@ class CatalogImportItem < ApplicationRecord
       identifier: BASELINE,
       metadata: {
         "origin" => "local_initial_import",
-        "source" => CatalogImport::ORIGIN,
+        "source" => CatalogSource.url,
         "part_id" => id,
         "part_group_id" => part_group_id,
         "source_info" => source_info

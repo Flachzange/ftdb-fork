@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_30_073000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_30_080000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -65,6 +65,10 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_30_073000) do
     t.json "components", null: false
     t.datetime "created_at", null: false
     t.index ["part_id", "source_index"], name: "index_catalog_revisions_on_part_id_and_source_index", unique: true
+  end
+
+  create_table "catalog_sources", force: :cascade do |t|
+    t.string "origin", null: false
   end
 
   create_table "catalog_sync_states", force: :cascade do |t|

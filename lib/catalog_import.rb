@@ -7,10 +7,10 @@ require "bigdecimal/util"
 # Initial catalog only. Never synchronize over user edits or inventory.
 class CatalogImport
   include CatalogRequests
-  ORIGIN = "https://ft-datenbank.de"
   TABLES = [Category, PartGroup, Part, PartHistNumber, ProdPeriod, Attachment, PartListEntry, MyPart].freeze
 
   def import!
+    CatalogSource.check!
     check_target!
     CatalogProgress.current&.phase("catalog", 2)
     rows = download_index
@@ -34,6 +34,7 @@ class CatalogImport
       if check_target! == :demo
         [PartHistNumber, Part, PartGroup, Category].each(&:delete_all)
       end
+      CatalogSource.bind!
       insert_categories(rows.fetch(Category))
       CatalogSyncState.seed!(rows)
       [PartGroup, Part, PartHistNumber, ProdPeriod, CatalogImportItem].each do |model|
@@ -54,12 +55,14 @@ class CatalogImport
 
   # Explicit single-article opt-in. Never download binaries or remove existing links.
   def attachments!(id)
+    CatalogSource.check!
     part = Part.find(id)
     remote = fetch("/parts/#{id}.json")
     check_identity!(part, remote)
     links = fetch("/parts/#{id}/attachments.json")
     raise "Invalid attachments" unless links.is_a?(Array)
     part.with_lock do
+      CatalogSource.bind!
       check_identity!(part, remote)
       add_links(part, links)
     end
@@ -167,8 +170,8 @@ class CatalogImport
   end
 
   def request_json(path)
-    uri = URI(ORIGIN + path)
-    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 10, read_timeout: 120) do |http|
+    uri = URI(CatalogSource.url + path)
+    response = Net::HTTP.start(uri.hostname, uri.port, use_ssl: uri.is_a?(URI::HTTPS), open_timeout: 10, read_timeout: 120) do |http|
       http.max_retries = 0
       http.get(uri.request_uri, "Accept" => "application/json")
     end
@@ -178,7 +181,7 @@ class CatalogImport
 
   def absolute_link(path)
     raise "Missing link" unless path.is_a?(String) && path.present?
-    url = path.start_with?("/") && !path.start_with?("//") ? ORIGIN + path : path
+    url = path.start_with?("/") && !path.start_with?("//") ? CatalogSource.url + path : path
     uri = URI.parse(url)
     raise "Unsupported link" unless uri.is_a?(URI::HTTP) && uri.host.present? && !uri.userinfo
     url
@@ -251,6 +254,7 @@ class CatalogImport
       rows[CatalogImportItem] << {
         id: id, part_group_id: gid, current_number: p.fetch("current_number"), sfpartsid: p["sfpartsid"],
         source_info: {
+          "source" => CatalogSource.url,
           "changedate" => p["changedate"],
           "category" => category.slice("id", "created_at", "updated_at")
         }

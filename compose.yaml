@@ -21,6 +21,7 @@ services:
         condition: service_healthy
     restart: unless-stopped
     environment:
+      FTDB_SOURCE_URL: ${FTDB_SOURCE_URL-}
       DATABASE_HOST: db
       DATABASE_PORT: "5432"
       DATABASE_NAME: ftdb

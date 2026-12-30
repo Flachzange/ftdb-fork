@@ -33,6 +33,17 @@ rescue RuntimeError => e
   raise unless e.message.include?(message)
 end
 
+ENV.delete("FTDB_SOURCE_URL")
+expect_failure("FTDB_SOURCE_URL fehlt") { FixtureCatalog.new.import! }
+%w[ftp://example.org https://example.org/path http://user:pw@example.org https://example.org?q=1 http://example.org:70000].each do |bad|
+  ENV["FTDB_SOURCE_URL"] = bad
+  expect_failure("FTDB_SOURCE_URL") { CatalogSource.check! }
+end
+ENV["FTDB_SOURCE_URL"] = "https://SOURCE.invalid:443/"
+raise unless CatalogSource.url == "https://source.invalid"
+ENV["FTDB_SOURCE_URL"] = "http://127.0.0.1:3000/"
+raise unless CatalogSource.url == "http://127.0.0.1:3000"
+raise if CatalogSource.matches?(URI("http://127.0.0.1:3001/x")) || CatalogSource.matches?(URI("https://127.0.0.1:3000/x"))
 test = FixtureCatalog.new
 test.data["/parts.json"]["totalElements"] = 3
 expect_failure("Incomplete") { test.import! }
@@ -43,11 +54,20 @@ raise unless Part.count == 1 && Part.first.current_number == "DEMO-1"
 test = FixtureCatalog.new
 test.import!
 raise unless test.requests == %w[/categories.json /parts.json]
+raise unless CatalogSource.find(1).origin == "http://127.0.0.1:3000"
+ENV["FTDB_SOURCE_URL"] = "https://other.invalid"
+expect_failure("weicht") { test.details! }
+expect_failure("weicht") { test.attachments!(19160) }
+expect_failure("weicht") { CatalogMedia.new.run! }
+expect_failure("weicht") { CatalogSync.new.compare! }
+expect_failure("weicht") { CatalogHistory.new.run!([]) }
+ENV["FTDB_SOURCE_URL"] = "http://127.0.0.1:3000"
+puts "Mandatory source, normalization, media scope and source switch protection OK"
 part = Part.find(19160)
 raise unless part.part_group.category.parent.title == "Root" && part.part_group.variants.size == 2
 raise unless part.price_cents == 123 && part.color1 == :red && part.language == :de
 raise unless part.prod_periods.first.until == 2022 && part.hist_numbers.first.number == "TEST-1"
-raise unless part.image.url == "https://ft-datenbank.de/demo.jpg"
+raise unless part.image.url == "#{CatalogSource.url}/demo.jpg"
 expect_failure("local data") { test.import! }
 remote = test.data.fetch("/parts/19160.json")
 remote["sfpartsid"] = "wrong-id"
@@ -56,7 +76,7 @@ raise if test.requests.include?("/parts/19160/attachments.json")
 remote.delete("sfpartsid")
 2.times { test.attachments!(part.id) }
 raise unless part.reload.image.title == "Foto" && part.attachments.count == 2
-raise unless part.attachments.find_by!(title: "PDF").url == "https://ft-datenbank.de/guide.pdf"
+raise unless part.attachments.find_by!(title: "PDF").url == "#{CatalogSource.url}/guide.pdf"
 raise unless Part.connection.select_value("SELECT nextval(pg_get_serial_sequence('parts','id'))") > 19161
 puts "Catalog checks OK"
 
@@ -181,7 +201,7 @@ end
 
 downloader = MediaFixture.new
 media = CatalogMedia.new(download: downloader)
-origin = CatalogImport::ORIGIN
+origin = CatalogSource.url
 copy = Attachment.create!(part: Part.find(19161), link: "#{origin}/demo.jpg", title: "Copy")
 media.run!
 raise unless downloader.paths.count("/demo.jpg") == 1 && downloader.paths.count("/guide.pdf") == 2
