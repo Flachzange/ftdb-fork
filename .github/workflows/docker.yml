@@ -1,7 +1,7 @@
 name: Standalone image
 on:
   push:
-    branches: [feature/docker-standalone, feature/catalog-import, testing]
+    branches: [feature/local-auth, feature/docker-standalone, feature/catalog-import, testing]
   workflow_dispatch:
 
 permissions:
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   image:
-    if: github.repository == 'Flachzange/ftdb-fork' && (github.ref == 'refs/heads/feature/docker-standalone' || github.ref == 'refs/heads/testing' || github.ref == 'refs/heads/feature/catalog-import')
+    if: github.repository == 'Flachzange/ftdb-fork' && (github.ref == 'refs/heads/feature/local-auth' || github.ref == 'refs/heads/feature/docker-standalone' || github.ref == 'refs/heads/testing' || github.ref == 'refs/heads/feature/catalog-import')
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
@@ -61,6 +61,13 @@ jobs:
           curl -fsSL "http://127.0.0.1:3080$image_path" -o /tmp/catalog-image.png
           file --mime-type -b /tmp/catalog-image.png | grep -Fx image/png
           curl -fsS http://127.0.0.1:3080/parts/19160/contained.json | jq -e 'length == 0'
+      - name: Check default OAuth and local guest modes
+        run: |
+          docker compose exec -T app bundle exec rails runner - < docker/provider_check.rb
+          docker compose run --rm --no-deps -T -e FTDB_AUTH_MODE=local -e FTDB_REQUIRE_LOGIN=false --entrypoint bundle app exec rails runner - < docker/provider_check.rb
+      - name: Check private local authentication and permissions
+        run: |
+          docker compose run --rm --no-deps -T -e FTDB_AUTH_MODE=local -e FTDB_REQUIRE_LOGIN=true --entrypoint bundle app exec rails runner - < docker/auth_check.rb
       - name: Show service diagnostics
         if: failure() && env.FTDB_DB_PASSWORD != ''
         run: |

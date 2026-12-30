@@ -32,15 +32,16 @@ function isCacheable(request) {
 async function networkFirst(request) {
 	try {
 		const networkResponse = await fetch(request);
-		if (networkResponse.ok) {
-			const cache = await caches.open("ftdbCache");
+		if (networkResponse.ok && networkResponse.headers.get("X-FTDB-Offline") === "public") {
+			const cache = await caches.open("ftdbPublicCache");
 			cache.put(request, networkResponse.clone());
 		}
 		return networkResponse;
 	} catch (error) {
 		let cachedResponse;
 		if (error.name === "TypeError") {
-			cachedResponse = await caches.match(request);
+			const cache = await caches.open("ftdbPublicCache");
+			cachedResponse = await cache.match(request);
 		}
 		return cachedResponse || Response.error();
 	}
@@ -51,3 +52,4 @@ self.addEventListener("fetch", (event) => {
 		event.respondWith(networkFirst(event.request));
 	}
 });
+self.addEventListener("activate", event => event.waitUntil(caches.delete("ftdbCache")));

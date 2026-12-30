@@ -1,6 +1,9 @@
 class PartsController < ApplicationController
 	before_action :signed_in_editor?,  only: [:create, :edit, :update, :destroy, :newpartgroup, :editmovegroup, :updatemovegroup]
 	before_action :signed_in_admin?,  only: [:restore]
+  before_action only: [:showhist, :partlisthist] do
+    deny_access unless history_allowed?
+  end
 
 	def index
 		respond_to do |format|
@@ -57,7 +60,7 @@ class PartsController < ApplicationController
 
 	def showhist
 		part = Part.find(params[:part_id])
-		@snapshot, @part = part.histentry(params[:idx].to_i)
+		@snapshot, @part = part.histentry(snapshot_index)
 		if @part.nil?
 			head :not_found
 		else
@@ -98,14 +101,16 @@ class PartsController < ApplicationController
 
 	def restore
 		part = Part.find(params[:part_id])
-		snapshot = part.snapshots[params[:idx].to_i]
+		snapshot = part.snapshots[snapshot_index]
+		return head :not_found unless snapshot
 		snapshot.restore!
 		redirect_to part_path(part)
 	end
 
 	def partlisthist
 		part = Part.find(params[:part_id])
-		@snapshot, @part = part.histentry(params[:idx].to_i)
+		@snapshot, @part = part.histentry(snapshot_index)
+		return head :not_found unless @part
 		@partlist = @part.part_list
 		render :action => 'partlist'
 	end
@@ -285,6 +290,12 @@ class PartsController < ApplicationController
 	end
 
 	private
+    def snapshot_index
+      raw = params[:idx].to_s
+      raise ActiveRecord::RecordNotFound unless raw.match?(/\A-?[0-9]{1,10}\z/)
+      raw.to_i
+    end
+
 		def part_params
 			permit_group = [:id, :title, :weight, :remarks, :category_id, :length, :width, :height]
 			permit = [:year, :color1, :color2, :color3, :language, :remarks, :image, :bio, :model_count, :price, :price_currency, :base_price, hist_numbers_attributes: [:id, :number, :year, :_destroy], prod_periods_attributes: [:id, :from, :until, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id], part_group_attributes: permit_group]

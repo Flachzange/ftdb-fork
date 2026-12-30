@@ -5,8 +5,18 @@ Rails.application.routes.draw do
   get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
 
-  mount Rswag::Ui::Engine => '/api-docs'
-  mount Rswag::Api::Engine => '/api-docs'
+  if FtdbAuth.local?
+    get "/login", to: "sessions#new", as: :login
+    post "/login", to: "sessions#create"
+    delete "/logout", to: "sessions#destroy", as: :logout
+    resource :password, only: [:edit, :update]
+    namespace :admin do
+      resources :users, only: [:index, :new, :create, :edit, :update]
+    end
+  else
+    mount Rswag::Ui::Engine => '/api-docs'
+    mount Rswag::Api::Engine => '/api-docs'
+  end
 
   # For details on the DSL available within this file, see https://guides.rubyonrails.org/routing.html
 
@@ -33,9 +43,8 @@ Rails.application.routes.draw do
     patch "movegroup", to: "parts#updatemovegroup"
     delete "restore/:idx", to: "parts#restore"
   end
-  resources :categories
-
-  resources :my_parts
+  resources :categories, only: [:index, :show, :edit, :update]
+  resources :my_parts, only: [:index, :create]
 
   root to: 'parts#index'
 

@@ -21,6 +21,8 @@ services:
         condition: service_healthy
     restart: unless-stopped
     environment:
+      FTDB_AUTH_MODE: "${FTDB_AUTH_MODE-oauth}"
+      FTDB_REQUIRE_LOGIN:
       FTDB_REQUEST_DELAY_MS: "${FTDB_REQUEST_DELAY_MS-250}"
       FTDB_SOURCE_URL: ${FTDB_SOURCE_URL-}
       DATABASE_HOST: db
@@ -36,7 +38,7 @@ services:
     ports:
       - "${FTDB_BIND:-127.0.0.1}:${FTDB_PORT:-3080}:3000"
     healthcheck:
-      test: ["CMD", "ruby", "-rnet/http", "-e", "Net::HTTP.get_response(URI('http://127.0.0.1:3000/parts.json?size=1&page=1')).value"]
+      test: ["CMD", "ruby", "-rnet/http", "-e", "Net::HTTP.get_response(URI('http://127.0.0.1:3000/up')).value"]
       start_period: 90s
       interval: 30s
       timeout: 8s

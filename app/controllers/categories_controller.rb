@@ -1,5 +1,5 @@
 class CategoriesController < ApplicationController
-	before_action :signed_in_editor?,  only: [:update]
+	before_action :signed_in_editor?,  only: [:edit, :update]
 
 	def index
 		last = Category.order(:updated_at).last

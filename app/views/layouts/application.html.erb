@@ -55,6 +55,14 @@
 							<%= t("nav.menu") %>
 						</a>
 						<ul class="dropdown-menu">
+              <% if FtdbAuth.local? && @user %>
+                <% if @user.group == :admin %>
+                  <li><%= link_to t("local_auth.management"), admin_users_path, class: "dropdown-item" %></li>
+                <% end %>
+                <li><%= link_to t("local_auth.change"), edit_password_path, class: "dropdown-item" %></li>
+                <li><%= button_to t("local_auth.logout"), logout_path, method: :delete, class: "dropdown-item" %></li>
+                <li><hr class="dropdown-divider"></li>
+              <% end %>
 							<li>
 								<a class="dropdown-item" href="#" onclick="localStorage.clear(); window.location.reload(); return false;"><%=t(:resettable)%></a>
 							</li>
@@ -68,7 +76,7 @@
 								<%= link_to t("nav.about"), about_path, class: "dropdown-item" + (params[:controller] == "application" && params[:action] == "about" ? ' active' : '') %>
 							</li>
 							<li>
-								<a class="dropdown-item" href="/api-docs">API</a>
+								<% unless FtdbAuth.local? %><a class="dropdown-item" href="/api-docs">API</a><% end %>
 							</li>
 							<li>
 								<a class="dropdown-item" href="https://gitlab.com/Humpelstilzchen/ftdb">Software</a>
@@ -88,10 +96,10 @@
 							<%= link_to t('nav.myparts'), my_parts_path, class: "nav-link my-2" + (params[:controller] == "my_parts" ? ' active' : '')  %>
 						</div>
 					<% else %>
-						<a class="navbar-brand" href="/oauth2/sign_in" title="<%= t(:loginhelp) %>">
+						<a class="navbar-brand" href="<%= FtdbAuth.local? ? login_path : "/oauth2/sign_in" %>" title="<%= FtdbAuth.local? ? t("local_auth.login") : t(:loginhelp) %>">
 							<small>
 								<i class="bi bi-person-circle"></i>
-								<%= t(:login) %>
+								<%= FtdbAuth.local? ? t("local_auth.login") : t(:login) %>
 							</small>
 						</a>
 					<% end %>
@@ -120,8 +128,4 @@
 			<% end %>
 		</div>
 	</body>
-
-	<!--
-	jwt: <%= request.headers["HTTP_AUTHORIZATION"] %>
-	-->
 </html>

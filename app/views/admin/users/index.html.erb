@@ -1,0 +1,22 @@
+<main class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h1 class="h3"><%= t("local_auth.management") %></h1>
+    <%= link_to t("local_auth.new"), new_admin_user_path, class: "btn btn-primary" %>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th><%= t("local_auth.username") %></th><th><%= t("local_auth.email") %></th><th><%= t("local_auth.role") %></th><th><%= t("local_auth.status") %></th><th><%= t("local_auth.last_login") %></th><th></th></tr></thead>
+      <tbody>
+        <% @accounts.each do |account| %>
+          <tr>
+            <td><%= account.username %></td><td><%= account.email %></td>
+            <td><%= t(account.group, scope: :local_auth) %></td>
+            <td><%= account.disabled? ? t("local_auth.disabled") : t("local_auth.active") %></td>
+            <td><%= account.last_login_at&.utc&.strftime("%d.%m.%Y %H:%M") || t("local_auth.never") %></td>
+            <td><%= link_to t("local_auth.edit"), edit_admin_user_path(account) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</main>

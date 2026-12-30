@@ -8,6 +8,15 @@ xml.rss version: "2.0", "xmlns:atom": "http://www.w3.org/2005/Atom" do
 		xml.atom :link, href: parts_url(format: "rss"), rel: "self", type: "application/rss+xml"
 
 		@parts.each do |part|
+      unless history_allowed?
+        xml.item do
+          xml.title part.title
+          xml.link part_url(part)
+          xml.pubDate part.updated_at.rfc822
+          xml.guid part.cache_key_with_version, isPermaLink: false
+        end
+        next
+      end
 			prev = part.snapshots.where("created_at < ?", part.updated_at - 1.hour).last
 			diffs = [] if prev.nil?
 			diffs = ActiveSnapshot::Snapshot.diff(prev, part) unless prev.nil?

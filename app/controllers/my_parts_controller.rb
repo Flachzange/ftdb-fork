@@ -1,5 +1,6 @@
 class MyPartsController < ApplicationController
-	before_action :signed_in_user?,  only: [:create]
+	before_action :signed_in_user?, only: [:create]
+  before_action :signed_in_user?, only: [:index], if: -> { FtdbAuth.local? }
 
 	def fetch_my_parts
 		my_parts = {}
@@ -19,7 +20,7 @@ class MyPartsController < ApplicationController
 				if my_part.count > 0
 					my_part.part.part_list.each do |part_list_entry|
 						if !my_parts.has_key? part_list_entry.item.id
-							my_parts[part_list_entry.item.id] = MyPart.create(part: part_list_entry.item, count: my_part.count*part_list_entry.amount)
+							my_parts[part_list_entry.item.id] = MyPart.new(part: part_list_entry.item, count: my_part.count*part_list_entry.amount)
 						else
 							my_parts[part_list_entry.item.id].count += my_part.count*part_list_entry.amount
 						end
@@ -30,6 +31,7 @@ class MyPartsController < ApplicationController
 
 		my_parts.values
 	end
+  private :fetch_my_parts
 
 	def index
 		respond_to do |format|
