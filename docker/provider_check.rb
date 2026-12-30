@@ -8,6 +8,8 @@ User.transaction do
   http.get "/parts.json"
   raise unless http.response.status == 200
   raise unless (http.response.headers["X-FTDB-Offline"] == "public") == !FtdbAuth.local?
+  http.get "/parts.rss"
+  raise unless http.response.status == 404
   http.get "/service-worker.js"
   raise unless http.response.status == 200
   raise unless http.response.body.include?("X-FTDB-Offline") == !FtdbAuth.local?

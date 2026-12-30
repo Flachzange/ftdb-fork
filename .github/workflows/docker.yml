@@ -69,6 +69,7 @@ jobs:
         run: |
           docker compose run --rm --no-deps -T -e FTDB_AUTH_MODE=local -e FTDB_REQUIRE_LOGIN=true -e FTDB_MENU_CHECK=1 --entrypoint bundle app exec rails runner - < docker/auth_check.rb
           python3 docker/menu_check.py
+          docker compose run --rm --no-deps -T -e FTDB_AUTH_MODE=local -e FTDB_REQUIRE_LOGIN=true -e FTDB_RSS_ENABLED=true --entrypoint bundle app exec rails runner - < docker/auth_check.rb
       - name: Show service diagnostics
         if: failure() && env.FTDB_DB_PASSWORD != ''
         run: |

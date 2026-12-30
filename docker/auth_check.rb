@@ -47,7 +47,9 @@ User.transaction do
   raise unless (%w[parts categories my_parts application sessions admin/users passwords rails/pwa] - covered).empty?
   puts "Anonymous application routes checked: #{covered.size}"
   raise unless check(guest, :get, "/login", 200, headers: { "Accept-Language" => "de" }).body.include?("Anmelden")
-  %w[/parts.json /parts.rss /parts/19160/partlist.pdf /api-docs /rails/active_storage/blobs/redirect/a/b].each do |path|
+  rss = ENV["FTDB_RSS_ENABLED"] == "true"
+  check(guest, :get, "/parts.rss", rss ? 401 : 404, headers: { "Accept" => "application/rss+xml" })
+  %w[/parts.json /parts/19160/partlist.pdf /api-docs /rails/active_storage/blobs/redirect/a/b].each do |path|
     check(guest, :get, path, 401, headers: { "Accept" => "application/json" })
   end
   raise unless check(guest, :get, "/login", 200, headers: { "Accept-Language" => "en" }).body.include?("Sign in to FTDB")
@@ -88,7 +90,13 @@ User.transaction do
   check(guest, :get, "/parts/19160/partlisthist/0.json", 403)
   raise if check(guest, :get, "/parts/19160", 200).body.include?("Importierte Historie")
   check(guest, :get, "/categories/3/edit", 403)
-  check(guest, :get, "/parts.rss", 200)
+  check(guest, :get, "/parts.rss", rss ? 200 : 404)
+  check(owner, :get, "/parts?format=rss", rss ? 200 : 404)
+  check(guest, :get, "/parts", rss ? 200 : 404, headers: { "Accept" => "application/rss+xml" })
+  html = Nokogiri::HTML(check(guest, :get, "/", 200).body)
+  raise unless html.css('link[type="application/rss+xml"]').any? == rss
+  raise unless html.css('a[href$="/parts.rss"]').any? == rss
+  puts "RSS private mode, access checks and links OK enabled=#{rss}"
   headers = { "X-CSRF-Token" => token(guest, "/") }
   check(guest, :delete, "/parts/19160/restore/0", 403, headers: headers)
   check(guest, :post, "/rails/active_storage/direct_uploads", 403, headers: headers)

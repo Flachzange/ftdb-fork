@@ -65,6 +65,10 @@ module FtdbAuth
         return [200, { "content-type" => "application/javascript", "cache-control" => "no-store" },
                 [Rails.root.join("app/views/pwa/private-worker.js").read]] if request.get? || request.head?
       end
+      # Hide the disabled feed even before the login redirect.
+      if request.path_info.end_with?(".rss") && !Rails.configuration.x.rss_enabled
+        return [404, { "cache-control" => "no-store" }, []]
+      end
       if FtdbAuth.local? && Rails.env.production? && !request.ssl?
         return [403, { "content-type" => "text/plain" }, ["HTTPS required"]]
       end

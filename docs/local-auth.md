@@ -8,6 +8,18 @@
 
 `FTDB_REQUIRE_LOGIN` steuert den Lesezugriff. Ohne Angabe ist die Anmeldung im lokalen Modus erforderlich und im OAuth-Modus optional. Bei explizitem `false` sind auch im lokalen Modus Katalog und Dateilinks öffentlich lesbar. Für den privaten Testbetrieb ausdrücklich `true` setzen.
 
+## RSS optional aktivieren
+
+Der Feed ist in allen Anmeldemodi standardmäßig deaktiviert. Ohne Freigabe fehlen Menüeintrag und RSS-Verweis im HTML. `/parts.rss` liefert HTTP 404. Auch eine RSS-Anfrage über die Formatauswahl des Katalogs liefert keinen Feed.
+
+Für die Freigabe in der Custom YAML unter `services.app.environment` ergänzen und den App-Container neu erstellen.
+
+```yaml
+FTDB_RSS_ENABLED: "true"
+```
+
+Nur der Wert `"true"` aktiviert RSS. Zum Abschalten die Variable entfernen oder `"false"` setzen. Die Anmeldepflicht und die Rechte für Änderungsvergleiche gelten weiterhin.
+
 ## Einführung auf TrueNAS
 
 1. Den externen FTDB-Proxy-Host bis zur Prüfung deaktivieren oder auf den Administrator beschränken. Einen laufenden Import vor dem Imagewechsel abschließen lassen. PostgreSQL und Storage sichern.
@@ -50,7 +62,7 @@ Die Tabelle gilt für `FTDB_AUTH_MODE=local` und `FTDB_REQUIRE_LOGIN=true`. Der 
 | --- | --- | --- | --- | --- |
 | Anmeldung, Healthcheck, statische Oberfläche und Service-Worker-Skript | Ja | Ja | Ja | Ja |
 | Katalog, Kategorien, Suche, Varianten, Stücklisten, PDF, JSON, Kompatibilitätslinks, lokale Anhänge | Nein | Lesen | Lesen | Lesen |
-| RSS | Nein | Aktuelle Meldungen | Aktuelle Meldungen | Mit Änderungsvergleich |
+| RSS bei aktivierter Option | Nein | Aktuelle Meldungen | Aktuelle Meldungen | Mit Änderungsvergleich |
 | Persönliche Bestände einschließlich JSON und PDF | Nein | Eigene | Eigene | Eigene |
 | Passwort ändern und überall abmelden | Nein | Eigenes Konto | Eigenes Konto | Eigenes Konto |
 | Artikel und Varianten anlegen, bearbeiten, verschieben, Anhänge über das Artikelformular pflegen | Nein | Nein | Ja | Ja |
@@ -64,7 +76,7 @@ Die Tabelle gilt für `FTDB_AUTH_MODE=local` und `FTDB_REQUIRE_LOGIN=true`. Der 
 
 Die bisherigen Löschbedingungen für Artikel in Beständen und Stücklisten gelten auch für Administratoren. Das importierte Archiv lässt sich nicht als lokale Version wiederherstellen. Der Schutz von Dateien gilt für die eigene Instanz. Externe Links unterliegen den Regeln ihres jeweiligen Anbieters.
 
-Bei lokalem Gastzugriff sind Katalog, Anhänge und aktuelle RSS-Meldungen öffentlich. Historische Daten und persönliche Bestände bleiben geschützt. Im OAuth-Modus gelten die bisherigen Leserechte für die Historie und die Rollen aus dem JWT. Bei der Standardkonfiguration sind öffentliche Katalogantworten für die Offline-Nutzung zugelassen. Personenbezogene Antworten werden nicht in den Offline-Cache übernommen.
+Bei lokalem Gastzugriff sind Katalog, Anhänge und bei aktiviertem Feed aktuelle RSS-Meldungen öffentlich. Historische Daten und persönliche Bestände bleiben geschützt. Im OAuth-Modus gelten die bisherigen Leserechte für die Historie und die Rollen aus dem JWT. Bei der Standardkonfiguration sind öffentliche Katalogantworten für die Offline-Nutzung zugelassen. Personenbezogene Antworten werden nicht in den Offline-Cache übernommen.
 
 Die Sprache der Kontoverwaltung folgt der Browsersprache. Der CLI-Befehl zur Ersteinrichtung verwendet Deutsch, mit `FTDB_LOCALE=en` Englisch.
 

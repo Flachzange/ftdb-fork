@@ -19,7 +19,7 @@ class PartsController < ApplicationController
 					end
 				else
 					last = Category.order(:updated_at).last
-					if stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version + (@user&.cache_key_with_version || "") + helpers.asset_path("application.js") + helpers.asset_path("parts_vue.js"))
+					if stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version + Rails.configuration.x.rss_enabled.to_s + (@user&.cache_key_with_version || "") + helpers.asset_path("application.js") + helpers.asset_path("parts_vue.js"))
 						@categories = Category.where(:parent => nil)
 					end
 				end
@@ -45,8 +45,9 @@ class PartsController < ApplicationController
 				end
 			end
 			format.rss do
+				return head :not_found unless Rails.configuration.x.rss_enabled
 				last = Part.order(:updated_at).last
-				@parts = Rails.cache.fetch ["parts_rss", last.cache_key_with_version], expirese: 1.hour do
+				@parts = Rails.cache.fetch ["parts_rss", last.cache_key_with_version], expires_in: 1.hour do
 					Part.order(updated_at: :desc).limit(24)
 				end
 			end

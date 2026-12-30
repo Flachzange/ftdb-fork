@@ -14,7 +14,7 @@
 
 		<%= stylesheet_link_tag 'application', media: 'all', 'data-turbolinks-track': 'reload' %>
 		<%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module", defer: true %>
-		<%= auto_discovery_link_tag(:rss, parts_url(format: "rss"), title: "ft-Datenbank RSS Feed") %>
+		<%= auto_discovery_link_tag(:rss, parts_url(format: "rss"), title: "ft-Datenbank RSS Feed") if Rails.configuration.x.rss_enabled %>
 	</head>
 
 	<body data-user="<%= @user&.username %>">
@@ -81,9 +81,11 @@
 							<li>
 								<a class="dropdown-item" href="https://gitlab.com/Humpelstilzchen/ftdb">Software</a>
 							</li>
-							<li>
-								<%= link_to "RSS feed", parts_url(format: "rss"), class: "dropdown-item" %>
-							</li>
+							<% if Rails.configuration.x.rss_enabled %>
+								<li>
+									<%= link_to "RSS feed", parts_url(format: "rss"), class: "dropdown-item" %>
+								</li>
+							<% end %>
 						</ul>
 					</nav>
 					<div class="vr mx-2 d-none d-lg-block"></div>

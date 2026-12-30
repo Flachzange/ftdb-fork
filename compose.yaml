@@ -22,6 +22,7 @@ services:
     restart: unless-stopped
     environment:
       FTDB_AUTH_MODE: "${FTDB_AUTH_MODE-oauth}"
+      FTDB_RSS_ENABLED: "${FTDB_RSS_ENABLED-false}"
       FTDB_REQUIRE_LOGIN:
       FTDB_REQUEST_DELAY_MS: "${FTDB_REQUEST_DELAY_MS-250}"
       FTDB_SOURCE_URL: ${FTDB_SOURCE_URL-}
