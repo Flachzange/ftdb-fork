@@ -40,3 +40,4 @@ docker/catalog_check.rb
 docker/catalog_sync_check.rb
 docker/auth_check.rb
 docker/provider_check.rb
+docker/menu_check.py

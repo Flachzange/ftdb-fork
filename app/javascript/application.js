@@ -5,7 +5,8 @@ require("jquery-ui/ui/widgets/autocomplete");
 
 import Rails from "@rails/ujs"
 
-require("@popperjs/core")
+// Register Bootstrap's delegated navigation handlers once, on every page.
+import 'bootstrap';
 
 import 'select2';
 

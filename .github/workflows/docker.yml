@@ -67,7 +67,8 @@ jobs:
           docker compose run --rm --no-deps -T -e FTDB_AUTH_MODE=local -e FTDB_REQUIRE_LOGIN=false --entrypoint bundle app exec rails runner - < docker/provider_check.rb
       - name: Check private local authentication and permissions
         run: |
-          docker compose run --rm --no-deps -T -e FTDB_AUTH_MODE=local -e FTDB_REQUIRE_LOGIN=true --entrypoint bundle app exec rails runner - < docker/auth_check.rb
+          docker compose run --rm --no-deps -T -e FTDB_AUTH_MODE=local -e FTDB_REQUIRE_LOGIN=true -e FTDB_MENU_CHECK=1 --entrypoint bundle app exec rails runner - < docker/auth_check.rb
+          python3 docker/menu_check.py
       - name: Show service diagnostics
         if: failure() && env.FTDB_DB_PASSWORD != ''
         run: |

@@ -11,7 +11,7 @@ import MultiSelect from 'primevue/multiselect';
 import { FilterMatchMode } from '@primevue/core/api';
 import { marked } from 'marked';
 import { formatHistNumbers, formatProdPeriods, getLocalStorage, i18n } from './common';
-import { Popover } from 'bootstrap';
+import Popover from 'bootstrap/js/dist/popover';
 
 const getPartListHiddenColums = () => {
 	return {

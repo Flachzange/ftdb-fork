@@ -71,6 +71,11 @@ User.transaction do
     raise unless I18n.t(:local_auth, locale: lang).stringify_keys == ui.fetch(lang).fetch("local_auth")
   end
   puts "German and English account translations OK"
+  if ENV["FTDB_MENU_CHECK"] == "1"
+    { "new" => "/admin/users/new", "list" => "/admin/users", "catalog" => "/" }.each do |name, path|
+      Rails.root.join("storage/menu-#{name}.html").write(check(owner, :get, path, 200).body)
+    end
+  end
   csrf = token(owner, "/admin/users/new")
   account = { username: "reader", email: "reader@example.test", group: "user", password: password, password_confirmation: password }
   check(owner, :post, "/admin/users", 303, params: { authenticity_token: csrf, user: account })
