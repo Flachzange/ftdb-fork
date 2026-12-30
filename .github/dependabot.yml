@@ -22,6 +22,9 @@ updates:
       day: "monday"
     open-pull-requests-limit: 2
   - package-ecosystem: "docker"
+    ignore:
+      - dependency-name: "ruby"
+        update-types: ["version-update:semver-major"]
     directory: "/docker"
     target-branch: "testing"
     schedule:
@@ -29,6 +32,9 @@ updates:
       day: "monday"
     open-pull-requests-limit: 2
   - package-ecosystem: "docker-compose"
+    ignore:
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-major"]
     directory: "/"
     target-branch: "testing"
     schedule:
