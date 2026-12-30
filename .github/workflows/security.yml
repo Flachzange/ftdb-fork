@@ -53,8 +53,10 @@ jobs:
           docker compose exec -T app bundle exec rails runner - < docker/provider_check.rb
           docker compose run --rm --no-deps -T -e FTDB_AUTH_MODE=local -e FTDB_REQUIRE_LOGIN=false --entrypoint bundle app exec rails runner - < docker/provider_check.rb
           for rss in false true; do
-            docker compose run --rm --no-deps -T -e FTDB_AUTH_MODE=local -e FTDB_REQUIRE_LOGIN=true -e FTDB_RSS_ENABLED="$rss" --entrypoint bundle app exec rails runner - < docker/auth_check.rb
+            docker compose run --rm --no-deps -T -e FTDB_AUTH_MODE=local -e FTDB_REQUIRE_LOGIN=true -e FTDB_MENU_CHECK=1 -e FTDB_RSS_ENABLED="$rss" --entrypoint bundle app exec rails runner - < docker/auth_check.rb
           done
+      - name: Check browser navigation and inventory autocomplete
+        run: python3 docker/menu_check.py
       - name: Stop isolated services
         if: always() && env.FTDB_DB_PASSWORD != ''
         run: docker compose down
