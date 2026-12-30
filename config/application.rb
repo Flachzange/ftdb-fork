@@ -1,5 +1,6 @@
 require_relative "boot"
 require_relative "ftdb_auth"
+require_relative "ftdb_security_headers"
 
 require "rails/all"
 
@@ -35,6 +36,7 @@ module Ftdb
       config.session_store :cookie_store, key: "_ftdb_local", httponly: true,
         secure: Rails.env.production?, same_site: :lax, expire_after: 12.hours
     end
+    config.middleware.insert_before 0, FtdbSecurityHeaders
     config.middleware.use FtdbAuth::Gate
     config.middleware.use Rack::Deflater
   end
