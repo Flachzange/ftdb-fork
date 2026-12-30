@@ -103,6 +103,7 @@ de:
     name: "%{title} löschen"
     confirm: "Wirklich entfernen?"
   restore:
+    conflict: "Wiederherstellung abgebrochen. Die Variantengruppe oder verknüpfte Daten stehen im Konflikt mit dem gespeicherten Stand. Es wurde nichts geändert."
     name: "Wiederherstellen"
     confirm: "Wirklich wiederherstellen?"
   colors:

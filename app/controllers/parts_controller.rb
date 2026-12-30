@@ -106,8 +106,11 @@ class PartsController < ApplicationController
 		part = Part.find(params[:part_id])
 		snapshot = part.snapshots[snapshot_index]
 		return head :not_found unless snapshot
-		snapshot.restore!
-		redirect_to part_path(part)
+		PartSnapshotRestore.new(part, snapshot).call
+		redirect_to part_path(part), status: :see_other
+	rescue PartSnapshotRestore::Conflict
+		flash[:danger] = t('restore.conflict')
+		redirect_to part_path(part, accordion: "history"), status: :see_other
 	end
 
 	def partlisthist

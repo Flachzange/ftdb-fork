@@ -243,6 +243,7 @@
     "resettable": "Standardwerte wiederherstellen",
     "restore": {
       "confirm": "Wirklich wiederherstellen?",
+      "conflict": "Wiederherstellung abgebrochen. Die Variantengruppe oder verknüpfte Daten stehen im Konflikt mit dem gespeicherten Stand. Es wurde nichts geändert.",
       "name": "Wiederherstellen"
     },
     "save": "Speichern",
