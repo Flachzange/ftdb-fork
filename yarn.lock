@@ -2,7 +2,7 @@
 # Manual changes might be lost - proceed with caution!
 
 __metadata:
-  version: 8
+  version: 10
   cacheKey: 10c0
 
 "@babel/cli@npm:^7.28.3":
@@ -1977,12 +1977,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rails/activestorage@npm:^6.0.0":
-  version: 6.1.710
-  resolution: "@rails/activestorage@npm:6.1.710"
+"@rails/activestorage@npm:^8.1.401":
+  version: 8.1.401
+  resolution: "@rails/activestorage@npm:8.1.401"
   dependencies:
-    spark-md5: "npm:^3.0.0"
-  checksum: 10c0/f00dad0a92120c479d60097e19c80b9b13a2879ef45104ca4812ab125ab167a26467ec1f2ec5e7417f6f26ef82c0ceb0852795dcd10fab2d56c13f360cfb0595
+    spark-md5: "npm:^3.0.1"
+  checksum: 10c0/24562233ad03a80bf825cf432e9ac747627e6dcb1d0edf0af40137c5be9f1a07ca7b01439ba515c70115acf82bea79a1218efea6843518d76a550fd976be414b
   languageName: node
   linkType: hard
 
@@ -3702,7 +3702,7 @@ __metadata:
     "@popperjs/core": "npm:^2.11.8"
     "@primeuix/themes": "npm:^1.1.1"
     "@rails/actioncable": "npm:^6.0.0"
-    "@rails/activestorage": "npm:^6.0.0"
+    "@rails/activestorage": "npm:^8.1.401"
     "@rails/ujs": "npm:^6.0.0"
     babel-jest: "npm:^30.2.0"
     babel-plugin-dynamic-import-node: "npm:^2.3.3"
@@ -5460,7 +5460,7 @@ __metadata:
 
 "resolve@patch:resolve@npm%3A^1.19.0#optional!builtin<compat/resolve>, resolve@patch:resolve@npm%3A^1.20.0#optional!builtin<compat/resolve>, resolve@patch:resolve@npm%3A^1.22.11#optional!builtin<compat/resolve>":
   version: 1.22.14
-  resolution: "resolve@patch:resolve@npm%3A1.22.14#optional!builtin<compat/resolve>::version=1.22.14&hash=c3c19d"
+  resolution: "resolve@patch:resolve@npm%3A1.22.14#optional!builtin<compat/resolve>::version=1.22.14&hash=9bd1a5"
   dependencies:
     es-errors: "npm:^1.3.0"
     is-core-module: "npm:^2.18.0"
@@ -5468,7 +5468,7 @@ __metadata:
     supports-preserve-symlinks-flag: "npm:^1.0.0"
   bin:
     resolve: bin/resolve
-  checksum: 10c0/1e098939ebbdfe6ce355ce60523f2219d6a7072534f9deece27016acda0905768fc578d107afef45ec3b5ff8ccbdc8722c16b09056edd86b210a7df24e5ab198
+  checksum: 10c0/2bf4d1318884840e57943192c1d4d904a66cf9604272351acff36fe9f106cf6c723860fff0eceb798924aa79ce6b74c65df647ba0894ef3b1e2fb17ad458c2cd
   languageName: node
   linkType: hard
 
@@ -5659,7 +5659,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"spark-md5@npm:^3.0.0":
+"spark-md5@npm:^3.0.1":
   version: 3.0.2
   resolution: "spark-md5@npm:3.0.2"
   checksum: 10c0/3fd11735eac5e7d60d6006d99ac0a055f148a89e9baf5f0b51ac103022dec30556b44190b37f6737ca50f81e8e50dc13e724f9edf6290c412ff5ab2101ce7780
