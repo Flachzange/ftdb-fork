@@ -130,6 +130,8 @@
     },
     "pagination": "({currentPage} von {totalPages})",
     "part": {
+      "alternative_title": "Individueller Artikelname",
+      "alternative_title_hint": "Leer lassen, um den Gruppennamen zu verwenden.",
       "articleCountsDesc": "Anzahl im Bestand",
       "articleCountsPartlist": "Bestand aus Baukästen",
       "articleCountsSingle": "Bestand einzeln",
@@ -143,6 +145,7 @@
       "color3": "Drittfarbe",
       "colors": "Farbe",
       "contained": "Enthalten in",
+      "copy_remarks": "Bisherige Gruppenbeschreibung an die Artikelbeschreibung anhängen",
       "current_number": "Aktuelle Art.-Nr.",
       "dimensions": "Abmessungen (mm)",
       "height": "Höhe (mm)",
@@ -155,6 +158,7 @@
       "length": "Länge (mm)",
       "links": "Links",
       "model_count": "Anzahl Modelle",
+      "move_warning": "Beim Wechsel in eine andere Gruppe wird die bisherige Gruppe gelöscht. Ohne Übernahme geht ihre Beschreibung verloren.",
       "myCommentDesc": "z.B. Lagerort",
       "one": "Einzelteil",
       "other": "Einzelteile",
@@ -166,7 +170,7 @@
         "other": "im ft-Programm",
         "until": "Bis"
       },
-      "remarks": "Beschreibung",
+      "remarks": "Artikelbeschreibung",
       "search": {
         "description": "Suche in Name, Artikelnummern und Beschreibungen",
         "title": "Teilesuche"
@@ -180,7 +184,7 @@
       "year": "Erscheinungsjahr"
     },
     "part_group": {
-      "remarks": "Beschreibung (alle Varianten)"
+      "remarks": "Gruppenbeschreibung"
     },
     "part_list": {
       "total_amount": "Anzahl unterschiedlicher Teile:",

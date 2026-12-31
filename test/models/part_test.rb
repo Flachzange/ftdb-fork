@@ -21,6 +21,7 @@
 #  price_cents        :integer
 #  price_currency     :string
 #  base_price         :decimal(30, 10)
+#  alternative_title  :string
 #
 require "test_helper"
 
@@ -120,5 +121,26 @@ class PartTest < ActiveSupport::TestCase
 		assert_equal [{from: 1999, until: 2001}, {from: 2002, until: 2005}, {from: 2006, until: 2007}], Part.create({hist_numbers_attributes: [{number: "49113", year: 2002}, {number: "49112", year: 1999}, {number: "40994", year: 2006}, {year: 2008}]}).prod_periods_from_hist_numbers
 		assert_equal [{from: 2007, until: 2015}, {from: 2025}], Part.create({hist_numbers_attributes: [{number: "75302", year: 2007}, {year: 2016}, {number: "215786", year: 2025}]}).prod_periods_from_hist_numbers
 		assert_equal [{from: 2007, until: 2015}, {from: 2025}], Part.create({hist_numbers_attributes: [{number: "75302", year: 2007}, {number: "", year: 2016}, {number: "215786", year: 2025}]}).prod_periods_from_hist_numbers
+	end
+
+	test "alternative_title replaces the group title" do
+		group = PartGroup.create!(title: "Family", category: Category.create!(title: "Kits"))
+		part = Part.create!(part_group: group, alternative_title: " Edition ", color1: :red)
+		assert_equal "Edition #{I18n.t(:red, scope: :colors)}", part.reload.title
+		part.update!(alternative_title: "  ")
+		assert_nil part.reload.alternative_title
+		assert_equal "Family", part.base_title
+	end
+
+	test "variants with the same features need different names" do
+		group = PartGroup.create!(title: "Family", category: Category.create!(title: "Kits"))
+		attrs = {part_group: group, color1: :blue, language: :de}
+		Part.create!(attrs)
+		edition = Part.create!(alternative_title: "Edition", **attrs)
+		assert_not Part.new(alternative_title: "Family", **attrs).valid?
+		assert_not Part.new(alternative_title: "Edition", **attrs).valid?
+		assert Part.new(**attrs, alternative_title: "Edition", color1: :red).valid?
+		assert_not edition.update(alternative_title: nil)
+		assert_not group.update(title: "Edition")
 	end
 end

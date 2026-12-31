@@ -50,6 +50,8 @@ RSpec.configure do |config|
 							changedate: { type: :string, example: "2024-12-07T09:47:22.599Z" },
 							hist_numbers: { type: :array, items: { '$ref' => '#/components/schemas/hist_number' } },
 							prod_periods: { type: :array, items: { '$ref' => '#/components/schemas/prod_period' } },
+							base_title: { type: :string, description: "Variant name or group name without suffixes" },
+							alternative_title: { type: :string, nullable: true, description: "Optional variant name" },
 							remarks: { type: :string, example: "", description: "remarks unique to this variant" },
 							part_group: { '$ref' => '#/components/schemas/part_group' },
 							ftdb30TicketNumber: { type: :integer, example: 1234 },

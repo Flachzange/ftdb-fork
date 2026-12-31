@@ -21,6 +21,7 @@
 #  price_cents        :integer
 #  price_currency     :string
 #  base_price         :decimal(30, 10)
+#  alternative_title  :string
 #
 class Part < ApplicationRecord
 	include ApplicationHelper
@@ -51,7 +52,9 @@ class Part < ApplicationRecord
 
 	validates :year, numericality: { only_integer: true, greater_than_or_equal_to: 1960, allow_nil: true }
 	validate :color_validation
-	validates_uniqueness_of :part_group, :scope => [:color1, :color2, :color3, :language, :bio, :year], :message => I18n.t('errors.messages.takenVariant')
+	VARIANT_FIELDS = %w[color1 color2 color3 language bio year].freeze
+	normalizes :alternative_title, with: ->(name) { name.strip.presence }
+	validate :unique_variant
 	validates :model_count, numericality: { greater_than_or_equal_to: 0, allow_nil: true }
 	validates_presence_of :base_price, :unless => lambda { price.nil? }
 
@@ -117,8 +120,24 @@ class Part < ApplicationRecord
 		[color1, color2, color3].compact.uniq
 	end
 
+	def base_title
+		alternative_title.presence || part_group&.title
+	end
+
+	# Reified snapshots have an id but are not persisted ActiveRecord objects.
+	# Use the stored integers for colors and language, not the symbolic readers.
+	def variant_conflict?
+		return false unless part_group&.persisted?
+
+		peers = Part.where(part_group_id: part_group.id).where(attributes.slice(*VARIANT_FIELDS))
+		peers = peers.where.not(id: id) if id
+		names = [base_title]
+		names << nil if base_title == part_group.title
+		peers.exists?(alternative_title: names)
+	end
+
 	def title
-		ret = part_group.title
+		ret = base_title
 		ret += " #{colors.map { |color| I18n.t(color, scope: "colors")}.join('/') }" if !colors.blank?
 		ret += " #{I18n.t(language, scope: "languages")}" if !language.blank?
 		ret += " #{I18n.t("bio", scope: "part")}".downcase if bio
@@ -192,6 +211,10 @@ class Part < ApplicationRecord
 					self.image = images[0]
 				end
 			end
+		end
+
+		def unique_variant
+			errors.add(:part_group, I18n.t('errors.messages.takenVariant')) if variant_conflict?
 		end
 
 		def color_validation

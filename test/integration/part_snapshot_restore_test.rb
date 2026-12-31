@@ -113,4 +113,40 @@ class PartSnapshotRestoreTest < ActionDispatch::IntegrationTest
 		assert_response :unauthorized
 		assert_equal @current_group, @part.reload.part_group
 	end
+
+	test "allows the same features with different names" do
+		@part.update!(alternative_title: "Edition")
+		move_part
+		@part.update!(alternative_title: "Later")
+		peer = Part.create!(part_group: @old_group)
+		restore
+		assert_equal @old_group, @part.reload.part_group
+		assert_equal "Edition", @part.base_title
+		assert_equal "Original", peer.reload.base_title
+	end
+
+	test "rejects a saved name that duplicates the group name" do
+		@part.update!(alternative_title: @old_group.title)
+		move_part
+		Part.create!(part_group: @old_group)
+		restore
+		assert_not_restored
+	end
+
+	test "rejects a saved group name that duplicates an explicit name" do
+		move_part
+		Part.create!(part_group: @old_group, alternative_title: @old_group.title)
+		restore
+		assert_not_restored
+	end
+
+	test "clears later names when restoring snapshots without alternative_title" do
+		snapshot = @part.create_snapshot!
+		root = snapshot.snapshot_items.find_by!(item_type: "Part")
+		root.update!(object: root.object.except("alternative_title"))
+		@part.update!(alternative_title: "Later")
+		restore
+		assert_nil @part.reload.alternative_title
+		assert_equal @old_group.title, @part.base_title
+	end
 end
