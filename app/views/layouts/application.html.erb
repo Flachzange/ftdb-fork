@@ -98,7 +98,7 @@
 							<%= link_to t('nav.myparts'), my_parts_path, class: "nav-link my-2" + (params[:controller] == "my_parts" ? ' active' : '')  %>
 						</div>
 					<% else %>
-						<a class="navbar-brand" href="<%= FtdbAuth.local? ? login_path : "/oauth2/sign_in" %>" title="<%= FtdbAuth.local? ? t("local_auth.login") : t(:loginhelp) %>">
+						<a class="navbar-brand" href="<%= login_url_with_return %>" title="<%= FtdbAuth.local? ? t("local_auth.login") : t(:loginhelp) %>">
 							<small>
 								<i class="bi bi-person-circle"></i>
 								<%= FtdbAuth.local? ? t("local_auth.login") : t(:login) %>

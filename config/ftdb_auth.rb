@@ -17,6 +17,30 @@ module FtdbAuth
     local? ? Local : OAuth
   end
 
+  # Accept only paths on this site. Browsers treat "//host" and "/\host" as
+  # another host. Login endpoints would lead straight back to the login.
+  def self.return_path(target)
+    return unless target.is_a?(String) && target.length <= 2000
+    return unless target.match?(%r{\A/[!-~]*\z}) && !target.include?("\\")
+
+    path = target[/\A[^?#]*/]
+    return if path.match?(%r{/\.{0,2}/}) || path.match?(%r{\A/(login|logout|oauth2)(/|\z)})
+
+    target
+  end
+
+  # The oauth2-proxy expects the destination in "rd".
+  def self.login_url(target = nil)
+    base, key = local? ? ["/login", :return_to] : ["/oauth2/sign_in", :rd]
+    target = return_path(target)
+    target && target != "/" ? "#{base}?#{{ key => target }.to_query}" : base
+  end
+
+  # Only page views can be repeated after the login. API clients keep the 401.
+  def self.page_view?(request)
+    request.get? && request.get_header("HTTP_ACCEPT").to_s.include?("text/html")
+  end
+
   module Local
     def self.current(request)
       session = request.session
@@ -78,8 +102,8 @@ module FtdbAuth
         login = FtdbAuth.local? && request.path_info == "/login"
         if FtdbAuth.required? && !user && !login
           headers = { "cache-control" => "no-store" }
-          if request.get? && request.get_header("HTTP_ACCEPT").to_s.include?("text/html")
-            return [303, headers.merge("location" => FtdbAuth.local? ? "/login" : "/oauth2/sign_in"), []]
+          if FtdbAuth.page_view?(request)
+            return [303, headers.merge("location" => FtdbAuth.login_url(request.fullpath)), []]
           end
           return [401, headers, []]
         end

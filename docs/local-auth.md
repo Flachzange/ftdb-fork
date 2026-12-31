@@ -8,6 +8,12 @@
 
 `FTDB_REQUIRE_LOGIN` steuert den Lesezugriff. Ohne Angabe ist die Anmeldung im lokalen Modus erforderlich und im OAuth-Modus optional. Bei explizitem `false` sind auch im lokalen Modus Katalog und Dateilinks öffentlich lesbar. Für den privaten Testbetrieb ausdrücklich `true` setzen.
 
+## Rücksprung nach der Anmeldung
+
+Nach der Anmeldung führt die Anwendung zur zuvor geöffneten Seite einschließlich der Suchparameter zurück. Das gilt für den Anmelden-Link, die erzwungene Anmeldung und geschützte Seiten wie das Bearbeitungsformular. Lokal steht das Ziel im Parameter `return_to`. Im OAuth-Modus erhält `/oauth2/sign_in` das Ziel im Parameter `rd` des oauth2-proxy. Der vorgeschaltete Webserver muss diesen Parameter unverändert weiterreichen.
+
+Zulässig sind nur Pfade der eigenen Instanz. Ungültige Ziele führen zur Startseite. API-Anfragen ohne Anmeldung und abgesendete Formulare mit abgelaufener Sitzung liefern weiterhin HTTP 401. Es ist keine Konfiguration oder Migration erforderlich.
+
 ## HTTP-Sicherheitsheader
 
 Bei lokaler Anmeldung sind die zusätzlichen Header automatisch aktiv, auch bei optionaler Anmeldung. Für OAuth bleiben die Rails-Vorgaben erhalten. Die folgenden Werte entsprechen den lokalen Standardeinstellungen unter `services.app.environment`.

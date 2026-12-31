@@ -5,9 +5,10 @@ class SessionsController < ApplicationController
   }
 
   before_action :signed_in_user?, only: :destroy
+  before_action(only: [:new, :create]) { @return_to = FtdbAuth.return_path(params[:return_to]) }
 
   def new
-    redirect_to root_path if @user
+    redirect_to @return_to || root_path if @user
   end
 
   def create
@@ -33,7 +34,7 @@ class SessionsController < ApplicationController
         account.update!(last_login_at: Time.current)
         reset_session
         FtdbAuth::Local.start(session, account)
-        redirect_to root_path, status: :see_other
+        redirect_to @return_to || root_path, status: :see_other
       end
     end
   end

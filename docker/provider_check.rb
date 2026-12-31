@@ -39,7 +39,7 @@ User.transaction do
     http.get "/parts/19160/showhist/0.json"
     raise unless http.response.status == 401
     http.get "/admin/users"
-    raise unless http.response.status == 401
+    raise unless http.response.status == 303 && http.response.location.end_with?("/login?return_to=%2Fadmin%2Fusers")
     puts "Optional local login and public catalog OK"
   else
     key = OpenSSL::PKey::RSA.generate(2048)
@@ -57,7 +57,7 @@ User.transaction do
     end
     raise unless private_account.reload.group == :admin
     http.get "/parts/19160/edit", headers: { "Authorization" => "Bearer #{JWT.encode(claims.merge("exp" => 1), key, "RS256")}" }
-    raise unless http.response.status == 401
+    raise unless http.response.status == 303 && http.response.location.end_with?("/oauth2/sign_in?rd=%2Fparts%2F19160%2Fedit")
     http.get "/login"
     raise unless http.response.status == 404
     puts "OAuth default, signed role changes, expiry and provider isolation OK"
