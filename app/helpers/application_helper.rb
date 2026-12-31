@@ -21,7 +21,16 @@ module ApplicationHelper
     !FtdbAuth.local? || @user&.group == :admin
   end
 
+  # Return to the current page after the login. The login page keeps its own target.
+  def login_url_with_return
+    FtdbAuth.login_url(@return_to || (request.fullpath if request.get?))
+  end
+
   def deny_access
+    if @user.nil? && request.format.html? && FtdbAuth.page_view?(request)
+      response.headers["Cache-Control"] = "no-store"
+      return redirect_to(login_url_with_return, status: :see_other)
+    end
     head(FtdbAuth.local? && @user ? :forbidden : :unauthorized)
   end
 

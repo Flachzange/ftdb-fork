@@ -51,6 +51,7 @@ User.transaction do
   owner = client
   guest = client
   check(guest, :get, "/", 303)
+  raise unless check(guest, :get, "/parts/19160/edit", 303).location.end_with?("/login?return_to=%2Fparts%2F19160%2Fedit")
   check(guest, :get, "/up", 200)
   # Cover every application route with an anonymous request. No real network.
   covered = []
