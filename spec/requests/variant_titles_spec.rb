@@ -13,6 +13,14 @@ RSpec.describe 'Variant names and group moves', type: :request do
     patch part_movegroup_path(part), params: { part: { part_group_id: target.id, copy_remarks: copy } }
   end
 
+  it 'shows the group description before the article description without headings on the article page' do
+    get part_path(part)
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to match(/formatMarkdown\('Source note'\).*formatMarkdown\('Personal'\)/m)
+    expect(response.body).not_to include(I18n.t('part.remarks'))
+    expect(response.body).not_to include(I18n.t('part_group.remarks'))
+  end
+
   it 'preserves the original name and appends the note when removing the last source member' do
     other = Part.create!(part_group: target)
     get part_movegroup_path(part)
