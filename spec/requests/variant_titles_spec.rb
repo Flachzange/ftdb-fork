@@ -21,7 +21,7 @@ RSpec.describe 'Variant names and group moves', type: :request do
     expect(response.body).not_to include(I18n.t('part_group.remarks'))
   end
 
-  it 'preserves the original name and appends the note when removing the last source member' do
+  it 'preserves the original name and puts the group note first when removing the last source member' do
     other = Part.create!(part_group: target)
     get part_movegroup_path(part)
     expect(response.body).to include('part[copy_remarks]')
@@ -29,7 +29,7 @@ RSpec.describe 'Variant names and group moves', type: :request do
     expect(response).to redirect_to(part_path(part))
     expect(part.reload.part_group).to eq(target)
     expect(part.alternative_title).to eq('Original')
-    expect(part.remarks).to eq("Personal\n\nSource note")
+    expect(part.remarks).to eq("Source note\n\nPersonal")
     expect(PartGroup.exists?(source.id)).to be(false)
     expect(other.reload.title).to eq('Family')
     expect(target.reload.remarks).to eq('Shared')

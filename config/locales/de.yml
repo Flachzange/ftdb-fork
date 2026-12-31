@@ -38,7 +38,7 @@ de:
   part:
     alternative_title: "Individueller Artikelname"
     alternative_title_hint: "Leer lassen, um den Gruppennamen zu verwenden."
-    copy_remarks: "Bisherige Gruppenbeschreibung an die Artikelbeschreibung anhängen"
+    copy_remarks: "Beschreibung der bisherigen Gruppe in diesen Artikel übernehmen"
     move_warning: "Beim Wechsel in eine andere Gruppe wird die bisherige Gruppe gelöscht. Ohne Übernahme geht ihre Beschreibung verloren."
     one: 'Einzelteil'
     other: 'Einzelteile'
