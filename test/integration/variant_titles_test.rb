@@ -27,7 +27,7 @@ class VariantTitlesTest < ActionDispatch::IntegrationTest
 		assert_not_includes response.body, I18n.t("part_group.remarks")
 	end
 
-	test "move keeps the name and appends the note of the removed group" do
+	test "move keeps the name and puts the note of the removed group first" do
 		other = Part.create!(part_group: @target)
 		get part_movegroup_path(@part), headers: @headers
 		assert_select "input[name='part[copy_remarks]']"
@@ -35,7 +35,7 @@ class VariantTitlesTest < ActionDispatch::IntegrationTest
 		assert_redirected_to part_path(@part)
 		assert_equal @target, @part.reload.part_group
 		assert_equal "Original", @part.alternative_title
-		assert_equal "Personal\n\nSource note", @part.remarks
+		assert_equal "Source note\n\nPersonal", @part.remarks
 		assert_not PartGroup.exists?(@source.id)
 		assert_equal "Family", other.reload.title
 		assert_equal "Shared", @target.reload.remarks
