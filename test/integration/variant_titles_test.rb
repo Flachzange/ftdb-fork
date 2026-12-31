@@ -44,9 +44,9 @@ class VariantTitlesTest < ActionDispatch::IntegrationTest
 		get part_movegroup_path(@part), headers: @headers
 		options = css_select("select[name='part[part_group_id]'] option")
 		assert_equal [
-			["Family (2 Varianten: 511932, Edition)", @target.id],
-			["Original (2 Varianten) – aktuelle Gruppe", @source.id],
-			["Single blau", single.part_group_id],
+			["Family", @target.id],
+			["Original (aktuelle Gruppe)", @source.id],
+			["Single", single.part_group_id],
 			["Neue Variantengruppe", 0]
 		], options.map { |option| [option.text, option["value"].to_i] }
 		assert_equal [@source.id], options.select { |option| option["selected"] }.map { |option| option["value"].to_i }

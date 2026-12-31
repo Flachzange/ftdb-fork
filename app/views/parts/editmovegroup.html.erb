@@ -9,7 +9,7 @@
 		<div class="col-lg-4">
 			<div class="mb-3">
 				<%= form.label :part_group_id, t('group'), class: "form-label" %><br>
-				<% options = part_group_options(@part.part_group) %>
+				<% options = @part.part_group.category.part_groups.sort_by { |group| group.title.downcase }.map { |group| [group == @part.part_group ? t("part_group.current", title: group.title) : group.title, group.id] } %>
 				<% if @part.part_group.variants.size > 1 %>
 					<% options.push([t("part_group.new"), 0]) %>
 				<% end %>
