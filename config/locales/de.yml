@@ -92,11 +92,8 @@ de:
     false: 'Nein'
   part_group:
     remarks: "Gruppenbeschreibung"
-    current: "%{title} – aktuelle Gruppe"
+    current: "%{title} (aktuelle Gruppe)"
     new: "Neue Variantengruppe"
-    variants:
-      one: "%{count} Variante"
-      other: "%{count} Varianten"
   part_list:
     total_amount: "Anzahl unterschiedlicher Teile:"
     total_size: "Gesamtzahl Teile:"

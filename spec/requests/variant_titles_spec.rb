@@ -38,9 +38,9 @@ RSpec.describe 'Variant names and group moves', type: :request do
     get part_movegroup_path(part)
     options = Nokogiri::HTML(response.body).css('select[name="part[part_group_id]"] option')
     expect(options.map { |option| [option.text, option['value'].to_i] }).to eq([
-      ['Family (2 Varianten: 511932, Edition)', target.id],
-      ['Original (2 Varianten) – aktuelle Gruppe', source.id],
-      ['Single blau', single.part_group_id],
+      ['Family', target.id],
+      ['Original (aktuelle Gruppe)', source.id],
+      ['Single', single.part_group_id],
       ['Neue Variantengruppe', 0]
     ])
     expect(options.select { |option| option['selected'] }.map { |option| option['value'].to_i }).to eq([source.id])
