@@ -334,7 +334,7 @@ export default {
 			return COLOR_MAP[color]?.fg || "#fff";
 		},
 		articleCountsChanged(event) {
-			fetch('/my_parts', {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({my_part: {part_id: event.target.dataset.id, count: event.target.value}})}).catch(error => {
+			fetch('/my_parts', {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({my_part: {part_id: event.target.dataset.id, count: event.target.value}})}).then(response => { if (!response.ok) throw new Error('Save failed'); }).catch(error => {
 				alert("Failed to save!");
 			});
 		},
@@ -343,7 +343,7 @@ export default {
 			if (comment && !this.myCommentOptions.includes(comment)) {
 				this.myCommentOptions.push(comment);
 			}
-			fetch('/my_parts', {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({my_part: {part_id: event.target.dataset.id, comment: comment}})}).catch(error => {
+			fetch('/my_parts', {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({my_part: {part_id: event.target.dataset.id, comment: comment}})}).then(response => { if (!response.ok) throw new Error('Save failed'); }).catch(error => {
 				alert("Failed to save!");
 			});
 		},
