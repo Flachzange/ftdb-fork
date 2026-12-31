@@ -44,20 +44,18 @@
 						</div>
 					</div>
 				<% end %>
-				<% if !@part.remarks.blank? %>
+				<% if !@part.part_group.remarks.blank? %>
 					<div class="row">
 						<div class="col-lg-12">
-							<h3 class="h6"><%= t("part.remarks") %></h3>
-							<span v-html="formatMarkdown('<%=@part.remarks.gsub("'", "\\\\'").gsub("\r", "\\r").gsub("\n", "\\n")%>')">
+							<span v-html="formatMarkdown('<%=@part.part_group.remarks.gsub("'", "\\\\'").gsub("\r", "\\r").gsub("\n", "\\n")%>')">
 							</span>
 						</div>
 					</div>
 				<% end %>
-				<% if !@part.part_group.remarks.blank? %>
+				<% if !@part.remarks.blank? %>
 					<div class="row">
 						<div class="col-lg-12">
-							<h3 class="h6"><%= t("part_group.remarks") %></h3>
-							<span v-html="formatMarkdown('<%=@part.part_group.remarks.gsub("'", "\\\\'").gsub("\r", "\\r").gsub("\n", "\\n")%>')">
+							<span v-html="formatMarkdown('<%=@part.remarks.gsub("'", "\\\\'").gsub("\r", "\\r").gsub("\n", "\\n")%>')">
 							</span>
 						</div>
 					</div>
