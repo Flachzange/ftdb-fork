@@ -19,7 +19,7 @@ class PartGroupMove
         note = source.remarks.strip
         existing = [part.remarks, target.remarks].compact_blank
         unless existing.any? { |text| "\n\n#{text.strip}\n\n".include?("\n\n#{note}\n\n") }
-          part.remarks = [part.remarks.presence, source.remarks].compact.join("\n\n")
+          part.remarks = [source.remarks, part.remarks.presence].compact.join("\n\n")
         end
       end
 
