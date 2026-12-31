@@ -49,21 +49,31 @@ module ApplicationHelper
 		"/oauth2/sign_in?#{{rd: request.fullpath}.to_query}"
 	end
 
+	# Send anonymous page views to the login. API and write requests keep the 401.
+	def deny_access
+		if @user.nil? && request.get? && request.format.html? && request.headers["Accept"].to_s.include?("text/html")
+			response.headers["Cache-Control"] = "no-store"
+			redirect_to login_url_with_return, status: :see_other
+		else
+			head :unauthorized
+		end
+	end
+
 	def signed_in_editor?
 		if !edit_allowed?
-			head :unauthorized
+			deny_access
 		end
 	end
 
 	def signed_in_admin?
 		if @user&.group != :admin
-			head :unauthorized
+			deny_access
 		end
 	end
 
 	def signed_in_user?
 		if @user.nil?
-			head :unauthorized
+			deny_access
 		end
 	end
 
