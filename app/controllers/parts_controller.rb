@@ -1,6 +1,6 @@
 class PartsController < ApplicationController
 	before_action :signed_in_editor?,  only: [:create, :edit, :update, :destroy, :newpartgroup, :editmovegroup, :updatemovegroup]
-	before_action :signed_in_admin?,  only: [:restore]
+	before_action :signed_in_admin?,  only: [:restore, :showhist, :partlisthist]
 
 	def index
 		respond_to do |format|
