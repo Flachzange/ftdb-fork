@@ -28,6 +28,24 @@ RSpec.describe 'Variant names and group moves', type: :request do
     expect(part.snapshots.count).to eq(1)
   end
 
+  it 'lists every variant group once and marks the current one' do
+    { 2011 => 'Edition', 2015 => nil }.each do |year, name|
+      Part.create!(part_group: target, alternative_title: name, hist_numbers_attributes: [{ number: '511932', year: year }])
+    end
+    Part.create!(part_group: source, color1: :red)
+    single = Part.create!(part_group: PartGroup.create!(category: category, title: 'Single'), color1: :blue)
+    Part.create!(part_group: PartGroup.create!(category: Category.create!(title: 'Other'), title: 'Elsewhere'))
+    get part_movegroup_path(part)
+    options = Nokogiri::HTML(response.body).css('select[name="part[part_group_id]"] option')
+    expect(options.map { |option| [option.text, option['value'].to_i] }).to eq([
+      ['Family (2 Varianten: 511932, Edition)', target.id],
+      ['Original (2 Varianten) – aktuelle Gruppe', source.id],
+      ['Single blau', single.part_group_id],
+      ['Neue Variantengruppe', 0]
+    ])
+    expect(options.select { |option| option['selected'] }.map { |option| option['value'].to_i }).to eq([source.id])
+  end
+
   it 'keeps explicit names and respects the opt-out' do
     part.update!(alternative_title: 'Edition')
     move(copy: '0')
