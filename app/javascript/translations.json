@@ -184,7 +184,13 @@
       "year": "Erscheinungsjahr"
     },
     "part_group": {
-      "remarks": "Gruppenbeschreibung"
+      "current": "%{title} – aktuelle Gruppe",
+      "new": "Neue Variantengruppe",
+      "remarks": "Gruppenbeschreibung",
+      "variants": {
+        "one": "%{count} Variante",
+        "other": "%{count} Varianten"
+      }
     },
     "part_list": {
       "total_amount": "Anzahl unterschiedlicher Teile:",

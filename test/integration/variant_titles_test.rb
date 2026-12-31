@@ -34,6 +34,24 @@ class VariantTitlesTest < ActionDispatch::IntegrationTest
 		assert_equal 1, @part.snapshots.count
 	end
 
+	test "the select lists every variant group once and marks the current one" do
+		{2011 => "Edition", 2015 => nil}.each do |year, name|
+			Part.create!(part_group: @target, alternative_title: name, hist_numbers_attributes: [{number: "511932", year: year}])
+		end
+		Part.create!(part_group: @source, color1: :red)
+		single = Part.create!(part_group: PartGroup.create!(category: @source.category, title: "Single"), color1: :blue)
+		Part.create!(part_group: PartGroup.create!(category: Category.create!(title: "Other"), title: "Elsewhere"))
+		get part_movegroup_path(@part), headers: @headers
+		options = css_select("select[name='part[part_group_id]'] option")
+		assert_equal [
+			["Family (2 Varianten: 511932, Edition)", @target.id],
+			["Original (2 Varianten) – aktuelle Gruppe", @source.id],
+			["Single blau", single.part_group_id],
+			["Neue Variantengruppe", 0]
+		], options.map { |option| [option.text, option["value"].to_i] }
+		assert_equal [@source.id], options.select { |option| option["selected"] }.map { |option| option["value"].to_i }
+	end
+
 	test "move keeps explicit names and respects the opt-out" do
 		@part.update!(alternative_title: "Edition")
 		move(copy: "0")
