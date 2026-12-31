@@ -229,6 +229,8 @@
       "year": "Erscheinungsjahr"
     },
     "part_group": {
+      "current": "%{title} (aktuelle Gruppe)",
+      "new": "Neue Variantengruppe",
       "remarks": "Gruppenbeschreibung"
     },
     "part_list": {

@@ -9,9 +9,9 @@
 		<div class="col-lg-4">
 			<div class="mb-3">
 				<%= form.label :part_group_id, t('group'), class: "form-label" %><br>
-				<% options = Part.eager_group.where(part_group: @part.part_group.category.part_groups).map { |p| [p.alternative_title.present? ? "#{p.part_group.title} — #{p.title}" : p.title, p.part_group_id] } %>
+				<% options = @part.part_group.category.part_groups.sort_by { |group| group.title.downcase }.map { |group| [group == @part.part_group ? t("part_group.current", title: group.title) : group.title, group.id] } %>
 				<% if @part.part_group.variants.size > 1 %>
-					<% options.push([t(:new), 0]) %>
+					<% options.push([t("part_group.new"), 0]) %>
 				<% end %>
 				<%= form.select :part_group_id, options, {selected: @part.part_group.id}, {class: "form-select select2"} %>
 				<% @part.errors.full_messages_for('part_group').each do |message| %>
