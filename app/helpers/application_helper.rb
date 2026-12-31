@@ -43,6 +43,12 @@ module ApplicationHelper
 		return nil
 	end
 
+	# oauth2-proxy returns to the path in "rd" after the login and validates it.
+	def login_url_with_return
+		return "/oauth2/sign_in" unless request.get?
+		"/oauth2/sign_in?#{{rd: request.fullpath}.to_query}"
+	end
+
 	def signed_in_editor?
 		if !edit_allowed?
 			head :unauthorized
