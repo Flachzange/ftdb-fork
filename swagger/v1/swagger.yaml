@@ -29,53 +29,63 @@ paths:
       parameters:
       - name: searchtext
         in: query
+        required: false
         description: Search for name or number of the part or kit.
         schema:
           type: string
       - name: searchcolums
         in: query
+        required: false
         description: Columns to search in as json array
         example: "[part_group.title, current_number]"
         schema:
           type: string
       - name: filters
         in: query
+        required: false
         description: 'Pass filters as json object {fieldname: ''value to filter for''}'
         schema:
           type: string
       - name: category
         in: query
+        required: false
         description: Category id to filter for
         schema:
           type: integer
       - name: include_my_parts
         in: query
+        required: false
         description: When _oauth2_proxy Cookie is sent and this parameter is true
           the user part count and comment is included. Defaults to false
         schema:
           type: boolean
       - name: page
         in: query
+        required: false
         schema:
           type: string
       - name: changedateFrom
         in: query
+        required: false
         description: Only parts which were updated after ISO time string
         example: '2025-10-31T09:00:00.000Z'
         schema:
           type: string
       - name: size
         in: query
+        required: false
         example: '100'
         schema:
           type: string
       - name: sortBy
         in: query
+        required: false
         description: Comma separated list of fields
         schema:
           type: string
       - name: sortAsc
         in: query
+        required: false
         description: "'true' for asc, 'false' for desc. Default unsorted. Comma separated."
         schema:
           type: string
@@ -96,8 +106,6 @@ paths:
                 required:
                 - totalElements
                 - content
-        '404':
-          description: not found
   "/parts/{id}/partlist":
     get:
       summary: Retrieves list of parts of a kit and their amount
@@ -225,16 +233,20 @@ components:
           type: integer
         current_number:
           type: string
+          nullable: true
           example: '123456'
           description: The part number as of today
         color1:
           type: string
+          nullable: true
           example: black
         color2:
           type: string
+          nullable: true
           example: red
         color3:
           type: string
+          nullable: true
           example: ''
         colors:
           type: array
@@ -248,13 +260,16 @@ components:
           description: true if bio material
         language:
           type: string
+          nullable: true
           example: de
         year:
           type: integer
+          nullable: true
           example: 1990
           description: The year the part was first produced in
         sfpartsid:
           type: string
+          nullable: true
           example: ''
         changedate:
           type: string
@@ -269,12 +284,14 @@ components:
             "$ref": "#/components/schemas/prod_period"
         remarks:
           type: string
+          nullable: true
           example: ''
           description: remarks unique to this variant
         part_group:
           "$ref": "#/components/schemas/part_group"
         ftdb30TicketNumber:
           type: integer
+          nullable: true
           example: 1234
         image:
           type: string
@@ -282,18 +299,22 @@ components:
           description: Path to the image relative to the host
         model_count:
           type: number
+          nullable: true
         price:
           type: object
           properties:
             foreign_price:
               type: number
+              nullable: true
               example: 1.23
               description: Price in foreign currency
             foreign_currency:
               type: string
+              nullable: true
               example: EUR
             base_price:
               type: number
+              nullable: true
               example: 1.23
               description: Price in base currency (EUR)
         my_part:
@@ -310,15 +331,18 @@ components:
           example: Einzelteile
         sfpartsid:
           type: string
+          nullable: true
           example: ''
         remarks:
           type: string
+          nullable: true
           example: ''
         parent_id:
           type: integer
+          nullable: true
       required:
       - id
-      - full_title
+      - title
     hist_number:
       type: object
       properties:
@@ -350,19 +374,24 @@ components:
           description: name of part
         remarks:
           type: string
+          nullable: true
           example: ''
           description: remarks shared by all variants
         weight:
           type: number
+          nullable: true
           description: weight of part
         length:
           type: number
+          nullable: true
           description: length of part
         width:
           type: number
+          nullable: true
           description: width of part
         height:
           type: number
+          nullable: true
           description: height of part
         category:
           "$ref": "#/components/schemas/category"
@@ -386,6 +415,7 @@ components:
           example: CAD-Zeichnung oder älteres Foto eines Bauteils
         ftdb30TicketNumber:
           type: string
+          nullable: true
         path:
           type: string
       required:
