@@ -19,6 +19,14 @@ class VariantTitlesTest < ActionDispatch::IntegrationTest
 		patch part_movegroup_path(@part), params: {part: {part_group_id: target, copy_remarks: copy}}, headers: @headers
 	end
 
+	test "article page shows the group description before the article description without headings" do
+		get part_path(@part), headers: @headers
+		assert_response :success
+		assert_match(/formatMarkdown\('Source note'\).*formatMarkdown\('Personal'\)/m, response.body)
+		assert_not_includes response.body, I18n.t("part.remarks")
+		assert_not_includes response.body, I18n.t("part_group.remarks")
+	end
+
 	test "move keeps the name and appends the note of the removed group" do
 		other = Part.create!(part_group: @target)
 		get part_movegroup_path(@part), headers: @headers
