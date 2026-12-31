@@ -1,6 +1,7 @@
 class PartsController < ApplicationController
 	before_action :signed_in_editor?,  only: [:create, :edit, :update, :destroy, :newpartgroup, :editmovegroup, :updatemovegroup]
 	before_action :signed_in_admin?,  only: [:restore]
+	before_action :require_existing_part, only: [:partlist, :contained, :attachments]
 
 	def index
 		respond_to do |format|
@@ -23,7 +24,7 @@ class PartsController < ApplicationController
 			end
 			format.json do
 				last = Part.order(:updated_at).last
-				if stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version + (@user&.cache_key_with_version || ""))
+				if !last || stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version + (@user&.cache_key_with_version || ""))
 					parts = get_parts
 					@totalElements = params[:size].to_i > 0 ? parts.total_entries : parts.count
 					@parts = parts
@@ -43,7 +44,7 @@ class PartsController < ApplicationController
 			end
 			format.rss do
 				last = Part.order(:updated_at).last
-				@parts = Rails.cache.fetch ["parts_rss", last.cache_key_with_version], expirese: 1.hour do
+				@parts = Rails.cache.fetch ["parts_rss", last.cache_key_with_version], expires_in: 1.hour do
 					Part.order(updated_at: :desc).limit(24)
 				end
 			end
@@ -75,12 +76,15 @@ class PartsController < ApplicationController
 
 	def partlist
 		last = PartListEntry.order(:updated_at).last
+		return render(json: []) if !last && request.format.json?
+		return head(:not_found) unless last
 		if stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version)
 			@partlist = PartListEntry.includes(:item_eager_all).where(:part_id => params[:part_id])
 			respond_to do |format|
 				format.json do
 				end
 				format.pdf do
+					return head(:not_found) if @partlist.empty?
 					partlistprint = @partlist.map{|entry| {part: entry.item_eager_all, part_number: entry.part_number, amount: entry.amount}}
 					pdf = PartPdf.new(partlistprint).header(t(:partlist, name: @partlist.first.part.part_group.title)).table
 					send_data pdf.render, filename: "#{I18n.transliterate(t(:partlist, name: @partlist.first.part.part_group.title))}.pdf", type: "application/pdf"
@@ -103,6 +107,7 @@ class PartsController < ApplicationController
 	def partlisthist
 		part = Part.find(params[:part_id])
 		@snapshot, @part = part.histentry(params[:idx].to_i)
+		return head :not_found if @part.nil?
 		@partlist = @part.part_list
 		render :action => 'partlist'
 	end
@@ -114,6 +119,8 @@ class PartsController < ApplicationController
 
 	def contained
 		last = PartListEntry.order(:updated_at).last
+		return render(json: []) if !last && request.format.json?
+		return head(:not_found) unless last
 		if stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version)
 			fresh_when last_modified: last.updated_at.utc, etag: last.cache_key_with_version
 			@partlist = PartListEntry.includes(:part_eager_all).where(:item_id => params[:part_id])
@@ -280,6 +287,10 @@ class PartsController < ApplicationController
 	end
 
 	private
+		def require_existing_part
+			head :not_found unless Part.exists?(id: params[:part_id])
+		end
+
 		def part_params
 			permit_group = [:id, :title, :weight, :remarks, :category_id, :length, :width, :height]
 			permit = [:year, :color1, :color2, :color3, :language, :remarks, :image, :bio, :model_count, :price, :price_currency, :base_price, hist_numbers_attributes: [:id, :number, :year, :_destroy], prod_periods_attributes: [:id, :from, :until, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id], part_group_attributes: permit_group]

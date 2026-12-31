@@ -497,7 +497,7 @@ export default {
 				<span v-html="formatMarkdown(props.data.part_group.remarks)" class="text-wrap"/>
 			</template>
 			<template #filter="{ filterModel }">
-			    <InputText v-model="filterModel.value" type="text" :placeholder="t('filter') + ' ' + ('part_group.remarks')"></InputText>
+			    <InputText v-model="filterModel.value" type="text" :placeholder="t('filter') + ' ' + t('part_group.remarks')"></InputText>
 			</template>
 		</Column>
 		<Column sortable v-if="!hidden_columns['part_group.weight']" field="part_group.weight" :header="t('part.weight')" style="min-width: 10vw;">

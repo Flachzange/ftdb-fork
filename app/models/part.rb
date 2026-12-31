@@ -148,6 +148,7 @@ class Part < ApplicationRecord
 
 	def histentry(idx)
 		snapshot = snapshots[idx]
+		return [nil, nil] if snapshot.nil?
 		part, reified_children_hash = snapshot.fetch_reified_items
 		ActiveRecord::Base.transaction do
 			if !part.nil?
