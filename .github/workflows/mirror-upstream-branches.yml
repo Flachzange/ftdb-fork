@@ -1,0 +1,54 @@
+# Copies the branches upstream/* to the maintainer's own GitLab copy.
+# It never overwrites or deletes GitLab branches and never opens a merge request.
+#
+# This file has to live on the default branch: upstream/* branches start at the
+# original project and contain no fork files, so a push trigger would not fire.
+name: Mirror upstream branches to GitLab
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mirror-upstream-branches
+
+jobs:
+  mirror:
+    if: github.repository == 'Flachzange/ftdb-fork' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITLAB_URL: git@gitlab.com:Flachzange/ftdb-fork.git
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Prepare SSH access
+        env:
+          DEPLOY_KEY: ${{ secrets.GITLAB_DEPLOY_KEY }}
+        run: |
+          if [ -z "$DEPLOY_KEY" ]; then
+            echo "::error::Secret GITLAB_DEPLOY_KEY is missing."
+            exit 1
+          fi
+          umask 077
+          # Secrets pasted on Windows may contain CR line endings, which OpenSSH rejects.
+          printf '%s\n' "$DEPLOY_KEY" | tr -d '\r' > "$RUNNER_TEMP/gitlab_key"
+          # Published at https://docs.gitlab.com/user/gitlab_com/#ssh-known_hosts-entries
+          echo 'gitlab.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAfuCHKVTjquxvt6CM6tdG4SLp1Btn/nOeHHE5UOzRdf' > "$RUNNER_TEMP/gitlab_known_hosts"
+          echo "GIT_SSH_COMMAND=ssh -i $RUNNER_TEMP/gitlab_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/gitlab_known_hosts" >> "$GITHUB_ENV"
+      - name: Push upstream branches
+        run: |
+          if [ -z "$(git for-each-ref refs/remotes/origin/upstream/)" ]; then
+            echo "No upstream/* branches found."
+            exit 0
+          fi
+          # No force and no prune: a diverged GitLab branch is rejected and fails the run.
+          git push -o ci.skip "$GITLAB_URL" 'refs/remotes/origin/upstream/*:refs/heads/upstream/*'
+      - name: Remove key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/gitlab_key"
