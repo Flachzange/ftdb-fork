@@ -1,0 +1,14 @@
+<% provide(:title, t("kit_tiles.series")) %>
+
+<div class="container-fluid kits">
+	<div class="d-flex align-items-center mt-3">
+		<h1 class="mb-0 me-auto"><%= t("kit_tiles.series") %></h1>
+		<%= link_to t("kit_tiles.start"), root_path %>
+	</div>
+	<% @areas.each do |area, tiles| %>
+		<h2><%= area.title %></h2>
+		<div class="kit-tiles">
+			<%= render partial: "tile", collection: tiles %>
+		</div>
+	<% end %>
+</div>
