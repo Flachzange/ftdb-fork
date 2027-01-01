@@ -27,6 +27,26 @@ featured:
   - 1991 # Advanced
   - 1987 # Robotics
 
+# Catalogues, lists and club magazines below the series. Every section covers its
+# categories including subcategories and shows the image of the cover article.
+# The names are in config/locales/de.yml under kit_tiles.documents.
+documents:
+  catalogs:
+    categories: [2423, 2421] # K4 - Kataloge, K3 - Programme
+    cover: 20476 # Gesamtkatalog (39090, 1986)
+  leaflets:
+    categories: [2419, 2417] # K2 - Prospekte, K1 - Neuheiten
+    cover: 17451 # Prospekt hobby (39502, 1971)
+  parts:
+    categories: [2429] # K6 - Einzelteile
+    cover: 15457 # Einzelteilübersicht 1976 (RN162)
+  dealers:
+    categories: [2426] # K5 - Händler
+    cover: 18868 # Katalog Händler (39127, 1970)
+  club:
+    categories: [2411] # F1 - FanClub-News
+    cover: 17862 # Club-Nachrichten 25 (1975-4)
+
 # Typical kit per decade: first year => article
 decades:
   1960: 15669 # Grundkasten 100 (30100, 1966)

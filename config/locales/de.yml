@@ -104,6 +104,13 @@ de:
     title: "Fischertechnik entdecken"
     by_decade: "Nach Jahrzehnt"
     by_series: "Nach Reihe"
+    by_document: "Kataloge, Listen und Clubhefte"
+    documents:
+      catalogs: "Kataloge und Programme"
+      leaflets: "Prospekte und Neuheiten"
+      parts: "Einzelteilübersichten und Preislisten"
+      dealers: "Händlerunterlagen"
+      club: "Clubhefte"
     first_decade: "%{from} bis %{to}"
     decade: "%{decade}er"
     span: "%{from} bis %{to}"
@@ -119,6 +126,7 @@ de:
     table: "Als Tabelle anzeigen"
     more_editions: "weitere Ausgaben: %{years}"
     without_year: "ohne Jahr"
+    also_in: "auch %{languages}"
   nav:
     about: "Danksagungen"
     legal_notice: "Impressum"

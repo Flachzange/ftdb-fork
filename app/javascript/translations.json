@@ -91,9 +91,18 @@
     "history": "Änderungshistorie",
     "kit_tiles": {
       "all_series": "Alle Reihen anzeigen",
+      "also_in": "auch %{languages}",
       "by_decade": "Nach Jahrzehnt",
+      "by_document": "Kataloge, Listen und Clubhefte",
       "by_series": "Nach Reihe",
       "decade": "%{decade}er",
+      "documents": {
+        "catalogs": "Kataloge und Programme",
+        "club": "Clubhefte",
+        "dealers": "Händlerunterlagen",
+        "leaflets": "Prospekte und Neuheiten",
+        "parts": "Einzelteilübersichten und Preislisten"
+      },
       "first_decade": "%{from} bis %{to}",
       "more_editions": "weitere Ausgaben: %{years}",
       "other": "%{name}: Weitere",
