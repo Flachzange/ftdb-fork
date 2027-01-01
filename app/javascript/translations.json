@@ -295,6 +295,8 @@
         "one": "%{count} Fassung",
         "other": "%{count} Fassungen"
       },
+      "search_all": "In allen Kategorien suchen",
+      "search_instructions": "Nur in %{name} suchen",
       "with_pdf": "%{count} mit PDF",
       "year": "Jahr",
       "year_hint": "Jahr (Pflicht bei Nummer)"

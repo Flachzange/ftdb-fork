@@ -75,6 +75,23 @@ RSpec.describe 'Instructions and enclosures of kits', type: :request do
     expect(Part.exists?(first.id)).to be(true)
   end
 
+  it 'limits the search to instruction categories with their subcategories' do
+    get edit_part_path(kit)
+    expect(html.at_css('#supplements')['data-categories']).to eq('')
+    root = Category.create!(title: 'Anleitungen')
+    child = Category.create!(title: 'Bauanleitungen alt', parent: root)
+    sub = Category.create!(title: 'Statik', parent: root)
+    inside = Part.create!(part_group: PartGroup.create!(category: sub, title: 'Hit'))
+    article('Hit elsewhere')
+    get edit_part_path(kit)
+    expect(html.at_css('#supplements')['data-categories']).to eq(root.id.to_s)
+    expect(html.at_css('#supplement_category option[selected]')['value']).to eq(root.id.to_s)
+    get '/parts.json', params: { searchtext: 'hit', category: "#{child.id},#{root.id}" }
+    expect(response.parsed_body['content'].map { |row| row['id'] }).to eq([inside.id])
+    get '/parts.json', params: { searchtext: 'hit', category: '-1' }
+    expect(response.parsed_body['content']).to eq([])
+  end
+
   it 'edits links only from the kit' do
     link(first)
     get edit_part_path(first)

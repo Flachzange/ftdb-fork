@@ -118,6 +118,8 @@ de:
     with_pdf: "%{count} mit PDF"
     assign: "Anleitung oder Beilage zuordnen"
     one: "Anleitung oder Beilage"
+    search_all: "In allen Kategorien suchen"
+    search_instructions: "Nur in %{name} suchen"
     create: "Nicht gefunden? Neuen Artikel mit PDF anlegen"
     create_title: "Neue Anleitung oder Beilage anlegen"
     create_submit: "Anlegen und zuordnen"

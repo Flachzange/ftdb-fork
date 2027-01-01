@@ -1,4 +1,5 @@
-<div class="row mb-4 supplements" id="supplements" data-controller="nested-rondo" data-nested-rondo-field-class-value="supplement-field">
+<% categories = PartSupplement.instruction_categories %>
+<div class="row mb-4 supplements" id="supplements" data-categories="<%= categories.map(&:id).join(",") %>" data-search-all="<%= t("supplement.search_all") %>" data-search-instructions="<%= t("supplement.search_instructions", name: categories.map { |category| "„#{category.title}“" }.uniq.to_sentence) %>" data-controller="nested-rondo" data-nested-rondo-field-class-value="supplement-field">
 	<div class="col-lg-12">
 		<h2>
 			<%= t("supplement.heading") %>

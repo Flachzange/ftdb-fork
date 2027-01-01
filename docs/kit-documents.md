@@ -2,6 +2,8 @@
 
 Auf der Bearbeiten-Seite eines Baukastens lassen sich Anleitungen, Poster und andere Beilagen zuordnen. Die Anleitung zeigt unter „Gehört zu“ ihre Baukästen nur an. Anleitungen bleiben normale Artikel. PDFs hängen am Anleitungsartikel.
 
+Die Suche ist auf Kategorien voreingestellt, deren Name „Anleitung“ enthält, samt Unterkategorien. Über „In allen Kategorien suchen“ lässt sich das je Zeile aufheben, etwa für Poster. Gibt es keine solche Kategorie, sucht sie überall.
+
 Die Zuordnung nennt einen Artikel, steht aber für dessen ganze Variantengruppe. Am Kasten erscheinen alle Fassungen, auch später angelegte. In eine Gruppe gehören deshalb nur Fassungen derselben Anleitung. Die Art bestimmt, ob ein Eintrag unter „Anleitungen“ oder „Weitere Beilagen“ steht. „Nur online“ gilt für die ganze Gruppe.
 
 Verlässt ein zugeordneter Artikel seine Gruppe oder wird er gelöscht, übernimmt eine verbleibende Fassung die Zuordnung. Zieht der letzte Artikel um, wandert sie mit. Die letzte Fassung lässt sich erst löschen, wenn keine Zuordnung mehr besteht. Vorhandene Stücklisten werden nicht geändert. Beilagen zählen nicht zum Bestand aus Baukästen.

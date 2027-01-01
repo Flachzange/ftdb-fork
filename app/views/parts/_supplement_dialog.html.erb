@@ -1,3 +1,5 @@
+<% categories = PartSupplement.instruction_categories %>
+<% preset = categories.find { |category| category.title.casecmp?("Anleitungen") } || (categories.first if categories.one?) %>
 <button type="button" id="supplementDialogOpen" class="d-none" data-bs-toggle="modal" data-bs-target="#supplementDialog"><%= t("supplement.create") %></button>
 <div class="modal fade" id="supplementDialog" tabindex="-1" aria-labelledby="supplementDialogTitle" aria-hidden="true">
 	<div class="modal-dialog modal-lg">
@@ -13,7 +15,7 @@
 				</div>
 				<div class="mb-3">
 					<label class="form-label" for="supplement_category"><%= t("category.one") %></label>
-					<%= select_tag "part[part_group_attributes][category_id]", options_for_select(Category.all.sort_by(&:full_title).map { |cat| [cat.full_title, cat.id] }), id: "supplement_category", prompt: t("supplement.choose"), required: true, class: "form-select" %>
+					<%= select_tag "part[part_group_attributes][category_id]", options_for_select(Category.all.sort_by(&:full_title).map { |cat| [cat.full_title, cat.id] }, preset&.id), id: "supplement_category", prompt: t("supplement.choose"), required: true, class: "form-select" %>
 				</div>
 				<div class="row">
 					<div class="col-lg-4 mb-3">

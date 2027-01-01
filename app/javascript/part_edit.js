@@ -28,6 +28,10 @@ const loadParlistPartsSelect = () => {
 		if ($(element).hasClass("select2-hidden-accessible")) {
 			return; // already initialized
 		}
+		const categories = element.closest(".supplements")?.dataset.categories;
+		if (categories) {
+			element.dataset.category = categories;
+		}
 		$(element).select2({
 			ajax: {
 				url: urlParts.href,
@@ -35,7 +39,8 @@ const loadParlistPartsSelect = () => {
 				data: (params) => {
 					return {
 						searchtext: params.term,
-						searchcolums: JSON.stringify(["part_group.title", "hist_numbers"])
+						searchcolums: JSON.stringify(["part_group.title", "hist_numbers"]),
+						...(element.dataset.category ? {category: element.dataset.category} : {}),
 					};
 				},
 				cache: true,
@@ -61,9 +66,29 @@ const loadParlistPartsSelect = () => {
 			},
 		});
 		if (element.classList.contains("supplement-item")) {
+			if (categories) {
+				offerAllCategories(element, categories);
+			}
 			offerNewSupplement(element);
 		}
 	});
+};
+
+// Posters and other enclosures may be filed outside the instruction categories.
+const offerAllCategories = (element, categories) => {
+	const texts = element.closest(".supplements").dataset;
+	const $dropdown = $(element).data("select2").$dropdown;
+	const button = document.createElement("button");
+	button.type = "button";
+	button.className = "btn btn-link d-block supplement-scope";
+	button.textContent = texts.searchAll;
+	button.addEventListener("click", () => {
+		const filtered = !element.dataset.category;
+		element.dataset.category = filtered ? categories : "";
+		button.textContent = filtered ? texts.searchAll : texts.searchInstructions;
+		$dropdown.find(".select2-search__field").trigger("focus").trigger("input");
+	});
+	$dropdown.find(".select2-dropdown").append(button);
 };
 
 // The dialog lives outside the article form and fills the row it was opened from.

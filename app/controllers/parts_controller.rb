@@ -406,7 +406,7 @@ class PartsController < ApplicationController
 				end
 			end
 			if !params[:category].blank?
-				parts = parts.where(:part_groups => {:categories => {:id => Category.find_by_id(params[:category])&.all_categories}})
+				parts = parts.where(:part_groups => {:categories => {:id => Category.where(id: params[:category].to_s.split(",")).flat_map(&:all_categories)}})
 			end
 			if !params[:changedateFrom].blank?
 				date = DateTime.parse(params[:changedateFrom])

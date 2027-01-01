@@ -25,6 +25,13 @@ class PartSupplement < ApplicationRecord
 	validates_uniqueness_of :item_id, scope: :part_id
 	validate :not_itself
 
+	# Categories have no type, so go by the name. Matches below another match are
+	# covered by their parent. Empty if an installation has no such category.
+	def self.instruction_categories
+		matches = Category.where("lower(title) LIKE ?", "%anleitung%").to_a
+		matches.reject { |category| (category.all_parents - [category]).intersect?(matches) }
+	end
+
 	# Point links at a remaining variant when an article leaves its group.
 	def self.repoint(item, group_id)
 		links = where(item_id: item.id).to_a
