@@ -45,6 +45,9 @@ de:
     title: "Name"
     image: "Bild"
     current_number: "Aktuelle Art.-Nr."
+    other_numbers: "weitere: %{numbers}"
+    no_number: "ohne Nummer"
+    master_data: "Alle Stammdaten"
     prod_periods:
       one: "im ft-Programm"
       other: "im ft-Programm"
@@ -62,6 +65,10 @@ de:
     width: "Breite (mm)"
     height: "Höhe (mm)"
     dimensions: "Abmessungen (mm)"
+    sizes:
+      length: "Länge"
+      width: "Breite"
+      height: "Höhe"
     weight: "Gewicht (g)"
     variants: "Varianten"
     variants_of: "Varianten %{name}"
@@ -87,6 +94,7 @@ de:
     model_count: "Anzahl Modelle"
     price: 'Erscheinungspreis'
   my_part:
+    stock: "Mein Bestand"
     count: "Bestand"
     comment: "Eigener Kommentar"
   bio:
