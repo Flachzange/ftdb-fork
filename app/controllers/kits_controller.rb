@@ -1,10 +1,12 @@
 class KitsController < ApplicationController
 	before_action { @catalog = KitCatalog.new }
+	before_action(only: [:index, :year, :documents]) { @documents = DocumentCatalog.new }
 
 	def index
 		@decades = @catalog.decades.map { |decade| decade_tile(decade) }
 		@series = @catalog.featured.map { |category| series_tile(category) }
 		load_images(@decades + @series)
+		@sections = @documents.sections.map { |section| document_tile(section) }
 	end
 
 	def decade
@@ -28,6 +30,11 @@ class KitsController < ApplicationController
 		load_parts(kits)
 	end
 
+	def documents
+		@section = params[:section]
+		raise ActiveRecord::RecordNotFound unless @documents.sections.include?(@section)
+	end
+
 	def all_series
 		@areas = @catalog.areas.map { |area, series| [area, series.map { |category| series_tile(category) }] }
 		load_images(@areas.flat_map(&:last))
@@ -47,10 +54,18 @@ class KitsController < ApplicationController
 		end
 
 		def series_tile(category)
-			from, to = @catalog.span(category)
-			text = from == to ? from.to_s : t("kit_tiles.span", from: from, to: to)
-			{ title: helpers.series_title(@catalog, category), text: text, path: series_kits_path(category),
+			{ title: helpers.series_title(@catalog, category), text: span_text(@catalog.span(category)), path: series_kits_path(category),
 				cover: @catalog.cover(:series, category.id, @catalog.in_series(category)) }
+		end
+
+		def document_tile(section)
+			cover = @documents.cover(section)
+			@parts[cover.id] = cover if cover
+			{ title: t(section, scope: "kit_tiles.documents"), text: span_text(@documents.span(section)), path: documents_kits_path(section), cover: cover&.id }
+		end
+
+		def span_text((from, to))
+			from == to ? from.to_s : t("kit_tiles.span", from: from, to: to)
 		end
 
 		def series_names(kits)

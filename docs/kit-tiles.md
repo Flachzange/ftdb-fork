@@ -6,6 +6,14 @@ Die Startseite führt über Jahrzehnte und Reihen zu den Baukästen. Die bisheri
 - **Jahr** ist das Erscheinungsjahr des Artikels. Jahre vor 1966 gelten als Platzhalter und erscheinen nur in der Reihe.
 - **Varianten** einer Gruppe zählen als ein Kasten in ihrem frühesten Jahr. Varianten mit eigenem Namen sind eigene Kästen.
 
+## Kataloge, Listen und Clubhefte
+
+Unter den Reihen stehen Kacheln für Kataloge, Prospekte, Einzelteil- und Preislisten, Händlerunterlagen und Clubhefte. Die Jahresseiten zeigen unter den Kästen, was davon im selben Jahr erschienen ist. `config/kit_tiles.yml` legt unter `documents` fest, welche Kategorien samt Unterkategorien zu einer Kachel gehören.
+
+- **Ausgaben:** Ein Artikel erscheint in jedem Jahr, für das eine Artikelnummer oder „-“ eingetragen ist, und in seinem ersten Jahr. Spätere Einträge ohne Nummer beenden nur die vorherige.
+- **Übersetzungen** einer Gruppe stehen in einer Kachel.
+- **Jahre vor 1966** sind Platzhalter. Solche Artikel stehen nur in der Übersicht ihrer Kachel, mit dem gespeicherten Jahr.
+
 ## Bilder der Kacheln
 
 `config/kit_tiles.yml` ordnet jeder Kachel einen typischen Kasten zu. Die Nummer ist die ID aus der Artikeladresse (`/parts/<ID>`). Gezeigt wird dessen Standardbild. Änderungen wirken nach einem Neustart.

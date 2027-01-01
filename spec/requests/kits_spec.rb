@@ -82,6 +82,72 @@ RSpec.describe 'Kit tiles', type: :request do
     expect(tiles).to eq(['Universal'])
   end
 
+  describe 'documents' do
+    let(:leaflets) { Category.create!(title: 'K2 - Prospekte', parent: Category.create!(title: 'Werbung')) }
+    let(:leaflet) { Category.create!(title: 'Prospekt', parent: leaflets) }
+
+    before do
+      kit('Statik', 1970)
+      stub_const('DocumentCatalog::SECTIONS', { 'leaflets' => { 'categories' => [leaflets.id] }, 'club' => { 'categories' => [0] } })
+    end
+
+    def headings
+      page.css('h2').map(&:text)
+    end
+
+    it 'shows a tile per section and the documents of a year below the kits' do
+      kit('hobby', 1970, category: leaflet)
+      kit('1971', 1971, category: leaflets)
+      get '/', headers: html
+      expect(tiles.last).to eq(I18n.t('kit_tiles.documents.leaflets'))
+      get '/kits/years/1970', headers: html
+      expect(headings).to eq(['Statik', I18n.t('kit_tiles.by_document')])
+      expect(tiles).to eq(['Statik', 'Prospekt hobby'])
+    end
+
+    it 'hides the sections without documents' do
+      ['/', '/kits/years/1970'].each do |path|
+        get path, headers: html
+        expect(headings).not_to include(I18n.t('kit_tiles.by_document'))
+      end
+      %w[leaflets club unknown].each do |section|
+        get "/kits/documents/#{section}", headers: html
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+
+    it 'repeats a document in the years of its numbers, but not where a number ends' do
+      numbers = [{ number: 'A1', year: 1970 }, { number: '', year: 1972 }, { number: 'A2', year: 1974 }]
+      Part.create!(part_group: PartGroup.create!(title: 'Liste', category: leaflets), hist_numbers_attributes: numbers)
+      [1972, 1974].each { |year| kit("K#{year}", year) }
+      found = [1970, 1972, 1974].select do |year|
+        get "/kits/years/#{year}", headers: html
+        tiles.include?('Liste')
+      end
+      expect(found).to eq([1970, 1974])
+      expect(page.css('.kit-tile small').last.text).to eq('A2')
+    end
+
+    it 'combines translations and keeps placeholder years in the list only' do
+      german = kit('Heft', 1970, category: leaflets)
+      kit('dutch', 1970, category: leaflets, group: german.part_group, language: :nl)
+      kit('Alt', 1960, category: leaflets)
+      get '/kits/documents/leaflets', headers: html
+      expect(tiles).to eq(%w[Heft Alt])
+      expect(page.css('.kit-tile small').map(&:text)).to eq(['NHeft · 1970 · auch holländisch', 'NAlt · 1960'])
+      expect(page.at_css('.kit-tile')['href']).to eq("/parts/#{german.id}")
+    end
+
+    it 'uses the configured cover if it belongs to the section' do
+      first = kit('A', 1970, category: leaflets, image: true)
+      second = kit('B', 1971, category: leaflets, image: true)
+      [[second.id, second], [0, first]].each do |cover, expected|
+        stub_const('DocumentCatalog::SECTIONS', { 'leaflets' => { 'categories' => [leaflets.id], 'cover' => cover } })
+        expect(DocumentCatalog.new.cover('leaflets')).to eq(expected)
+      end
+    end
+  end
+
   describe 'cover' do
     def cover(kits_config)
       stub_const('KitCatalog::TILES', KitCatalog::TILES.merge('years' => kits_config))

@@ -1,0 +1,12 @@
+<% title = t(@section, scope: "kit_tiles.documents") %>
+<% provide(:title, title) %>
+
+<div class="container-fluid kits">
+	<div class="d-flex flex-wrap align-items-center gap-3 mt-3 mb-4">
+		<h1 class="mb-0"><%= title %></h1>
+		<span class="ms-auto"><%= link_to t("kit_tiles.start"), root_path %></span>
+	</div>
+	<div class="kit-tiles">
+		<%= render partial: "document", collection: @documents.documents(@section), locals: { year: nil } %>
+	</div>
+</div>

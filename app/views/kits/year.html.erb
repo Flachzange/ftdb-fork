@@ -11,4 +11,11 @@
 			<%= render partial: "kit", collection: kits, locals: { show_year: false } %>
 		</div>
 	<% end %>
+	<% documents = @documents.in_year(@year) %>
+	<% if documents.any? %>
+		<h2><%= t("kit_tiles.by_document") %></h2>
+		<div class="kit-tiles">
+			<%= render partial: "document", collection: documents, locals: { year: @year } %>
+		</div>
+	<% end %>
 </div>
