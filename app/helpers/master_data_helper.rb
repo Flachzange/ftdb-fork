@@ -1,20 +1,19 @@
 module MasterDataHelper
 
-	# Every stored value of the article page as [label, values]. The values are
-	# listed one by one and never merged, rounded or derived, so that mistakes in
-	# the data stay visible.
+	# Every stored value of the article page as [label, values]. Empty fields stay
+	# in the list and numbers are not rounded.
 	def part_master_data(part)
 		group = part.part_group
 		rows = [
 			[t("part.current_number"), [part.current_number.presence]],
-			[t("part.hist_numbers", count: part.hist_numbers.size), part.hist_numbers.map { |entry| "#{entry.number.presence || t("part.no_number")} (#{entry.year || "–"})" }],
+			[t("part.hist_numbers", count: part.hist_numbers.size), part_number_periods(part)],
 			[t("part.prod_periods", count: part.prod_periods.size), part.prod_periods.map { |period| "#{period.from}-#{period.until}" }],
 			[t("part.colors"), [part_colors(part).presence]],
 			[t("part.bio"), [t(part.bio, scope: "bio", default: "")]],
 			[t("part.language"), [(t(part.language, scope: "languages") if part.language)]],
 			[t("part.year"), [part.year]],
 			[t("part.weight"), [exact_number(group.weight)]],
-			[t("part.dimensions_order"), [part_dimensions(group)]]
+			[t("part.dimensions"), [part_dimensions(group)]]
 		]
 		rows << [t("part.model_count"), [exact_number(part.model_count)]] if part.is_box?
 		rows << [t("part.price"), [part_price(part)]]
@@ -29,15 +28,32 @@ module MasterDataHelper
 		part.hist_numbers.map(&:number).compact_blank.uniq - [part.current_number]
 	end
 
+	# Same periods as formatHistNumbers in common.mjs: an entry without a number
+	# ends the number before it. Without such a number it is information of its
+	# own and gets a line.
+	def part_number_periods(part)
+		entries = part.hist_numbers.sort_by.with_index { |entry, index| [entry.year || 0, index] }
+		entries.each_with_index.filter_map do |entry, index|
+			if entry.number.present?
+				last = entries[index + 1]&.year&.pred
+				last = nil if last == entry.year
+				"#{entry.number} (#{[entry.year || "–", last].compact.join("-")})"
+			elsif index.zero? || entries[index - 1].number.blank?
+				"#{t("part.no_number")} (#{entry.year || "–"})"
+			end
+		end
+	end
+
 	private
 		def exact_number(value)
 			number_with_precision(value, precision: 10, strip_insignificant_zeros: true, delimiter: "") unless value.nil?
 		end
 
-		# A missing measure keeps its place, otherwise nobody can tell which one it is.
+		# Incomplete measures are named, otherwise nobody can tell them apart.
 		def part_dimensions(group)
-			sizes = [group.length, group.width, group.height]
-			sizes.map { |size| exact_number(size) || "–" }.join(" x ") if sizes.any?
+			sizes = { length: group.length, width: group.width, height: group.height }.compact.transform_values { |size| exact_number(size) }
+			return sizes.values.join("x") if sizes.size == 3
+			sizes.map { |name, size| "#{t(name, scope: "part.sizes")} #{size}" }.join(", ")
 		end
 
 		def part_price(part)

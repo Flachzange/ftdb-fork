@@ -19,11 +19,29 @@ RSpec.describe 'Article page', type: :request do
     list.css('dt').zip(list.css('dd')).to_h { |label, value| [label.text, value.css('div').map(&:text)] }
   end
 
-  it 'lists every number entry with its stored year, also entries without a number' do
-    PartHistNumber.insert_all!([['75300', 2007], ['136528', 2009], ['', 2009]].map { |number, year| { part_id: part.id, number: number, year: year, created_at: Time.current, updated_at: Time.current } })
-    part.update_columns(current_number: '136528', year: 2007)
-    expect(master_data[I18n.t('part.hist_numbers.other')]).to contain_exactly('75300 (2007)', '136528 (2009)', "#{I18n.t('part.no_number')} (2009)")
-    expect(page.at_css('.master-data-main').text.squish).to include("136528 (#{I18n.t('part.other_numbers', numbers: '75300')})")
+  def add_numbers(*entries)
+    PartHistNumber.insert_all!(entries.map { |number, year| { part_id: part.id, number: number, year: year, created_at: Time.current, updated_at: Time.current } })
+  end
+
+  def number_rows
+    master_data.find { |label, _| label.start_with?(I18n.t('part.hist_numbers.one')) }.last
+  end
+
+  it 'reads an entry without a number as the end of the number before it' do
+    add_numbers(['75302', 2007], ['', 2016], ['215786', 2025])
+    part.update_columns(current_number: '215786', year: 2007)
+    expect(number_rows).to eq(['75302 (2007-2015)', '215786 (2025)'])
+    expect(page.at_css('.master-data-main').text.squish).to include("215786 (#{I18n.t('part.other_numbers', numbers: '75302')})")
+  end
+
+  it 'keeps a period that runs backwards visible' do
+    add_numbers(['75300', 2007], ['136528', 2009], ['', 2009])
+    expect(number_rows).to eq(['75300 (2007-2008)', '136528 (2009-2008)'])
+  end
+
+  it 'shows the year of an entry without a number that ends nothing' do
+    add_numbers([nil, 2012])
+    expect(number_rows).to eq(["#{I18n.t('part.no_number')} (2012)"])
   end
 
   it 'shows all periods and does not hide a reversed one' do
@@ -31,10 +49,12 @@ RSpec.describe 'Article page', type: :request do
     expect(master_data[I18n.t('part.prod_periods.other')]).to eq(['1990-1980', '1995-'])
   end
 
-  it 'neither rounds the weight nor drops the position of a missing measure' do
+  it 'does not round the weight and names incomplete measures' do
     data = master_data
     expect(data[I18n.t('part.weight')]).to eq(['1234,567'])
-    expect(data[I18n.t('part.dimensions_order')]).to eq(['440 x – x 80,5'])
+    expect(data[I18n.t('part.dimensions')]).to eq(['Länge 440, Höhe 80,5'])
+    group.update_columns(width: 20)
+    expect(master_data[I18n.t('part.dimensions')]).to eq(['440x20x80,5'])
   end
 
   it 'keeps empty fields and a negative bio flag in the list' do

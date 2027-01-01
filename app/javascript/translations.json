@@ -195,7 +195,6 @@
       "copy_remarks": "Beschreibung der bisherigen Gruppe in diesen Artikel übernehmen",
       "current_number": "Aktuelle Art.-Nr.",
       "dimensions": "Abmessungen (mm)",
-      "dimensions_order": "Länge x Breite x Höhe (mm)",
       "height": "Höhe (mm)",
       "hist_numbers": {
         "one": "Artikelnummer",
@@ -227,6 +226,11 @@
         "title": "Teilesuche"
       },
       "sharedGroup": "%{name} (Geteilt für alle Varianten)",
+      "sizes": {
+        "height": "Höhe",
+        "length": "Länge",
+        "width": "Breite"
+      },
       "title": "Name",
       "variants": "Varianten",
       "variants_of": "Varianten %{name}",

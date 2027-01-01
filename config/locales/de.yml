@@ -65,7 +65,10 @@ de:
     width: "Breite (mm)"
     height: "Höhe (mm)"
     dimensions: "Abmessungen (mm)"
-    dimensions_order: "Länge x Breite x Höhe (mm)"
+    sizes:
+      length: "Länge"
+      width: "Breite"
+      height: "Höhe"
     weight: "Gewicht (g)"
     variants: "Varianten"
     variants_of: "Varianten %{name}"
