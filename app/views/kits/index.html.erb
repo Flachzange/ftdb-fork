@@ -26,4 +26,11 @@
 	<p class="text-center my-4">
 		<%= link_to t("kit_tiles.all_series"), all_series_kits_path, class: "btn btn-outline-primary btn-lg" %>
 	</p>
+
+	<% if @sections.any? %>
+		<h2><%= t("kit_tiles.by_document") %></h2>
+		<div class="kit-tiles">
+			<%= render partial: "tile", collection: @sections %>
+		</div>
+	<% end %>
 </div>
