@@ -44,6 +44,10 @@ class DocumentCatalog
 		end
 	end
 
+	def category_ids
+		SECTIONS.values.flat_map { |config| config["categories"] }.flat_map { |id| descendants(id) }
+	end
+
 	def span(section)
 		documents(section).flat_map(&:parts).flat_map { |part| self.class.editions(part) }.minmax.compact
 	end

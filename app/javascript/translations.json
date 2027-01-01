@@ -283,6 +283,49 @@
       "name": "Wiederherstellen"
     },
     "save": "Speichern",
+    "statistics": {
+      "all_kits": "Alle Baukästen",
+      "article": "Artikel",
+      "articles": {
+        "one": "1 Artikel",
+        "other": "%{count} Artikel"
+      },
+      "category": "Kategorie",
+      "edit": "Bearbeiten",
+      "gaps": "Was noch fehlt",
+      "gaps_hint": "Gezählt werden einzelne Artikel, auch Varianten.",
+      "groups": {
+        "documents": "Kataloge, Listen und Clubhefte",
+        "kits": "Baukästen",
+        "others": "Übrige Artikel"
+      },
+      "hints": {
+        "early_year": "fischertechnik gibt es seit 1966. Häufig ist 1960 als Platzhalter eingetragen.",
+        "reversed_period": "Das Ende liegt vor dem Beginn, oft durch zwei Einträge im selben Jahr.",
+        "without_image": "Es ist kein Standardbild festgelegt.",
+        "without_number": "Zu einem Jahr fehlt die Nummer. Einträge, die nur eine vorherige Nummer beenden, zählen nicht.",
+        "without_series": "Der Artikel liegt direkt in einer Oberkategorie.",
+        "without_year": "Es ist kein Erscheinungsjahr eingetragen."
+      },
+      "link": "Statistik: alle Jahre und Reihen auf einen Blick",
+      "lists": {
+        "early_year": "Jahr vor 1966",
+        "reversed_period": "Zeitraum läuft rückwärts",
+        "without_image": "Ohne Bild",
+        "without_number": "Ohne Artikelnummer",
+        "without_series": "Ohne Reihe",
+        "without_year": "Ohne Jahr"
+      },
+      "no_number": "ohne Nummer",
+      "numbers": "Artikelnummern",
+      "periods": "Zeiträume",
+      "releases": "Erschienene Baukästen nach Reihe und Jahr",
+      "releases_hint": "Ein Klick auf eine Zahl führt zu den Kästen dieses Jahres. Varianten zählen als ein Kasten in ihrem frühesten Jahr. Kataloge und Listen zählen in jedem Jahr mit einer Ausgabe. „Ohne Jahr“ enthält auch Jahre vor 1966.",
+      "series": "Reihe",
+      "title": "Statistik",
+      "total": "gesamt",
+      "undated": "ohne Jahr"
+    },
     "time": {
       "formats": {
         "default": "%d.%m.%Y %H:%M"

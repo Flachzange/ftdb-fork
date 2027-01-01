@@ -1,0 +1,47 @@
+.statistics {
+	h1 { font-size: 1.75rem; }
+	h2 { font-size: 1.4rem; margin-top: 1.75rem; }
+}
+
+.statistics-scroll { overflow-x: auto; }
+
+.statistics-matrix {
+	font-size: .75rem;
+	border-collapse: separate;
+	border-spacing: 2px;
+
+	th, td { padding: 0; white-space: nowrap; text-align: center; line-height: 1.5rem; }
+	td { min-width: 1.25rem; background: #f1f4f8; }
+	.total, [colspan] { background: none; }
+	.total { padding: 0 .4rem; text-align: right; }
+
+	tr > :first-child {
+		position: sticky;
+		left: 0;
+		max-width: 13rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		text-align: left;
+		background: #fff;
+		font-weight: normal;
+		font-size: .875rem;
+	}
+	thead th { vertical-align: bottom; font-weight: normal; }
+	.year { writing-mode: vertical-rl; transform: rotate(180deg); padding: .2rem 0; text-align: left; line-height: 1.25rem; }
+	a { text-decoration: none; }
+	td a { display: block; color: inherit; }
+	td a:hover, td a:focus-visible { outline: 2px solid #212529; }
+
+	.sum > *, .area > :first-child, .area > :nth-child(2) { font-weight: bold; }
+	button { border: 0; padding: 0; background: none; font-weight: bold; color: inherit; }
+	button .bi { display: inline-block; }
+	.collapsed .bi { transform: rotate(-90deg); }
+	tbody.collapse > tr > :first-child, tbody.collapsing > tr > :first-child { padding-left: 1.2rem; }
+
+	// The rows of an open area carry the colours themselves.
+	tr:not(.area), tr:has(.collapsed) {
+		.level-1 { background: #cfe2ff; }
+		.level-2 { background: #8fbcf5; }
+		.level-3 { background: #1f66b5; color: #fff; }
+	}
+}

@@ -57,13 +57,13 @@ User.transaction do
   covered = []
   Rails.application.routes.routes.each do |route|
     controller = route.defaults[:controller].to_s
-    next unless %w[parts categories kits my_parts application sessions admin/users passwords rails/pwa].include?(controller)
+    next unless %w[parts categories kits statistics my_parts application sessions admin/users passwords rails/pwa].include?(controller)
     path = route.path.spec.to_s.sub("(.:format)", "").gsub(/:[a-z_]+/, "1")
     next if %w[/login /service-worker].include?(path)
     check(guest, route.verb.downcase.to_sym, path, 401, headers: { "Accept" => "application/json" })
     covered << controller
   end
-  raise unless (%w[parts categories kits my_parts application sessions admin/users passwords rails/pwa] - covered).empty?
+  raise unless (%w[parts categories kits statistics my_parts application sessions admin/users passwords rails/pwa] - covered).empty?
   puts "Anonymous application routes checked: #{covered.size}"
   raise unless check(guest, :get, "/login", 200, headers: { "Accept-Language" => "de" }).body.include?("Anmelden")
   save_page("login", guest.response) if ENV["FTDB_MENU_CHECK"] == "1"

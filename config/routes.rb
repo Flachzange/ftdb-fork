@@ -56,6 +56,9 @@ Rails.application.routes.draw do
     end
   end
 
+  get "statistics", to: "statistics#index", as: :statistics
+  get "statistics/:list/:group", to: "statistics#show", as: :statistics_list
+
   # The tiles need a category of kits. API clients and links with a search term
   # keep getting the article table.
   root to: 'kits#index', constraints: ->(request) { request.query_string.empty? && request.format&.html? && KitCatalog.available? }

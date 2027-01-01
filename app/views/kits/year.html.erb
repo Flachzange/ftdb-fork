@@ -6,14 +6,14 @@
 	<%= render "pager", entries: @years, current: @year, title: title, path: method(:year_kits_path), label: :to_s.to_proc,
 		up_label: decade_title(decade), up_path: decade_kits_path(decade) %>
 	<% @areas.each do |category, kits| %>
-		<h2><%= link_to series_title(@catalog, category), series_kits_path(category) %></h2>
+		<h2 id="series-<%= category.id %>"><%= link_to series_title(@catalog, category), series_kits_path(category) %></h2>
 		<div class="kit-tiles">
 			<%= render partial: "kit", collection: kits, locals: { show_year: false } %>
 		</div>
 	<% end %>
 	<% documents = @documents.in_year(@year) %>
 	<% if documents.any? %>
-		<h2><%= t("kit_tiles.by_document") %></h2>
+		<h2 id="documents"><%= t("kit_tiles.by_document") %></h2>
 		<div class="kit-tiles">
 			<%= render partial: "document", collection: documents, locals: { year: @year } %>
 		</div>
