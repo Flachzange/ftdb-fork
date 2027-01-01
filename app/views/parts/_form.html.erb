@@ -180,8 +180,7 @@
 			<%= link_to_add_association t('add', name: t('attachments.one', count: '')), form, :attachments %>
 		</div>
 	</div>
-	<%= render "supplements_form", form: form, association: :supplements, key: :item, heading: t("supplement.heading"), label: t("supplement.article"), add: t("supplement.one") %>
-	<%= render "supplements_form", form: form, association: :supplement_of, key: :part, heading: t("supplement.belongs_to"), label: t("supplement.kit"), add: t("supplement.kit") %>
+	<%= render "supplements_form", form: form %>
 	<div class="row">
 		<div class="col-lg-6 part_list" data-controller="nested-rondo" data-nested-rondo-field-class-value="part_list-field">
 			<h2>

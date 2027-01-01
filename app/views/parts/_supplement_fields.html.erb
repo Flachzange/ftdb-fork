@@ -1,17 +1,17 @@
 <% errors = nil if !local_assigns[:errors] %>
-<% target = f.object.public_send(key) %>
+<% target = f.object.item %>
 <li class="list-group-item supplement-field">
 	<div class="row g-2 align-items-start">
 		<div class="col-lg-6">
 			<% options = target ? [[target.title, target.id]] : [] %>
-			<%= f.select :"#{key}_id", options, {}, {id: nil, class: "select2-partlist-part#{' supplement-item' if key == :item}", style: "width: 100%", "aria-label": key == :item ? t("supplement.one") : t("supplement.kit")} %>
-			<% if key == :item && target %>
+			<%= f.select :item_id, options, {}, {id: nil, class: "select2-partlist-part supplement-item", style: "width: 100%", "aria-label": t("supplement.one")} %>
+			<% if target %>
 				<% variants = target.part_group.variants.to_a %>
 				<div class="form-text">
 					<%= t("supplement.revisions", count: variants.size) %>, <%= t("supplement.with_pdf", count: variants.count { |variant| variant.attachments.any?(&:pdf?) }) %>
 				</div>
 			<% end %>
-			<% [key, :item_id, :base].uniq.flat_map { |name| errors&.full_messages_for("#{association}[#{f.index}].#{name}").to_a }.uniq.each do |message| %>
+			<% [:item, :item_id].flat_map { |name| errors&.full_messages_for("supplements[#{f.index}].#{name}").to_a }.uniq.each do |message| %>
 				<div class="text-danger"><%= message %></div>
 			<% end %>
 		</div>

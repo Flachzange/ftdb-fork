@@ -102,7 +102,6 @@ de:
     others: "Weitere Beilagen"
     belongs_to: "Gehört zu"
     article: "Artikel (alle Fassungen der Gruppe werden angezeigt)"
-    kit: "Baukasten"
     kind: "Art"
     online_only: "Nur online"
     online_badge: "nur online erschienen"

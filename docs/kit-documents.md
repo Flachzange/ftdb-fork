@@ -1,6 +1,6 @@
 # Anleitungen und Beilagen
 
-Auf der Bearbeiten-Seite eines Baukastens lassen sich Anleitungen, Poster und andere Beilagen zuordnen, auf der Seite einer Anleitung umgekehrt die Baukästen. Anleitungen bleiben normale Artikel. PDFs hängen am Anleitungsartikel.
+Auf der Bearbeiten-Seite eines Baukastens lassen sich Anleitungen, Poster und andere Beilagen zuordnen. Die Anleitung zeigt unter „Gehört zu“ ihre Baukästen nur an. Anleitungen bleiben normale Artikel. PDFs hängen am Anleitungsartikel.
 
 Die Zuordnung nennt einen Artikel, steht aber für dessen ganze Variantengruppe. Am Kasten erscheinen alle Fassungen, auch später angelegte. In eine Gruppe gehören deshalb nur Fassungen derselben Anleitung. Die Art bestimmt, ob ein Eintrag unter „Anleitungen“ oder „Weitere Beilagen“ steht. „Nur online“ gilt für die ganze Gruppe.
 

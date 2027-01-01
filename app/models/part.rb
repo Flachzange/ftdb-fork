@@ -36,7 +36,7 @@ class Part < ApplicationRecord
 	has_many :part_list, -> { includes(:item).order('parts.current_number') }, :class_name => 'PartListEntry', dependent: :destroy, index_errors: :nested_attributes_order
 	has_many :contained, :class_name => 'PartListEntry', inverse_of: :item
 	has_many :supplements, -> { order(:id) }, :class_name => 'PartSupplement', inverse_of: :part, dependent: :destroy, index_errors: :nested_attributes_order
-	has_many :supplement_of, -> { order(:id) }, :class_name => 'PartSupplement', foreign_key: :item_id, inverse_of: :item, index_errors: :nested_attributes_order
+	has_many :supplement_of, -> { order(:id) }, :class_name => 'PartSupplement', foreign_key: :item_id, inverse_of: :item
 	has_many :attachments, dependent: :destroy, index_errors: :nested_attributes_order
 	belongs_to :image, :class_name => 'Attachment', optional: true
 	monetize :price_cents, allow_nil: true
@@ -51,7 +51,6 @@ class Part < ApplicationRecord
 	accepts_nested_attributes_for :attachments, :allow_destroy => true, reject_if: :all_blank
 	accepts_nested_attributes_for :part_list, :allow_destroy => true, reject_if: :all_blank
 	accepts_nested_attributes_for :supplements, :allow_destroy => true, reject_if: ->(attrs) { attrs['id'].blank? && attrs['item_id'].blank? }
-	accepts_nested_attributes_for :supplement_of, :allow_destroy => true, reject_if: ->(attrs) { attrs['id'].blank? && attrs['part_id'].blank? }
 	accepts_nested_attributes_for :part_group
 
 	validates :year, numericality: { only_integer: true, greater_than_or_equal_to: 1960, allow_nil: true }
@@ -251,10 +250,8 @@ class Part < ApplicationRecord
 		end
 
 		def unique_supplements
-			[[supplements, :item_id], [supplement_of, :part_id]].each do |links, key|
-				ids = links.reject(&:marked_for_destruction?).map(&key).compact
-				errors.add(:base, I18n.t('errors.messages.supplement_twice')) if ids.uniq.size != ids.size
-			end
+			ids = supplements.reject(&:marked_for_destruction?).map(&:item_id).compact
+			errors.add(:base, I18n.t('errors.messages.supplement_twice')) if ids.uniq.size != ids.size
 		end
 
 		def color_validation

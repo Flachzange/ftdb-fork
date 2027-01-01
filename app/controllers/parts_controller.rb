@@ -231,12 +231,8 @@ class PartsController < ApplicationController
 	def update
 		@part = Part.find(params[:id])
 
-		@part.assign_attributes(part_params)
-		kit_ids = @part.supplement_of.select { |link| link.new_record? || link.changed? || link.marked_for_destruction? }.flat_map { |link| [link.part_id, link.part_id_was] }
-		if @part.save
+		if @part.update(part_params)
 			@part.create_snapshot!(user: @user)
-			# The links belong to the kits, so record them in the kits' versions.
-			Part.where(id: kit_ids.compact.uniq).where.not(id: @part.id).each { |kit| kit.create_snapshot!(user: @user) }
 			flash[:success] = t('flash.update', name: @part.title)
 			redirect_to @part
 		else
@@ -335,7 +331,7 @@ class PartsController < ApplicationController
 
 		def part_params
 			permit_group = [:id, :title, :weight, :remarks, :category_id, :length, :width, :height]
-			permit = [:alternative_title, :year, :color1, :color2, :color3, :language, :remarks, :image, :bio, :model_count, :price, :price_currency, :base_price, hist_numbers_attributes: [:id, :number, :year, :_destroy], prod_periods_attributes: [:id, :from, :until, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id], supplements_attributes: [:id, :_destroy, :item_id, :kind, :online_only], supplement_of_attributes: [:id, :_destroy, :part_id, :kind, :online_only], part_group_attributes: permit_group]
+			permit = [:alternative_title, :year, :color1, :color2, :color3, :language, :remarks, :image, :bio, :model_count, :price, :price_currency, :base_price, hist_numbers_attributes: [:id, :number, :year, :_destroy], prod_periods_attributes: [:id, :from, :until, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id], supplements_attributes: [:id, :_destroy, :item_id, :kind, :online_only], part_group_attributes: permit_group]
 			params.require(:part).permit(permit)
 		end
 

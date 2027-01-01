@@ -1,18 +1,18 @@
-<div class="row mb-4 supplements" id="<%= association %>" data-controller="nested-rondo" data-nested-rondo-field-class-value="supplement-field">
+<div class="row mb-4 supplements" id="supplements" data-controller="nested-rondo" data-nested-rondo-field-class-value="supplement-field">
 	<div class="col-lg-12">
 		<h2>
-			<%= heading %>
+			<%= t("supplement.heading") %>
 		</h2>
 		<div class="row small fw-bold px-3 d-none d-lg-flex">
-			<div class="col-lg-6"><%= label %></div>
+			<div class="col-lg-6"><%= t("supplement.article") %></div>
 			<div class="col-lg-3"><%= t("supplement.kind") %></div>
 			<div class="col-lg-2"><%= t("supplement.online_only") %></div>
 		</div>
 		<ul class="list-group" data-nested-rondo-target="fieldContain">
-			<%= form.fields_for association do |link_form| %>
-				<%= render "supplement_fields", f: link_form, key: key, association: association, errors: form.object.errors %>
+			<%= form.fields_for :supplements do |link_form| %>
+				<%= render "supplement_fields", f: link_form, errors: form.object.errors %>
 			<% end %>
 		</ul>
-		<%= link_to_add_association t('add', name: add), form, association, { partial: "supplement_fields", locals: { key: key, association: association } } %>
+		<%= link_to_add_association t('add', name: t("supplement.one")), form, :supplements %>
 	</div>
 </div>

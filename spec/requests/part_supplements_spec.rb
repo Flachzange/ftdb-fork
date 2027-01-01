@@ -75,12 +75,12 @@ RSpec.describe 'Instructions and enclosures of kits', type: :request do
     expect(Part.exists?(first.id)).to be(true)
   end
 
-  it 'links from the article and records the version at the kit' do
-    save(first, supplement_of_attributes: { '0' => { part_id: kit.id, kind: 'instruction', online_only: '0' } })
-    expect(kit.reload.supplements.sole.item).to eq(first)
-    expect(kit.snapshots.count).to eq(1)
+  it 'edits links only from the kit' do
+    link(first)
     get edit_part_path(first)
-    expect(html.css('#supplement_of .list-group .supplement-field').size).to eq(1)
+    expect(response.body).not_to include(I18n.t('supplement.belongs_to'))
+    save(first, supplement_of_attributes: { '0' => { part_id: article('Other kit').id, kind: 'instruction' } })
+    expect(PartSupplement.count).to eq(1)
   end
 
   it 'rejects duplicates, unknown kinds and self references with a visible form' do
