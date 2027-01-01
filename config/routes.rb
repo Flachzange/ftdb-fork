@@ -46,6 +46,9 @@ Rails.application.routes.draw do
   resources :categories, only: [:index, :show, :edit, :update]
   resources :my_parts, only: [:index, :create]
 
+  get "data_quality", to: "data_quality#index", as: :data_quality
+  get "data_quality/:check", to: "data_quality#show", as: :data_quality_check
+
   root to: 'parts#index'
 
   get "/about", to: "application#about"
