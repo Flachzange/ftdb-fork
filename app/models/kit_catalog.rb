@@ -86,6 +86,11 @@ class KitCatalog
 		category == root || (category.parent_id == root.id && @children.key?(category.id))
 	end
 
+	# Areas that are less important for the overview.
+	def secondary?(id)
+		TILES["secondary"].include?(id)
+	end
+
 	# Article whose image represents the tile. Without a usable entry in
 	# config/kit_tiles.yml the choice is fixed by the data, not random.
 	def cover(type, key, kits)
@@ -134,10 +139,6 @@ class KitCatalog
 		def preferred(kits)
 			primary = kits.reject { |kit| secondary?(kit.area) }
 			primary.any? ? primary : kits
-		end
-
-		def secondary?(id)
-			TILES["secondary"].include?(id)
 		end
 
 		def descendants(id)

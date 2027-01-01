@@ -56,6 +56,9 @@
 						</a>
 						<ul class="dropdown-menu">
 							<li>
+								<%= link_to t("statistics.title"), statistics_path, class: "dropdown-item" + (params[:controller] == "statistics" ? ' active' : '') %>
+							</li>
+							<li>
 								<a class="dropdown-item" href="#" onclick="localStorage.clear(); window.location.reload(); return false;"><%=t(:resettable)%></a>
 							</li>
 							<li><hr class="dropdown-divider"></li>
