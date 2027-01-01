@@ -119,6 +119,30 @@ RSpec.describe 'api/parts', type: :request do
 		end
 	end
 
+	path '/parts/{id}/supplements' do
+		get 'Retrieves instructions and other enclosures of a kit' do
+			tags 'Parts'
+			operationId 'getPartSupplements'
+			description 'Returns the documents assigned to the kit of the given id with all their revisions'
+			produces 'application/json'
+			parameter name: :id, in: :path, type: :string, description: "id of kit"
+
+			response '200', 'found' do
+				schema type: :array, items: {'$ref' => '#/components/schemas/supplement'}
+				let(:id) { kit.id }
+				before { PartSupplement.create!(part: kit, item: part, online_only: true) }
+				run_test! do |response|
+					expect(response.parsed_body).to contain_exactly(include('kind' => 'instruction', 'online_only' => true, 'revisions' => [include('id' => part.id)]))
+				end
+			end
+
+			response '404', 'not found' do
+				let(:id) { -1 }
+				run_test!
+			end
+		end
+	end
+
 	path '/parts/{id}/attachments' do
 		get 'Retrieves attachments of a fischertechnik part' do
 			tags 'Parts'

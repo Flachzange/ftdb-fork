@@ -194,6 +194,32 @@ paths:
                         description: How many times this part is contained per kit
         '404':
           description: not found
+  "/parts/{id}/supplements":
+    get:
+      summary: Retrieves instructions and other enclosures of a kit
+      tags:
+      - Parts
+      operationId: getPartSupplements
+      description: Returns the documents assigned to the kit of the given id with
+        all their revisions
+      parameters:
+      - name: id
+        in: path
+        description: id of kit
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: found
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/supplement"
+        '404':
+          description: not found
   "/parts/{id}/attachments":
     get:
       summary: Retrieves attachments of a fischertechnik part
@@ -414,6 +440,42 @@ components:
           type: string
           example: Locker 1 Slot 4
       description: Own inventory, only included if login cookie is provided.
+    supplement:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - instruction
+          - additional
+          - booklet
+          - poster
+          - other
+          description: instruction and additional are building instructions, the others
+            are further enclosures
+        online_only:
+          type: boolean
+          description: true if the document was never printed
+        title:
+          type: string
+          description: Name of the document
+        revisions:
+          type: array
+          description: All revisions and languages, newest first
+          items:
+            allOf:
+            - "$ref": "#/components/schemas/part"
+            - type: object
+              properties:
+                attachments:
+                  type: array
+                  items:
+                    "$ref": "#/components/schemas/attachment"
+      required:
+      - kind
+      - online_only
+      - title
+      - revisions
     attachment:
       type: object
       properties:

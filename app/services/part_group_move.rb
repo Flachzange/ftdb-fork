@@ -24,6 +24,8 @@ class PartGroupMove
       end
 
       part.update!(part_group: target)
+      # Kits keep showing the remaining revisions. Without any, the link follows.
+      PartSupplement.repoint(part, source.id)
       source.destroy! unless Part.exists?(part_group_id: source.id)
       part.create_snapshot!(user: user)
     end
