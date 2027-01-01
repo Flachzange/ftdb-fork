@@ -36,8 +36,8 @@ RSpec.describe 'Instructions and enclosures of kits', type: :request do
     link(first, online_only: true)
     get part_path(kit)
     section = html.at_css('#supplementsShow')
-    expect(section.css('tbody tr').map { |row| row.css('td')[1].text }).to eq(%w[2018 2015])
-    expect(section.text).to include(I18n.t('supplement.no_pdf'), I18n.t('supplement.online_badge'), '{{ 1 + 1 }}')
+    expect(section.css('tbody tr').map { |row| row.css('td')[2].text }).to eq(%w[2018 2015])
+    expect(section.text).to include(I18n.t('supplement.no_pdf'), I18n.t('supplement.online_short'), '{{ 1 + 1 }}')
     expect(section.key?('v-pre')).to be(true)
     expect(section.css('a[href="https://example.test/a.pdf"]').size).to eq(1)
     expect(section.text).not_to include(I18n.t('supplement.others'))
@@ -47,6 +47,20 @@ RSpec.describe 'Instructions and enclosures of kits', type: :request do
     expect(response.body).to include(I18n.t('supplement.others'))
     get part_path(second)
     expect(html.at_css('#collapse_belongs_to').text).to include('Kit')
+  end
+
+  it 'lists revisions compactly and shortens imported file titles' do
+    Attachment.create!(part: second, title: '2012-01-14 23:06 - Manual A', link: 'https://example.test/a.pdf')
+    Attachment.create!(part: second, title: 'Manual B', link: 'https://example.test/b.pdf')
+    first.update!(language: :de, remarks: 'First print')
+    link(second, kind: 'additional')
+    get part_path(kit)
+    newest, older = html.css('#supplementsShow tbody tr').to_a
+    expect(newest.css('td').last.css('a').map { |a| a.text.strip }).to eq(['Manual A', 'Manual B'])
+    expect(newest.at_css('td:last-child a')['title']).to eq('2012-01-14 23:06 - Manual A')
+    expect(newest.text).to include('Manual', I18n.t('supplement.kinds.additional'))
+    expect(older.text.squish).to include("#{I18n.t('supplement.revision')} 2015 deutsch · First print")
+    expect(html.at_css('#supplementsShow thead').text).not_to include(I18n.t('part.image'))
   end
 
   it 'hides editing from guests and unrelated articles' do
