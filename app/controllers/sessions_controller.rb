@@ -4,11 +4,24 @@ class SessionsController < ApplicationController
     head :too_many_requests
   }
 
+  # A login page left open outlives its session. Offer a fresh form instead of
+  # the 422 page. The rejected request never signs anyone in.
+  rescue_from ActionController::InvalidAuthenticityToken do |error|
+    raise error unless action_name == "create"
+
+    flash[:warning] = t("local_auth.stale_form")
+    redirect_to FtdbAuth.login_url(params[:return_to]), status: :see_other
+  end
+
   before_action :signed_in_user?, only: :destroy
   before_action(only: [:new, :create]) { @return_to = FtdbAuth.return_path(params[:return_to]) }
 
   def new
-    redirect_to @return_to || root_path if @user
+    return unless @user
+
+    # Already signed in, for example in another window. Drop the stale form hint.
+    flash.discard
+    redirect_to @return_to || root_path
   end
 
   def create

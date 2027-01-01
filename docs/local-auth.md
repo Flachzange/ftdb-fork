@@ -14,6 +14,8 @@ Nach der Anmeldung führt die Anwendung zur zuvor geöffneten Seite einschließl
 
 Zulässig sind nur Pfade der eigenen Instanz. Ungültige Ziele führen zur Startseite. API-Anfragen ohne Anmeldung und abgesendete Formulare mit abgelaufener Sitzung liefern weiterhin HTTP 401. Es ist keine Konfiguration oder Migration erforderlich.
 
+Eine nicht mehr gültige Anmeldeseite, etwa nach Ablauf der Sitzung oder nach doppeltem Absenden, führt mit einem Hinweis zu einem neuen Anmeldeformular. Ist bereits eine Anmeldung aktiv, öffnet sich direkt die Zielseite.
+
 ## HTTP-Sicherheitsheader
 
 Bei lokaler Anmeldung sind die zusätzlichen Header automatisch aktiv, auch bei optionaler Anmeldung. Für OAuth bleiben die Rails-Vorgaben erhalten. Die folgenden Werte entsprechen den lokalen Standardeinstellungen unter `services.app.environment`.

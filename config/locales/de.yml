@@ -213,6 +213,7 @@ de:
     save: "Speichern"
     cancel: "Abbrechen"
     failed: "Anmeldung fehlgeschlagen."
+    stale_form: "Die Anmeldeseite war nicht mehr gültig. Bitte erneut anmelden."
     wrong_password: "Aktuelles Passwort ist falsch."
     password_rules: "Mindestens 15 Zeichen, höchstens 72 Bytes."
     password_hint: "Leer lassen, um das Passwort beizubehalten."
