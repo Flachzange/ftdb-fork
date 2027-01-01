@@ -18,9 +18,9 @@
 					<div class="text-danger"><%= message %></div>
 				<% end %>
 			</div>
-			<% if @part.part_group.remarks.present? %>
+			<% if @part.part_group.shared_text.present? %>
 				<h2 class="h6"><%= t("part_group.remarks") %></h2>
-				<%= simple_format(h(@part.part_group.remarks)) %>
+				<%= simple_format(h(@part.part_group.shared_text)) %>
 				<% if @part.part_group.variants.size == 1 %>
 					<p class="alert alert-warning"><%= t("part.move_warning") %></p>
 				<% end %>

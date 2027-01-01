@@ -20,6 +20,14 @@ class KitCatalog
 		!category.nil? && Part.joins(:part_group).exists?(part_groups: { category_id: category.all_categories.map(&:id) })
 	end
 
+	# Every category a kit may be filed under, the root included.
+	def self.category_ids
+		start = root or return []
+		children = Category.unscoped.pluck(:id, :parent_id).group_by(&:last)
+		ids = [start.id]
+		ids.each { |id| ids.concat(children.fetch(id, []).map(&:first)) }
+	end
+
 	attr_reader :root
 
 	def initialize

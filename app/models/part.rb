@@ -22,12 +22,14 @@
 #  price_currency     :string
 #  base_price         :decimal(30, 10)
 #  alternative_title  :string
+#  inlay              :string
 #
 class Part < ApplicationRecord
 	include ApplicationHelper
 	include ActiveSnapshot
 
 	COLORS = [:black, :green, :pink, :silver, :white, :red, :purple, :orange, :brown, :transparent, :blue, :grey, :yellow, :metallic, :chrome, :greywhite]
+	INLAYS = %w[tray blister styrofoam cardboard none other].freeze
 	LANGUAGES = [:de, :ru, :en, :nl, :es, :pt, :fr, :ju, :ml, :it]
 
 	belongs_to :part_group
@@ -38,6 +40,7 @@ class Part < ApplicationRecord
 	has_many :supplements, -> { order(:id) }, :class_name => 'PartSupplement', inverse_of: :part, dependent: :destroy, index_errors: :nested_attributes_order
 	has_many :supplement_of, -> { order(:id) }, :class_name => 'PartSupplement', foreign_key: :item_id, inverse_of: :item
 	has_many :attachments, dependent: :destroy, index_errors: :nested_attributes_order
+	has_one :note, :class_name => 'PartNote', inverse_of: :part, dependent: :destroy
 	belongs_to :image, :class_name => 'Attachment', optional: true
 	monetize :price_cents, allow_nil: true
 
@@ -52,11 +55,14 @@ class Part < ApplicationRecord
 	accepts_nested_attributes_for :part_list, :allow_destroy => true, reject_if: :all_blank
 	accepts_nested_attributes_for :supplements, :allow_destroy => true, reject_if: ->(attrs) { attrs['id'].blank? && attrs['item_id'].blank? }
 	accepts_nested_attributes_for :part_group
+	accepts_nested_attributes_for :note, update_only: true, reject_if: :blank_new_note?
 
 	validates :year, numericality: { only_integer: true, greater_than_or_equal_to: 1960, allow_nil: true }
 	validate :color_validation
 	VARIANT_FIELDS = %w[color1 color2 color3 language bio year].freeze
 	normalizes :alternative_title, with: ->(name) { name.strip.presence }
+	normalizes :inlay, with: ->(inlay) { inlay.presence }
+	validates :inlay, inclusion: { in: INLAYS }, allow_nil: true
 	validate :unique_variant
 	validate :unique_supplements
 	validates :model_count, numericality: { greater_than_or_equal_to: 0, allow_nil: true }
@@ -243,6 +249,10 @@ class Part < ApplicationRecord
 					self.image = images[0]
 				end
 			end
+		end
+
+		def blank_new_note?(attrs)
+			note.nil? && attrs['body'].blank?
 		end
 
 		def unique_variant

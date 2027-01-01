@@ -330,12 +330,14 @@ class PartsController < ApplicationController
     end
 
 		def part_params
-			permit_group = [:id, :title, :weight, :remarks, :category_id, :length, :width, :height]
-			permit = [:alternative_title, :year, :color1, :color2, :color3, :language, :remarks, :image, :bio, :model_count, :price, :price_currency, :base_price, hist_numbers_attributes: [:id, :number, :year, :_destroy], prod_periods_attributes: [:id, :from, :until, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id], supplements_attributes: [:id, :_destroy, :item_id, :kind, :online_only], part_group_attributes: permit_group]
+			permit_group = [:id, :title, :english_title, :weight, :remarks, :category_id, :length, :width, :height]
+			permit = [:alternative_title, :year, :color1, :color2, :color3, :language, :remarks, :image, :bio, :inlay, :model_count, :price, :price_currency, :base_price, hist_numbers_attributes: [:id, :number, :year, :_destroy], prod_periods_attributes: [:id, :from, :until, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id], supplements_attributes: [:id, :_destroy, :item_id, :kind, :online_only], part_group_attributes: permit_group, note_attributes: [:body]]
 			params.require(:part).permit(permit)
 		end
 
 		TITLE_MATCH = "lower(part_groups.title) LIKE :term OR lower(coalesce(parts.alternative_title, '')) LIKE :term".freeze
+
+		SEARCH_TITLE = "#{TITLE_MATCH} OR lower(coalesce(part_groups.english_title, '')) LIKE :term".freeze
 
 		def get_parts
 			i18nColorsToKey = Part::COLORS.map {|col| [I18n.t(col, scope: "colors").downcase, Part::COLORS.index(col)]}.to_h
@@ -378,7 +380,7 @@ class PartsController < ApplicationController
 						searchCond = Part.where("0=1")
 						searchCond = searchCond.or(Part.where('lower(current_number) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'current_number'
 						searchCond = searchCond.or(Part.where('lower(part_hist_numbers.number) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'hist_numbers'
-						searchCond = searchCond.or(Part.where(TITLE_MATCH, term: "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.title'
+						searchCond = searchCond.or(Part.where(SEARCH_TITLE, term: "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.title'
 						searchCond = searchCond.or(Part.where('lower(parts.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'remarks'
 						searchCond = searchCond.or(Part.where('lower(part_groups.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.remarks'
 						searchCond = searchCond.or(Part.where('lower(categories.title) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.category.title'
@@ -391,7 +393,7 @@ class PartsController < ApplicationController
 						searchCond = Part.where("1=1")
 						searchCond = searchCond.and(Part.where.not('lower(current_number) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'current_number'
 						searchCond = searchCond.and(Part.where.not('lower(part_hist_numbers.number) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'hist_numbers'
-						searchCond = searchCond.and(Part.where.not(TITLE_MATCH, term: "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.title'
+						searchCond = searchCond.and(Part.where.not(SEARCH_TITLE, term: "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.title'
 						searchCond = searchCond.and(Part.where.not('lower(parts.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'remarks'
 						searchCond = searchCond.and(Part.where.not('lower(part_groups.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.remarks'
 						searchCond = searchCond.and(Part.where.not('lower(categories.title) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.category.title'

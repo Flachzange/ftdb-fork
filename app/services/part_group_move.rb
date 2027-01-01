@@ -15,11 +15,11 @@ class PartGroupMove
       if part.alternative_title.blank? && source.title != target.title
         part.alternative_title = source.title
       end
-      if copy_remarks && source.remarks.present?
-        note = source.remarks.strip
+      if copy_remarks && (shared = source.shared_text(target)).present?
+        note = shared.strip
         existing = [part.remarks, target.remarks].compact_blank
         unless existing.any? { |text| "\n\n#{text.strip}\n\n".include?("\n\n#{note}\n\n") }
-          part.remarks = [source.remarks, part.remarks.presence].compact.join("\n\n")
+          part.remarks = [shared, part.remarks.presence].compact.join("\n\n")
         end
       end
 

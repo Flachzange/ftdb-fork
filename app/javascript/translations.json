@@ -208,8 +208,8 @@
     },
     "pagination": "({currentPage} von {totalPages})",
     "part": {
-      "alternative_title": "Individueller Artikelname",
-      "alternative_title_hint": "Leer lassen, um den Gruppennamen zu verwenden.",
+      "alternative_title": "Eigener Artikelname",
+      "alternative_title_hint": "Leer lassen, um den gemeinsamen Namen zu verwenden.",
       "articleCountsDesc": "Anzahl im Bestand",
       "articleCountsPartlist": "Bestand aus Baukästen",
       "articleCountsSingle": "Bestand einzeln",
@@ -223,24 +223,50 @@
       "color3": "Drittfarbe",
       "colors": "Farbe",
       "contained": "Enthalten in",
-      "copy_remarks": "Beschreibung der bisherigen Gruppe in diesen Artikel übernehmen",
+      "copy_remarks": "Zusatzinformationen der bisherigen Gruppe in diesen Artikel übernehmen",
       "current_number": "Aktuelle Art.-Nr.",
       "dimensions": "Abmessungen (mm)",
+      "english_title": "Englische Bezeichnung",
+      "form": {
+        "empty": "noch leer, zum Eintragen öffnen",
+        "kit_hint": "Unterhalb von „%{name}“ erscheinen die Felder Inlay und Anzahl Modelle.",
+        "own": "Nur dieser Artikel",
+        "own_new": "Neuer Artikel",
+        "shared": {
+          "one": "Gemeinsame Angaben",
+          "other": "Gemeinsam für alle %{count} Varianten"
+        },
+        "shared_alone": "Gelten auch für Varianten, die später dazukommen.",
+        "shared_more": "und %{count} weitere",
+        "shared_with": "Änderungen wirken auch auf:"
+      },
       "height": "Höhe (mm)",
       "hist_numbers": {
         "one": "Artikelnummer",
         "other": "Artikelnummern"
       },
       "image": "Bild",
+      "inlay": "Inlay",
+      "inlay_unknown": "unbekannt",
+      "inlays": {
+        "blister": "Blister",
+        "cardboard": "Karton",
+        "none": "ohne Inlay",
+        "other": "Sonstiges",
+        "styrofoam": "Styropor",
+        "tray": "Wanne"
+      },
       "kind": "Art der Beilage",
       "language": "Sprache",
       "length": "Länge (mm)",
       "links": "Links",
       "master_data": "Weitere Stammdaten",
       "model_count": "Anzahl Modelle",
-      "move_warning": "Beim Wechsel in eine andere Gruppe wird die bisherige Gruppe gelöscht. Ohne Übernahme geht ihre Beschreibung verloren.",
+      "move_warning": "Beim Wechsel in eine andere Gruppe wird die bisherige Gruppe gelöscht. Ohne Übernahme gehen ihre Zusatzinformationen verloren.",
       "myCommentDesc": "z.B. Lagerort",
       "no_number": "ohne Nummer",
+      "note": "Interne Notiz",
+      "note_hint": "Gilt nur für diesen Artikel. Sichtbar für Redakteure und Admins, nicht für Besucher.",
       "one": "Einzelteil",
       "online_only": "Nur online",
       "other": "Einzelteile",
@@ -253,12 +279,13 @@
         "other": "im ft-Programm",
         "until": "Bis"
       },
-      "remarks": "Artikelbeschreibung",
+      "rare_fields": "Farbe, Sprache, Bio",
+      "remarks": "Zusatzinformationen",
+      "remarks_hint": "Fakten, die nicht in den Stammdaten stehen: Besonderheiten, Unterschiede zu anderen Ausführungen, Markteinführung, Teilezahl laut Hersteller, ungewöhnliche Verpackung (z. B. Koffer oder Holzkasten), Quellen. Bitte keine Werbe- oder Webseitentexte. Offene Fragen gehören in die interne Notiz.",
       "search": {
-        "description": "Suche in Name, Artikelnummern und Beschreibungen",
+        "description": "Suche in Name, Artikelnummern und Zusatzinformationen",
         "title": "Teilesuche"
       },
-      "sharedGroup": "%{name} (Geteilt für alle Varianten)",
       "sizes": {
         "height": "Höhe",
         "length": "Länge",
@@ -274,7 +301,8 @@
     "part_group": {
       "current": "%{title} (aktuelle Gruppe)",
       "new": "Neue Variantengruppe",
-      "remarks": "Gruppenbeschreibung"
+      "remarks": "Zusatzinformationen für alle Varianten",
+      "remarks_hint": "Nur was wirklich für jede Variante gilt."
     },
     "part_list": {
       "total_amount": "Anzahl unterschiedlicher Teile:",
@@ -307,7 +335,7 @@
       "create_orphan": "Der Artikel wird sofort angelegt, die Zuordnung erst beim Speichern des Kastens.",
       "create_submit": "Anlegen und zuordnen",
       "create_title": "Neue Anleitung oder Beilage anlegen",
-      "description": "Beschreibung",
+      "description": "Zusatzinformationen",
       "download": "Download",
       "heading": "Anleitungen und Beilagen",
       "in_use": "Diese Anleitung oder Beilage ist noch einem Baukasten zugeordnet. Bitte zuerst die Zuordnung entfernen.",

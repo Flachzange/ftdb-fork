@@ -36,10 +36,35 @@ de:
     noparts: 'Keine Einzelteile'
     remarks: "Beschreibung"
   part:
-    alternative_title: "Individueller Artikelname"
-    alternative_title_hint: "Leer lassen, um den Gruppennamen zu verwenden."
-    copy_remarks: "Beschreibung der bisherigen Gruppe in diesen Artikel übernehmen"
-    move_warning: "Beim Wechsel in eine andere Gruppe wird die bisherige Gruppe gelöscht. Ohne Übernahme geht ihre Beschreibung verloren."
+    alternative_title: "Eigener Artikelname"
+    alternative_title_hint: "Leer lassen, um den gemeinsamen Namen zu verwenden."
+    english_title: "Englische Bezeichnung"
+    inlay: "Inlay"
+    inlays:
+      tray: "Wanne"
+      blister: "Blister"
+      styrofoam: "Styropor"
+      cardboard: "Karton"
+      none: "ohne Inlay"
+      other: "Sonstiges"
+    inlay_unknown: "unbekannt"
+    note: "Interne Notiz"
+    note_hint: "Gilt nur für diesen Artikel. Sichtbar für Redakteure und Admins, nicht für Besucher."
+    remarks_hint: "Fakten, die nicht in den Stammdaten stehen: Besonderheiten, Unterschiede zu anderen Ausführungen, Markteinführung, Teilezahl laut Hersteller, ungewöhnliche Verpackung (z. B. Koffer oder Holzkasten), Quellen. Bitte keine Werbe- oder Webseitentexte. Offene Fragen gehören in die interne Notiz."
+    rare_fields: "Farbe, Sprache, Bio"
+    form:
+      shared:
+        one: "Gemeinsame Angaben"
+        other: "Gemeinsam für alle %{count} Varianten"
+      shared_alone: "Gelten auch für Varianten, die später dazukommen."
+      shared_with: "Änderungen wirken auch auf:"
+      shared_more: "und %{count} weitere"
+      own: "Nur dieser Artikel"
+      own_new: "Neuer Artikel"
+      kit_hint: "Unterhalb von „%{name}“ erscheinen die Felder Inlay und Anzahl Modelle."
+      empty: "noch leer, zum Eintragen öffnen"
+    copy_remarks: "Zusatzinformationen der bisherigen Gruppe in diesen Artikel übernehmen"
+    move_warning: "Beim Wechsel in eine andere Gruppe wird die bisherige Gruppe gelöscht. Ohne Übernahme gehen ihre Zusatzinformationen verloren."
     one: 'Einzelteil'
     other: 'Einzelteile'
     title: "Name"
@@ -74,19 +99,18 @@ de:
     variants_of: "Varianten %{name}"
     contained: "Enthalten in"
     part_list: "Stückliste"
-    remarks: "Artikelbeschreibung"
+    remarks: "Zusatzinformationen"
     kind: "Art der Beilage"
     online_only: "Nur online"
     year: "Erscheinungsjahr"
     search:
       title: "Teilesuche"
-      description: "Suche in Name, Artikelnummern und Beschreibungen"
+      description: "Suche in Name, Artikelnummern und Zusatzinformationen"
     articleCountsSingle: "Bestand einzeln"
     articleCountsPartlist: "Bestand aus Baukästen"
     articleCountsTotal: "Bestand gesamt"
     articleCountsDesc: "Anzahl im Bestand"
     myCommentDesc: "z.B. Lagerort"
-    sharedGroup: "%{name} (Geteilt für alle Varianten)"
     links: "Links"
     bio: 'Bio'
     category:
@@ -101,7 +125,8 @@ de:
     true: 'Ja'
     false: 'Nein'
   part_group:
-    remarks: "Gruppenbeschreibung"
+    remarks: "Zusatzinformationen für alle Varianten"
+    remarks_hint: "Nur was wirklich für jede Variante gilt."
     current: "%{title} (aktuelle Gruppe)"
     new: "Neue Variantengruppe"
   supplement:
@@ -120,7 +145,7 @@ de:
     download: "Download"
     year: "Jahr"
     year_hint: "Jahr (Pflicht bei Nummer)"
-    description: "Beschreibung"
+    description: "Zusatzinformationen"
     revisions:
       one: "%{count} Fassung"
       other: "%{count} Fassungen"

@@ -153,7 +153,30 @@ const createSupplement = (form) => {
 	});
 };
 
+// Inlay and model count only matter for kits, colours hardly ever do. Nothing
+// that is filled in disappears.
+const followCategory = (form) => {
+	const categories = JSON.parse(form.dataset.kitCategories);
+	const select = form.querySelector("[name='part[part_group_attributes][category_id]']");
+	if (!categories.length || !select) {
+		return;
+	}
+	$(select).on("change", () => {
+		const kit = categories.includes(Number(select.value));
+		form.querySelectorAll("[data-kit-field]").forEach(field => {
+			field.hidden = !kit && !field.querySelector("input, select").value;
+		});
+		form.querySelectorAll(kit ? "[data-open-for-kit]" : "[data-open-unless-kit]").forEach(section => {
+			section.open = true;
+		});
+	});
+};
+
 document.addEventListener('DOMContentLoaded', () => {
+	const partForm = document.getElementById("partForm");
+	if (partForm) {
+		followCategory(partForm);
+	}
 	loadParlistPartsSelect();
 	document.getElementById("supplementForm")?.addEventListener("submit", event => {
 		event.preventDefault();

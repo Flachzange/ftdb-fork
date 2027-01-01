@@ -333,6 +333,18 @@ components:
         model_count:
           type: number
           nullable: true
+        inlay:
+          type: string
+          nullable: true
+          enum:
+          - tray
+          - blister
+          - styrofoam
+          - cardboard
+          - none
+          - other
+          -
+          description: Inlay of the box, null if unknown
         price:
           type: object
           properties:
@@ -405,6 +417,10 @@ components:
           type: string
           example: Baustein 30
           description: name of part
+        english_title:
+          type: string
+          nullable: true
+          description: English name of all variants
         remarks:
           type: string
           nullable: true

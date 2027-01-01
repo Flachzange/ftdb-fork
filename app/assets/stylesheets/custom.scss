@@ -69,6 +69,49 @@ a.disabled {
 	video { max-width: 100% !important; }
 }
 
+// Above hovered list items (1), below dropdowns (1000).
+.part-form-bar {
+	position: sticky;
+	top: 0;
+	z-index: 10;
+	background-color: var(--bs-body-bg);
+	border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+}
+.part-form-shared {
+	border: 2px solid var(--bs-warning);
+	> .card-header { background-color: var(--bs-warning-bg-subtle); }
+}
+.part-form-own {
+	border: 2px solid var(--bs-primary);
+	> .card-header { background-color: var(--bs-primary-bg-subtle); }
+}
+.part-form-fold {
+	border: var(--bs-border-width) solid var(--bs-border-color);
+	border-radius: var(--bs-border-radius);
+	padding: .5rem .75rem;
+	margin-bottom: .5rem;
+
+	> summary { color: var(--bs-link-color); }
+}
+.part-form-section > summary {
+	display: list-item;
+	list-style-position: inside;
+	small { font-size: .875rem; font-weight: 400; }
+}
+.part-form-section[open] > summary small { display: none; }
+.part-note {
+	border: 2px dashed var(--bs-secondary);
+	background-color: var(--bs-tertiary-bg);
+}
+.attachment-form-tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+	gap: .75rem;
+
+	> div { min-width: 0; overflow-wrap: anywhere; }
+	video { max-width: 100% !important; }
+}
+
 [v-cloak] { display: none }
 
 .supplements-table {

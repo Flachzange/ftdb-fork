@@ -15,6 +15,7 @@ module MasterDataHelper
 		rows << [t("part.weight"), [exact_number(group.weight)]]
 		rows << [t("part.dimensions"), [part_dimensions(group)]]
 		rows << [t("part.model_count"), [exact_number(part.model_count)]] if part.is_box?
+		rows << [t("part.inlay"), [t(part.inlay, scope: "part.inlays")]] if part.inlay
 		rows << [t("part.price"), [part_price(part)]]
 		rows.map { |label, values| [label, values.compact_blank] }
 	end
