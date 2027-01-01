@@ -107,7 +107,7 @@
 					<% end %>
 					<div class="vr me-2 mx-2 d-none d-lg-block"></div>
 					<div class="flex-column">
-						<% if params[:controller] != "parts" or params[:action] != "index" %>
+						<% unless %w[parts kits].include?(params[:controller]) && params[:action] == "index" %>
 							<%= link_to t(:back), root_path, class: "nav-link float-end me-2 align-items-start", :onclick => "if (history.length > 2) {history.back(); return false;}" %>
 						<% end %>
 						<%= link_to image_tag("/ftclogo.png", alt: "ftc logo"), "https://ftcommunity.de/", class: "nav-link align-items-end" %>

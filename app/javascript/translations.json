@@ -89,6 +89,26 @@
     },
     "group": "Variantengruppe",
     "history": "Änderungshistorie",
+    "kit_tiles": {
+      "all_series": "Alle Reihen anzeigen",
+      "by_decade": "Nach Jahrzehnt",
+      "by_series": "Nach Reihe",
+      "decade": "%{decade}er",
+      "first_decade": "%{from} bis %{to}",
+      "more_editions": "weitere Ausgaben: %{years}",
+      "other": "%{name}: Weitere",
+      "search": "Alle Artikel durchsuchen",
+      "search_button": "Suchen",
+      "search_hint": "Einzelteile, Anleitungen, Baukästen",
+      "search_placeholder": "Name oder Artikelnummer",
+      "series": "Alle Reihen",
+      "span": "%{from} bis %{to}",
+      "start": "Zur Startseite",
+      "table": "Als Tabelle anzeigen",
+      "title": "Fischertechnik entdecken",
+      "without_year": "ohne Jahr",
+      "year": "Erschienen %{year}"
+    },
     "kits": {
       "one": "%{count} Baukasten",
       "other": "%{count} Baukästen"

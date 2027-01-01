@@ -1,0 +1,13 @@
+<% title = series_title(@catalog, @series) %>
+<% provide(:title, title) %>
+
+<div class="container-fluid kits">
+	<div class="d-flex flex-wrap align-items-center gap-3 mt-3 mb-4">
+		<h1 class="mb-0"><%= title %></h1>
+		<%= link_to t("kit_tiles.table"), category_path(@series), class: "btn btn-outline-primary" %>
+		<span class="ms-auto"><%= link_to t("kit_tiles.series"), all_series_kits_path %></span>
+	</div>
+	<div class="kit-tiles">
+		<%= render partial: "kit", collection: @kits, locals: { show_year: true } %>
+	</div>
+</div>
