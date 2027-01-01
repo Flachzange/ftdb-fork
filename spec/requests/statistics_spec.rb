@@ -20,11 +20,6 @@ RSpec.describe 'Statistics', type: :request do
     Nokogiri::HTML(response.body)
   end
 
-  def listed(list, group = 'kits')
-    get "/statistics/#{list}/#{group}", headers: html
-    page.css('tbody tr td:first-child').map(&:text)
-  end
-
   it 'counts the kits per series and year and links to them' do
     2.times { |index| article("Kasten #{index}", [["A#{index}", 1970]]) }
     article('Ohne', [])
@@ -44,47 +39,6 @@ RSpec.describe 'Statistics', type: :request do
     expect(response).to have_http_status(:ok)
     expect(page.at_css('.statistics-matrix')).to be_nil
     expect(page.at_css('.dropdown-menu a[href="/statistics"]')).to be_present
-    expect(listed('without_image', 'others')).to eq(['Stein'])
-  end
-
-  it 'lists missing years, series and placeholder years' do
-    article('Ohne Jahr', [])
-    article('Platzhalter', [['1', 1960]])
-    article('Ohne Reihe', [['2', 1970]], category: root)
-    expect(listed('without_year')).to eq(['Ohne Jahr'])
-    expect(listed('early_year')).to eq(['Platzhalter'])
-    expect(listed('without_series')).to eq(['Ohne Reihe'])
-  end
-
-  it 'does not take the end of a number for a missing one' do
-    article('Ende', [['1', 1970], ['', 1972]])
-    article('Fehlt', [['', 1970]])
-    article('Zweimal', [['2', 1970], ['', 1972], ['', 1974]])
-    expect(listed('without_number')).to eq(%w[Fehlt Zweimal])
-  end
-
-  it 'finds periods that end before they begin' do
-    article('Richtig', [['1', 1970], ['2', 1971]])
-    article('Gleiches Jahr', [['3', 1970], ['', 1970]])
-    period = article('Zeitraum', [['4', 1970]])
-    period.prod_periods.destroy_all
-    period.prod_periods.build(from: 1978, until: 1977).save!(validate: false)
-    expect(listed('reversed_period')).to eq(['Gleiches Jahr', 'Zeitraum'])
-  end
-
-  it 'shows edit links to editors only' do
-    article('Ohne Jahr', [])
-    listed('without_year')
-    expect(response.body).not_to include('/edit')
-    allow_any_instance_of(ApplicationController).to receive(:get_user).and_return(User.create!(username: 'editor', group: :editor))
-    listed('without_year')
-    expect(page.at_css('tbody a[href$="/edit"]')).to be_present
-  end
-
-  it 'rejects unknown lists' do
-    %w[/statistics/unknown/kits /statistics/without_year/unknown].each do |path|
-      get path, headers: html
-      expect(response).to have_http_status(:not_found)
-    end
+    expect(response.body).to include(I18n.t('statistics.empty'))
   end
 end

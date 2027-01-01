@@ -16,9 +16,7 @@ Unter den Reihen stehen Kacheln für Kataloge, Prospekte, Einzelteil- und Preisl
 
 ## Statistik
 
-`/statistics` ist für alle Besucher im Menü und unten auf der Startseite verlinkt. Die Tabelle zählt die Kästen je Reihe und Erscheinungsjahr. Darunter stehen Listen mit Artikeln, denen etwas fehlt: Jahr, Bild, Reihe oder Nummer, dazu Jahre vor 1966 und rückwärts laufende Zeiträume. Die Seite ändert nichts. Links zum Bearbeiten sehen nur Redakteure und Admins.
-
-Ein Eintrag ohne Nummer direkt nach einer Nummer beendet diese und gilt nicht als Lücke.
+`/statistics` ist für alle Besucher im Menü und unten auf der Startseite verlinkt. Die Tabelle zählt die Kästen je Reihe und Erscheinungsjahr, dazu die Kataloge und Listen je Jahr mit einer Ausgabe.
 
 ## Bilder der Kacheln
 

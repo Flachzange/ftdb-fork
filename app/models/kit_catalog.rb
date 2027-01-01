@@ -86,17 +86,9 @@ class KitCatalog
 		category == root || (category.parent_id == root.id && @children.key?(category.id))
 	end
 
-	def without_series?(category_id)
-		remainder?(@categories[category_id])
-	end
-
 	# Areas that are less important for the overview.
 	def secondary?(id)
 		TILES["secondary"].include?(id)
-	end
-
-	def category_ids
-		descendants(root.id)
 	end
 
 	# Article whose image represents the tile. Without a usable entry in
@@ -113,7 +105,7 @@ class KitCatalog
 		def rows
 			columns = [:id, :part_group_id, :alternative_title, :year, :model_count, "part_groups.category_id"]
 			names = [:id, :part_group_id, :alternative_title, :year, :model_count, :category_id]
-			Part.joins(:part_group).where(part_groups: { category_id: category_ids }).order(:id).pluck(*columns).map { |values| names.zip(values).to_h }
+			Part.joins(:part_group).where(part_groups: { category_id: descendants(root.id) }).order(:id).pluck(*columns).map { |values| names.zip(values).to_h }
 		end
 
 		def build(variants)

@@ -84,37 +84,7 @@
 				<% end %>
 			</table>
 		</div>
+	<% else %>
+		<p><%= t("statistics.empty") %></p>
 	<% end %>
-
-	<h2><%= t("statistics.gaps") %></h2>
-	<p class="text-secondary"><%= t("statistics.gaps_hint") %></p>
-	<div class="table-responsive">
-		<table class="table table-hover w-auto">
-			<thead>
-				<tr>
-					<th scope="col"></th>
-					<% DataGaps::GROUPS.each do |group| %>
-						<th scope="col" class="text-end"><%= t(group, scope: "statistics.groups") %></th>
-					<% end %>
-				</tr>
-			</thead>
-			<tbody>
-				<% DataGaps::LISTS.each do |list| %>
-					<tr>
-						<th scope="row"><%= t(list, scope: "statistics.lists") %><br><small class="fw-normal text-secondary"><%= t(list, scope: "statistics.hints") %></small></th>
-						<% DataGaps::GROUPS.each do |group| %>
-							<% count = @gaps.count(list, group) %>
-							<td class="text-end align-middle">
-								<% if count.positive? %>
-									<%= link_to count, statistics_list_path(list, group), "aria-label": "#{t(list, scope: "statistics.lists")}, #{t(group, scope: "statistics.groups")}: #{count}" %>
-								<% elsif list != "without_series" || group == "kits" %>
-									0
-								<% end %>
-							</td>
-						<% end %>
-					</tr>
-				<% end %>
-			</tbody>
-		</table>
-	</div>
 </div>
