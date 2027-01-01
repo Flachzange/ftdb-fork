@@ -73,7 +73,9 @@ User.transaction do
     check(guest, :get, path, 401, headers: { "Accept" => "application/json" })
   end
   raise unless check(guest, :get, "/login", 200, headers: { "Accept-Language" => "en" }).body.include?("Sign in to FTDB")
-  check(guest, :post, "/login", [403, 422], params: { username: "admin1", password: password })
+  rejected = check(guest, :post, "/login", 303, params: { username: "admin1", password: password, return_to: "/about" })
+  raise unless rejected.location.end_with?("/login?return_to=%2Fabout")
+  check(guest, :get, "/parts.json", 401, headers: { "Accept" => "application/json" })
   signed_in = login(owner, "ADMIN1", password)
   cookie = Array(signed_in.headers["set-cookie"]).flat_map(&:lines).find { |line| line.start_with?("_ftdb_local=") }
   flags = cookie.to_s.strip.downcase.split(/;\s*/).drop(1)

@@ -114,6 +114,62 @@ RSpec.describe 'Return to the previous page after login', type: :request do
       end
     end
 
+    context 'with CSRF protection' do
+      around do |example|
+        previous = ActionController::Base.allow_forgery_protection
+        ActionController::Base.allow_forgery_protection = true
+        example.run
+      ensure
+        ActionController::Base.allow_forgery_protection = previous
+      end
+
+      def submit_form(form)
+        post form['action'], headers: html, params: {
+          username: account.username, password: password,
+          authenticity_token: form.at_css('[name=authenticity_token]')['value']
+        }
+      end
+
+      def login_form(target = '/about')
+        get '/login', params: { return_to: target }, headers: html
+        Nokogiri::HTML(response.body).at_css('main form')
+      end
+
+      it 'offers a fresh form when the session of the login page has expired' do
+        form = login_form
+        reset!
+        submit_form(form)
+        expect(response).to redirect_to('/login?return_to=%2Fabout')
+        expect(account.reload.last_login_at).to be_nil
+        follow_redirect!(headers: html)
+        expect(response.body).to include(I18n.t('local_auth.stale_form'))
+        submit_form(Nokogiri::HTML(response.body).at_css('main form'))
+        expect(response).to redirect_to('/about')
+      end
+
+      it 'continues to the target of a second window after signing in in the first one' do
+        first = login_form('/my_parts')
+        second = login_form('/about')
+        submit_form(first)
+        expect(response).to redirect_to('/my_parts')
+        submit_form(second)
+        expect(response).to redirect_to('/login?return_to=%2Fabout')
+        follow_redirect!(headers: html)
+        expect(response).to redirect_to('/about')
+        follow_redirect!(headers: html)
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include('data-user="return_user"')
+        expect(response.body).not_to include(I18n.t('local_auth.stale_form'))
+      end
+
+      it 'continues to the target when the form is submitted twice' do
+        form = login_form
+        2.times { submit_form(form) }
+        follow_redirect!(headers: html)
+        expect(response).to redirect_to('/about')
+      end
+    end
+
     context 'when reading is public' do
       let(:required) { false }
 

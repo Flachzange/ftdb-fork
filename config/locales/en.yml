@@ -60,6 +60,7 @@ en:
     save: "Save"
     cancel: "Cancel"
     failed: "Sign-in failed."
+    stale_form: "The login page was no longer valid. Please sign in again."
     wrong_password: "Current password is incorrect."
     password_rules: "Use at least 15 characters and at most 72 bytes."
     password_hint: "Leave blank to keep the current password."
