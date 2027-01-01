@@ -105,6 +105,13 @@ RSpec.describe 'Article page', type: :request do
       expect(html.at_css('#attachments').xpath('following::*[@id="accordionHistory"]').text).to include(I18n.t('history'))
       expect(html.at_css('#accordionHistory').xpath('following::section')).to be_empty
     end
+
+    it 'marks the opened history as open, so that the first click closes it' do
+      get part_path(part, accordion: 'history')
+      html = Nokogiri::HTML(response.body)
+      expect(html.at_css('#collapseHistory')['class'].split).to include('collapse', 'show')
+      expect(html.at_css('#headingHistory button')['aria-expanded']).to eq('true')
+    end
   end
 
   context 'when signed in' do

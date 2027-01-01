@@ -181,14 +181,14 @@
 				<div class="accordion-item">
 					<h2 class="accordion-header" id="headingHistory">
 						<% if params[:accordion] == "history" %>
-							<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseHistory" aria-expanded="false" aria-controls="collapseHistory">
+							<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseHistory" aria-expanded="true" aria-controls="collapseHistory">
 								<%= t(:history) %>
 							</button>
 						<% else %>
 							<%= link_to t(:history), part_path(@part, :accordion => "history"), class: "btn accordion-button collapsed" %>
 						<% end %>
 					</h2>
-					<div id="collapseHistory" class="accordion-collapse" aria-labelledby="headingHistory">
+					<div id="collapseHistory" class="accordion-collapse collapse show" aria-labelledby="headingHistory">
 						<% if params[:accordion] == "history" %>
 							<% snapshot_prev = nil %>
 							<div class="col-lg-4">
