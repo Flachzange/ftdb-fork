@@ -1,0 +1,33 @@
+<% errors = nil if !local_assigns[:errors] %>
+<% target = f.object.public_send(key) %>
+<li class="list-group-item supplement-field">
+	<div class="row g-2 align-items-start">
+		<div class="col-lg-6">
+			<% options = target ? [[target.title, target.id]] : [] %>
+			<%= f.select :"#{key}_id", options, {}, {id: nil, class: "select2-partlist-part#{' supplement-item' if key == :item}", style: "width: 100%", "aria-label": key == :item ? t("supplement.one") : t("supplement.kit")} %>
+			<% if key == :item && target %>
+				<% variants = target.part_group.variants.to_a %>
+				<div class="form-text">
+					<%= t("supplement.revisions", count: variants.size) %>, <%= t("supplement.with_pdf", count: variants.count { |variant| variant.attachments.any?(&:pdf?) }) %>
+				</div>
+			<% end %>
+			<% [key, :item_id, :base].uniq.flat_map { |name| errors&.full_messages_for("#{association}[#{f.index}].#{name}").to_a }.uniq.each do |message| %>
+				<div class="text-danger"><%= message %></div>
+			<% end %>
+		</div>
+		<div class="col-lg-3">
+			<%= f.select :kind, PartSupplement::KINDS.map { |kind| [t(kind, scope: "supplement.kinds"), kind] }, {}, {id: nil, class: "form-select", "aria-label": t("supplement.kind")} %>
+		</div>
+		<div class="col-lg-2 pt-2">
+			<div class="form-check">
+				<%= f.check_box :online_only, id: nil, class: "form-check-input", "aria-label": t("supplement.online_only") %>
+				<span class="d-lg-none"><%= t("supplement.online_only") %></span>
+			</div>
+		</div>
+		<div class="col-lg-1 text-end">
+			<%= link_to_remove_association f, class: "btn btn-danger" do %>
+				<i class="bi bi-trash"></i>
+			<% end %>
+		</div>
+	</div>
+</li>

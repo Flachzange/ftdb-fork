@@ -1,0 +1,52 @@
+<button type="button" id="supplementDialogOpen" class="d-none" data-bs-toggle="modal" data-bs-target="#supplementDialog"><%= t("supplement.create") %></button>
+<div class="modal fade" id="supplementDialog" tabindex="-1" aria-labelledby="supplementDialogTitle" aria-hidden="true">
+	<div class="modal-dialog modal-lg">
+		<%= form_with url: parts_path, scope: :part, id: "supplementForm", class: "modal-content", multipart: true, data: { error: t("supplement.create_error") } do |form| %>
+			<div class="modal-header">
+				<h5 class="modal-title" id="supplementDialogTitle"><%= t("supplement.create_title") %></h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t(:cancel) %>"></button>
+			</div>
+			<div class="modal-body">
+				<div class="mb-3">
+					<label class="form-label" for="supplement_title"><%= t("part.title") %></label>
+					<input type="text" class="form-control" id="supplement_title" name="part[part_group_attributes][title]" required>
+				</div>
+				<div class="mb-3">
+					<label class="form-label" for="supplement_category"><%= t("category.one") %></label>
+					<%= select_tag "part[part_group_attributes][category_id]", options_for_select(Category.all.sort_by(&:full_title).map { |cat| [cat.full_title, cat.id] }), id: "supplement_category", prompt: t("supplement.choose"), required: true, class: "form-select" %>
+				</div>
+				<div class="row">
+					<div class="col-lg-4 mb-3">
+						<label class="form-label" for="supplement_number"><%= t("supplement.optional", name: t("part.hist_numbers.one")) %></label>
+						<input type="text" class="form-control" id="supplement_number" name="part[hist_numbers_attributes][0][number]">
+					</div>
+					<div class="col-lg-4 mb-3">
+						<label class="form-label" for="supplement_year"><%= t("supplement.year_hint") %></label>
+						<input type="number" min="1960" class="form-control" id="supplement_year" name="part[hist_numbers_attributes][0][year]">
+					</div>
+					<div class="col-lg-4 mb-3">
+						<label class="form-label" for="supplement_language"><%= t("supplement.optional", name: t("part.language")) %></label>
+						<%= select_tag "part[language]", options_for_select(Part::LANGUAGES.map { |lang| [t(lang, scope: :languages), lang] }), id: "supplement_language", include_blank: true, class: "form-select" %>
+					</div>
+				</div>
+				<div class="mb-3">
+					<label class="form-label" for="supplement_remarks"><%= t("supplement.optional", name: t("supplement.description")) %></label>
+					<textarea class="form-control" id="supplement_remarks" name="part[remarks]" rows="2"></textarea>
+				</div>
+				<div class="mb-3">
+					<label class="form-label" for="supplement_file"><%= t("supplement.pdf") %></label>
+					<input type="file" class="form-control" id="supplement_file" name="part[attachments_attributes][0][file]" accept=".pdf">
+				</div>
+				<div class="alert alert-info py-2 mb-0 small">
+					<%= t("supplement.create_hint") %><br>
+					<%= t("supplement.create_orphan") %>
+				</div>
+				<div class="errors text-danger mt-2" role="alert"></div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><%= t(:cancel) %></button>
+				<button type="submit" class="btn btn-primary"><%= t("supplement.create_submit") %></button>
+			</div>
+		<% end %>
+	</div>
+</div>

@@ -35,6 +35,8 @@ class Part < ApplicationRecord
 	has_many :prod_periods, -> { order(from: :asc) }, :class_name => 'ProdPeriod', dependent: :destroy, index_errors: :nested_attributes_order
 	has_many :part_list, -> { includes(:item).order('parts.current_number') }, :class_name => 'PartListEntry', dependent: :destroy, index_errors: :nested_attributes_order
 	has_many :contained, :class_name => 'PartListEntry', inverse_of: :item
+	has_many :supplements, -> { order(:id) }, :class_name => 'PartSupplement', inverse_of: :part, dependent: :destroy, index_errors: :nested_attributes_order
+	has_many :supplement_of, -> { order(:id) }, :class_name => 'PartSupplement', foreign_key: :item_id, inverse_of: :item, index_errors: :nested_attributes_order
 	has_many :attachments, dependent: :destroy, index_errors: :nested_attributes_order
 	belongs_to :image, :class_name => 'Attachment', optional: true
 	monetize :price_cents, allow_nil: true
@@ -48,6 +50,8 @@ class Part < ApplicationRecord
 	accepts_nested_attributes_for :prod_periods, :allow_destroy => true, reject_if: :all_blank
 	accepts_nested_attributes_for :attachments, :allow_destroy => true, reject_if: :all_blank
 	accepts_nested_attributes_for :part_list, :allow_destroy => true, reject_if: :all_blank
+	accepts_nested_attributes_for :supplements, :allow_destroy => true, reject_if: ->(attrs) { attrs['id'].blank? && attrs['item_id'].blank? }
+	accepts_nested_attributes_for :supplement_of, :allow_destroy => true, reject_if: ->(attrs) { attrs['id'].blank? && attrs['part_id'].blank? }
 	accepts_nested_attributes_for :part_group
 
 	validates :year, numericality: { only_integer: true, greater_than_or_equal_to: 1960, allow_nil: true }
@@ -55,6 +59,7 @@ class Part < ApplicationRecord
 	VARIANT_FIELDS = %w[color1 color2 color3 language bio year].freeze
 	normalizes :alternative_title, with: ->(name) { name.strip.presence }
 	validate :unique_variant
+	validate :unique_supplements
 	validates :model_count, numericality: { greater_than_or_equal_to: 0, allow_nil: true }
 	validates_presence_of :base_price, :unless => lambda { price.nil? }
 
@@ -64,7 +69,7 @@ class Part < ApplicationRecord
 		### Executed in the context of the instance / self
 
 		### Reload record from database to ensure a clean state and eager load the specified associations
-		instance = self.class.includes(:part_group, :hist_numbers, :prod_periods, :part_list, :attachments).find(id)
+		instance = self.class.includes(:part_group, :hist_numbers, :prod_periods, :part_list, :supplements, :attachments).find(id)
 
 		### Define the associated records that will be restored
 		{
@@ -72,6 +77,7 @@ class Part < ApplicationRecord
 			hist_numbers: instance.hist_numbers,
 			prod_periods: instance.prod_periods,
 			part_list: instance.part_list,
+			supplements: instance.supplements,
 			attachments: instance.attachments
 		}
 	end
@@ -162,7 +168,32 @@ class Part < ApplicationRecord
 
 	def destroy
 		raise "Cannot delete part with partlist" unless contained.count == 0
-		super
+		raise "Cannot delete linked supplement" if last_supplement_variant?
+		transaction do
+			PartSupplement.repoint(self, part_group_id)
+			supplement_of.reset
+			super
+		end
+	end
+
+	# The link would be lost: no other revision could take its place.
+	def last_supplement_variant?
+		PartSupplement.exists?(item_id: id) && !Part.where(part_group_id: part_group_id).where.not(id: id).exists?
+	end
+
+	# One entry per document group, newest revision first.
+	def supplement_groups
+		links = supplements.select(&:item).sort_by { |link| [PartSupplement::KINDS.index(link.kind) || 99, link.id || 0] }
+		links.uniq { |link| link.item.part_group_id }.map do |link|
+			variants = link.item.part_group.variants.to_a
+			[link, variants.sort_by { |variant| [-(variant.year || 0), -variant.id] }]
+		end
+	end
+
+	# Kits that show this article because of a link to any variant of its group.
+	def supplemented_kits
+		ids = PartSupplement.where(item_id: Part.where(part_group_id: part_group_id).select(:id)).select(:part_id)
+		Part.eager_group.where(id: ids).order(:current_number, :id)
 	end
 
 	def histentry(idx)
@@ -175,6 +206,7 @@ class Part < ApplicationRecord
 				part.hist_numbers = reified_children_hash["hist_numbers"] || []
 				part.prod_periods = reified_children_hash["prod_periods"] || []
 				part.part_list = reified_children_hash["part_list"] || []
+				part.supplements = reified_children_hash["supplements"] || []
 				part.attachments = reified_children_hash["attachments"] || []
 				before_save
 				raise ActiveRecord::Rollback
@@ -216,6 +248,13 @@ class Part < ApplicationRecord
 
 		def unique_variant
 			errors.add(:part_group, I18n.t('errors.messages.takenVariant')) if variant_conflict?
+		end
+
+		def unique_supplements
+			[[supplements, :item_id], [supplement_of, :part_id]].each do |links, key|
+				ids = links.reject(&:marked_for_destruction?).map(&key).compact
+				errors.add(:base, I18n.t('errors.messages.supplement_twice')) if ids.uniq.size != ids.size
+			end
 		end
 
 		def color_validation

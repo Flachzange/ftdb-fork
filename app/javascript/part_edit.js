@@ -60,12 +60,81 @@ const loadParlistPartsSelect = () => {
 				return repo.text;
 			},
 		});
+		if (element.classList.contains("supplement-item")) {
+			offerNewSupplement(element);
+		}
+	});
+};
+
+// The dialog lives outside the article form and fills the row it was opened from.
+let supplementSelect;
+
+const offerNewSupplement = (element) => {
+	const opener = document.getElementById("supplementDialogOpen");
+	const button = document.createElement("button");
+	button.type = "button";
+	button.className = "btn btn-link supplement-create";
+	button.textContent = opener.textContent;
+	button.addEventListener("mousedown", event => event.stopPropagation());
+	button.addEventListener("click", () => {
+		const term = $(element).data("select2").$dropdown.find(".select2-search__field").val();
+		supplementSelect = element;
+		$(element).select2("close");
+		const form = document.getElementById("supplementForm");
+		form.reset();
+		form.querySelector(".errors").textContent = "";
+		form.querySelector("[name='part[part_group_attributes][title]']").value = term || "";
+		opener.click();
+	});
+	$(element).data("select2").$dropdown.find(".select2-dropdown").append(button);
+};
+
+const createSupplement = (form) => {
+	const data = new FormData(form);
+	const blank = (name) => !data.get(name);
+	if (blank("part[hist_numbers_attributes][0][number]") && blank("part[hist_numbers_attributes][0][year]")) {
+		data.delete("part[hist_numbers_attributes][0][number]");
+		data.delete("part[hist_numbers_attributes][0][year]");
+	}
+	const file = data.get("part[attachments_attributes][0][file]");
+	if (file?.size > 0) {
+		data.set("part[attachments_attributes][0][title]", data.get("part[part_group_attributes][title]"));
+	} else {
+		data.delete("part[attachments_attributes][0][file]");
+	}
+	const submit = form.querySelector("[type=submit]");
+	const errors = form.querySelector(".errors");
+	errors.textContent = "";
+	submit.disabled = true;
+	return fetch(form.action, {
+		method: "POST",
+		body: data,
+		headers: {
+			"Accept": "application/json",
+			"X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content || "",
+		},
+	}).then(async response => {
+		const result = await response.json();
+		if (!response.ok) {
+			errors.textContent = (result.errors || [form.dataset.error]).join(", ");
+			return;
+		}
+		$(supplementSelect).empty().append(new Option(JSON.stringify(result), result.id, true, true)).trigger("change");
+		form.querySelector("[data-bs-dismiss=modal]").click();
+	}).catch(() => {
+		errors.textContent = form.dataset.error;
+	}).finally(() => {
+		submit.disabled = false;
 	});
 };
 
 document.addEventListener('DOMContentLoaded', () => {
 	loadParlistPartsSelect();
-	$(".part_list .add_fields").on("click", function() {
+	document.getElementById("supplementForm")?.addEventListener("submit", event => {
+		event.preventDefault();
+		createSupplement(event.target);
+	});
+	$(".part_list .add_fields, .supplements .add_fields").on("click", function() {
 		loadParlistPartsSelect();
 	});
 	document.querySelectorAll('.select2-partlist-part').forEach(el => {

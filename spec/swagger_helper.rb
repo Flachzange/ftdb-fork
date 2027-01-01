@@ -112,6 +112,15 @@ RSpec.configure do |config|
 						},
 						description: "Own inventory, only included if login cookie is provided."
 					},
+					supplement: {
+						type: :object, properties: {
+							kind: { type: :string, enum: PartSupplement::KINDS, description: "instruction and additional are building instructions, the others are further enclosures" },
+							online_only: { type: :boolean, description: "true if the document was never printed" },
+							title: { type: :string, description: "Name of the document" },
+							revisions: { type: :array, description: "All revisions and languages, newest first", items: {allOf: [ {'$ref' => '#/components/schemas/part'}, { type: :object, properties: { attachments: { type: :array, items: {'$ref' => '#/components/schemas/attachment'} } } } ] } },
+						},
+						required: [ 'kind', 'online_only', 'title', 'revisions' ]
+					},
 					attachment: {
 						type: :object, properties: {
 							title: { type: :string, example: "CAD-Zeichnung oder älteres Foto eines Bauteils" },

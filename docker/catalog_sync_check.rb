@@ -61,7 +61,9 @@ Part.transaction do
   plan = sync.compare!
   raise unless plan[Part] == { 19160 => :update, 19161 => :same, 30000 => :new }
   raise if Part.exists?(30000) || Part.find(19160).remarks
+  PartSupplement.create!(part_id: 19160, item_id: 19161, online_only: true)
   CatalogProgress.run("sync-test") { sync.compare!(apply: true) }
+  raise "Lost kit document" unless PartSupplement.sole.online_only
   raise unless JSON.parse(CatalogProgress::STATUS.read).values_at("state", "percent") == ["finished", 100.0]
   raise unless Part.find(19160).image.link.end_with?("/new.jpg")
   raise unless Part.find(19160).remarks == "online"
