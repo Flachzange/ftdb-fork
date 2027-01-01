@@ -55,6 +55,11 @@
 							<%= t("nav.menu") %>
 						</a>
 						<ul class="dropdown-menu">
+							<% if edit_allowed? %>
+								<li>
+									<%= link_to t("data_quality.title"), data_quality_path, class: "dropdown-item" + (params[:controller] == "data_quality" ? ' active' : '') %>
+								</li>
+							<% end %>
 							<li>
 								<a class="dropdown-item" href="#" onclick="localStorage.clear(); window.location.reload(); return false;"><%=t(:resettable)%></a>
 							</li>

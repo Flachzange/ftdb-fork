@@ -1,0 +1,42 @@
+<% title = t(@check, scope: "data_quality.checks") %>
+<% provide(:title, title) %>
+
+<div class="container-fluid">
+	<div class="d-flex flex-wrap align-items-center mt-3">
+		<h1 class="mb-0 me-auto"><%= title %></h1>
+		<%= link_to t("data_quality.title"), data_quality_path %>
+	</div>
+	<p class="text-secondary mt-2"><%= t(@check, scope: "data_quality.hints") %></p>
+	<nav class="nav nav-pills mb-3" aria-label="<%= t("data_quality.filter") %>">
+		<% [nil, *@quality.roots].each do |root| %>
+			<% count = @quality.count(@check, root) %>
+			<% next if root && count.zero? && root != @root %>
+			<%= link_to "#{root ? root.title : t("data_quality.all")} (#{count})", data_quality_check_path(@check, category: root&.id),
+				class: "nav-link#{" active" if root == @root}", "aria-current": ("page" if root == @root) %>
+		<% end %>
+	</nav>
+	<div class="table-responsive">
+		<table class="table table-hover">
+			<thead>
+				<tr>
+					<th scope="col"><%= t("data_quality.article") %></th>
+					<th scope="col"><%= t("data_quality.category") %></th>
+					<th scope="col"><%= t("data_quality.numbers") %></th>
+					<th scope="col"><%= t("data_quality.periods") %></th>
+					<th scope="col"></th>
+				</tr>
+			</thead>
+			<tbody>
+				<% @parts.each do |part| %>
+					<tr>
+						<td><%= link_to part.base_title.presence || "–", part_path(part) %></td>
+						<td><%= link_to part.part_group.category.full_title, category_path(part.part_group.category) %></td>
+						<td><%= stored_numbers(part) %></td>
+						<td><%= stored_periods(part) %></td>
+						<td><%= link_to t("data_quality.edit"), edit_part_path(part), class: "btn btn-sm btn-outline-primary" %></td>
+					</tr>
+				<% end %>
+			</tbody>
+		</table>
+	</div>
+</div>

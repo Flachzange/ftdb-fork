@@ -37,6 +37,9 @@ Rails.application.routes.draw do
 
   resources :my_parts
 
+  get "data_quality", to: "data_quality#index", as: :data_quality
+  get "data_quality/:check", to: "data_quality#show", as: :data_quality_check
+
   root to: 'parts#index'
 
   get "/about", to: "application#about"
