@@ -47,7 +47,7 @@ de:
     current_number: "Aktuelle Art.-Nr."
     other_numbers: "weitere: %{numbers}"
     no_number: "ohne Nummer"
-    master_data: "Alle Stammdaten"
+    master_data: "Weitere Stammdaten"
     prod_periods:
       one: "im ft-Programm"
       other: "im ft-Programm"

@@ -1,20 +1,19 @@
 module MasterDataHelper
 
-	# Every stored value of the article page as [label, values]. Empty fields stay
-	# in the list and numbers are not rounded.
+	# The master data as [label, values], without what already stands above the
+	# list: number, year and, if set, colour and language. Empty fields stay in the
+	# list and numbers are not rounded.
 	def part_master_data(part)
 		group = part.part_group
-		rows = [
-			[t("part.current_number"), [part.current_number.presence]],
-			[t("part.hist_numbers", count: part.hist_numbers.size), part_number_periods(part)],
-			[t("part.prod_periods", count: part.prod_periods.size), part.prod_periods.map { |period| "#{period.from}-#{period.until}" }],
-			[t("part.colors"), [part_colors(part).presence]],
-			[t("part.bio"), [t(part.bio, scope: "bio", default: "")]],
-			[t("part.language"), [(t(part.language, scope: "languages") if part.language)]],
-			[t("part.year"), [part.year]],
-			[t("part.weight"), [exact_number(group.weight)]],
-			[t("part.dimensions"), [part_dimensions(group)]]
-		]
+		numbers = part_number_periods(part)
+		rows = []
+		rows << [t("part.hist_numbers", count: part.hist_numbers.size), numbers] unless numbers == ["#{part.current_number} (#{part.year})"]
+		rows << [t("part.prod_periods", count: part.prod_periods.size), part.prod_periods.map { |period| "#{period.from}-#{period.until}" }]
+		rows << [t("part.colors"), []] if part_colors(part).blank?
+		rows << [t("part.bio"), [t(part.bio, scope: "bio", default: "")]]
+		rows << [t("part.language"), []] if part.language.nil?
+		rows << [t("part.weight"), [exact_number(group.weight)]]
+		rows << [t("part.dimensions"), [part_dimensions(group)]]
 		rows << [t("part.model_count"), [exact_number(part.model_count)]] if part.is_box?
 		rows << [t("part.price"), [part_price(part)]]
 		rows.map { |label, values| [label, values.compact_blank] }

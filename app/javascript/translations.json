@@ -227,7 +227,7 @@
       "language": "Sprache",
       "length": "Länge (mm)",
       "links": "Links",
-      "master_data": "Alle Stammdaten",
+      "master_data": "Weitere Stammdaten",
       "model_count": "Anzahl Modelle",
       "move_warning": "Beim Wechsel in eine andere Gruppe wird die bisherige Gruppe gelöscht. Ohne Übernahme geht ihre Beschreibung verloren.",
       "myCommentDesc": "z.B. Lagerort",

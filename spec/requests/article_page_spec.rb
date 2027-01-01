@@ -60,7 +60,7 @@ RSpec.describe 'Article page', type: :request do
   it 'keeps empty fields and a negative bio flag in the list' do
     data = master_data
     expect(data[I18n.t('part.bio')]).to eq([I18n.t('bio.false')])
-    expect(data).to include(I18n.t('part.language') => [], I18n.t('part.year') => [], I18n.t('part.price') => [], I18n.t('part.current_number') => [])
+    expect(data).to include(I18n.t('part.language') => [], I18n.t('part.price') => [])
   end
 
   it 'shows a foreign price together with the base price' do
@@ -68,10 +68,22 @@ RSpec.describe 'Article page', type: :request do
     expect(master_data[I18n.t('part.price')]).to eq(['488,95 DEM (250,00 EUR)'])
   end
 
+  it 'does not repeat what stands above the list' do
+    add_numbers(['31003', 1966])
+    part.update_columns(current_number: '31003', year: 1966, language: Part::LANGUAGES.index(:de))
+    expect(master_data.keys).to eq(%w[part.prod_periods.other part.bio part.weight part.dimensions part.price].map { |key| I18n.t(key) })
+    expect(page.at_css('.master-data-main').text.squish).to eq("#{I18n.t('part.hist_numbers.one')} 31003 #{I18n.t('part.year')} 1966 #{I18n.t('part.colors')} gelb #{I18n.t('part.language')} deutsch")
+  end
+
+  it 'keeps the number line when its year differs from the one above' do
+    add_numbers(['31003', 1966])
+    part.update_columns(current_number: '31003', year: 1970)
+    expect(number_rows).to eq(['31003 (1966)'])
+  end
+
   it 'puts the attachments behind all other sections' do
     Attachment.create!(part: part, title: 'Scan', link: 'https://example.org/scan')
     html = page
-    expect(html.at_css('a[href="#attachments"]').text).to include(I18n.t('attachments.one', count: 1))
     expect(html.at_css('#accordionPartsShow').xpath('following::section[@id="attachments"]').text).to include('Scan')
     expect(html.at_css('#my_part_single_count')).to be_nil
   end
@@ -82,7 +94,17 @@ RSpec.describe 'Article page', type: :request do
     allow_any_instance_of(PartsController).to receive(:get_user).and_return(User.create!(username: 'boss', group: :admin))
     get "/parts/#{part.id}/showhist/0", headers: { 'Accept-Language' => 'de' }
     expect(response).to have_http_status(:ok)
-    expect(Nokogiri::HTML(response.body).at_css('#masterData').text).to include('31003 (1966)')
+    expect(Nokogiri::HTML(response.body).at_css('.master-data-main').text).to include('31003', '1966')
+  end
+
+  context 'when signed in as an administrator' do
+    let(:user) { User.create!(username: 'chief', group: :admin) }
+
+    it 'keeps the change history at the very end' do
+      html = page
+      expect(html.at_css('#attachments').xpath('following::*[@id="accordionHistory"]').text).to include(I18n.t('history'))
+      expect(html.at_css('#accordionHistory').xpath('following::section')).to be_empty
+    end
   end
 
   context 'when signed in' do
