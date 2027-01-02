@@ -28,7 +28,7 @@ Die Bilder werden beim ersten Aufruf verkleinert und gespeichert. Es gibt keine 
 
 ## Meine Baukästen
 
-Angemeldete Benutzer erreichen „Meine Baukästen“ und „Meine Teile“ über das Menü an ihrem Benutzernamen. Gezeigt werden die Artikel der Kategorie „Baukästen“ samt Unterkategorien, für die der Benutzer selbst einen Bestand ab 1 eingetragen hat. Jede Variante zählt einzeln. Kästen, die nur in einem anderen Kasten enthalten sind, und Einträge mit Kommentar ohne Bestand stehen dort nicht. „Meine Teile“ zeigt weiterhin Kästen und deren Inhalt.
+Angemeldete Benutzer erreichen „Meine Baukästen“ und „Meine Teile“ über das Menü an ihrem Benutzernamen. Gezeigt werden die Artikel der Kategorie „Baukästen“ samt Unterkategorien, für die der Benutzer selbst einen Bestand ab 1 eingetragen hat. Jede Variante zählt einzeln. Kästen, die nur in einem anderen Kasten enthalten sind, stehen dort nicht, Einträge mit Kommentar ohne Bestand nur in der Tabelle. „Meine Teile“ und das PDF dazu zeigen keine Kästen, aber deren Inhalt. Ein Kasten außerhalb der Kategorie „Baukästen“ bleibt unter „Meine Teile“, bis er einsortiert ist. `/my_parts.json` enthält die Kästen weiterhin, weil der Bestandsabgleich der Stückliste sie braucht.
 
 - **Übersicht** (`/my_kits`): Jahrzehnte und Reihen wie auf der Startseite, nur aus eigenen Kästen. Gehört der typische Kasten einer Kachel nicht dazu, zeigt sie den eigenen mit den meisten Modellen. Jahre vor 1966 und Kästen ohne Jahr erscheinen nur in der Reihe.
 - **Alle Kästen** (`/my_kits/all`): eine Kachel je Kasten nach Erscheinungsjahr.
