@@ -21,3 +21,7 @@ Unter den Reihen stehen Kacheln für Kataloge, Prospekte, Einzelteil- und Preisl
 Fehlt der Artikel oder sein Bild oder gehört er nicht zum Zeitraum oder zur Reihe, zeigt die Kachel fest den Kasten mit den meisten Modellen. Hat keiner ein Bild, erscheint ein Symbol.
 
 Die Bilder werden beim ersten Aufruf verkleinert und gespeichert. Es gibt keine Migration.
+
+## Meine Baukästen
+
+Angemeldete Benutzer erreichen „Meine Baukästen“ und „Meine Teile“ über das Menü an ihrem Benutzernamen. `/my_kits` zeigt die Artikel der Kategorie „Baukästen“ samt Unterkategorien, für die der Benutzer selbst einen Bestand ab 1 eingetragen hat, nach Erscheinungsjahr. Jede Variante hat eine eigene Kachel. Kästen, die nur in einem anderen Kasten enthalten sind, und Einträge mit Kommentar ohne Bestand stehen dort nicht. „Meine Teile“ zeigt weiterhin Kästen und deren Inhalt.

@@ -90,12 +90,15 @@
 					</nav>
 					<div class="vr mx-2 d-none d-lg-block"></div>
 					<% if @user %>
-						<div class="nav-item">
-							<a class="nav-link disabled my-2">
+						<div class="nav-item dropdown" id="usermenu">
+							<a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
 								<i class="bi bi-person-circle"></i>
 								<%= @user.username %>
 							</a>
-							<%= link_to t('nav.myparts'), my_parts_path, class: "nav-link my-2" + (params[:controller] == "my_parts" ? ' active' : '')  %>
+							<ul class="dropdown-menu dropdown-menu-lg-end">
+								<li><%= link_to t("nav.mykits"), my_kits_path, class: "dropdown-item" + (params[:controller] == "my_kits" ? ' active' : '') %></li>
+								<li><%= link_to t("nav.myparts"), my_parts_path, class: "dropdown-item" + (params[:controller] == "my_parts" ? ' active' : '') %></li>
+							</ul>
 						</div>
 					<% else %>
 						<a class="navbar-brand" href="<%= login_url_with_return %>" title="<%= FtdbAuth.local? ? t("local_auth.login") : t(:loginhelp) %>">

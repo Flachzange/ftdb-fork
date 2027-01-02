@@ -45,6 +45,7 @@ Rails.application.routes.draw do
   end
   resources :categories, only: [:index, :show, :edit, :update]
   resources :my_parts, only: [:index, :create]
+  resources :my_kits, only: [:index]
 
   resources :kits, only: [:index] do
     collection do
