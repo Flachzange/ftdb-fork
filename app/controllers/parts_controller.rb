@@ -119,7 +119,7 @@ class PartsController < ApplicationController
 	end
 
 	def partlistFtdb30TicketNumber
-		@partlist = Part.find_by_ftdb30TicketNumber(params[:id]).part_list
+		@partlist = Part.find_by!(ftdb30TicketNumber: params[:id]).part_list
 		render :action => 'partlist'
 	end
 
@@ -138,20 +138,24 @@ class PartsController < ApplicationController
 	end
 
 	def showsfpartsid
-		@part = Part.eager_attachments.find_by_sfpartsid(params[:id] || params[:ArticleVariantId])
+		@part = Part.eager_attachments.find_by!(sfpartsid: (params[:id] || params[:ArticleVariantId]).to_s)
 		@category = @part.part_group.category
 		render :action => 'show'
 	end
 
 	def showFtdb30TicketNumber
-		@part = Part.eager_attachments.find_by_ftdb30TicketNumber(params[:id])
+		@part = Part.eager_attachments.find_by!(ftdb30TicketNumber: params[:id])
 		@category = @part.part_group.category
 		render :action => 'show'
 	end
 
 	def attachmentFtdb30TicketNumber
-		@attachment = Attachment.find_by_ftdb30TicketNumber(params[:id])
-		redirect_to @attachment.file
+		@attachment = Attachment.find_by!(ftdb30TicketNumber: params[:id])
+		if @attachment.file.attached?
+			redirect_to @attachment.file
+		else
+			redirect_to @attachment.link, allow_other_host: true
+		end
 	end
 
 	def new
@@ -327,11 +331,47 @@ class PartsController < ApplicationController
 
 		SEARCH_TITLE = "#{TITLE_MATCH} OR lower(coalesce(#{Part.effective_sql("english_title")}, '')) LIKE :term".freeze
 
+		# Columns the list can be sorted by, besides those of the article itself.
+		SORT_COLUMNS = {
+			"changedate" => "parts.updated_at",
+			"part_group.category.id" => "categories.id",
+			"part_group.category.title" => "categories.title",
+			"price" => "parts.price_cents",
+			"price.base_price" => "parts.base_price",
+			**%w[title remarks weight length width height].to_h { |name| ["part_group.#{name}", "part_groups.#{name}"] },
+		}.freeze
+
+		def sort_column(name)
+			case name
+				when "base_title" then Arel.sql("COALESCE(parts.alternative_title, part_groups.title)")
+				when *Part::MEASURES then Arel.sql(Part.effective_sql(name))
+				when *Part.column_names then "parts.#{name}"
+				else SORT_COLUMNS[name] or raise ActionController::BadRequest, "Unknown sort field"
+			end
+		end
+
+		def list_filters
+			filters = JSON.parse(params[:filters])
+			raise ActionController::BadRequest, "Invalid filters" unless filters.is_a?(Hash) && filters.values.none?(Enumerable)
+			filters.transform_values(&:to_s)
+		rescue JSON::ParserError
+			raise ActionController::BadRequest, "Invalid filters"
+		end
+
+		def changedate_from
+			DateTime.parse(params[:changedateFrom])
+		rescue Date::Error
+			raise ActionController::BadRequest, "Invalid date"
+		end
+
 		def get_parts
+			%i[filters searchtext changedateFrom page size sortBy sortAsc].each do |name|
+				raise ActionController::BadRequest, "Invalid #{name}" if params[name].is_a?(Array) || params[name].is_a?(ActionController::Parameters)
+			end
 			i18nColorsToKey = Part::COLORS.map {|col| [I18n.t(col, scope: "colors").downcase, Part::COLORS.index(col)]}.to_h
 			parts = Part.eager_all
 			if !params[:filters].blank?
-				JSON.parse(params[:filters]).each do |key, value|
+				list_filters.each do |key, value|
 					next if value.blank?
 					next if !params[:searchcolums].blank? and !params[:searchcolums]&.include? key
 					wildcardvalue = value.downcase.gsub("*", "%")
@@ -350,7 +390,7 @@ class PartsController < ApplicationController
 						parts = parts.where("color1 = ? or color2 = ? or color3 = ?", color, color, color)
 					when "language"
 						lang = Part::LANGUAGES.index(value.to_sym)
-						parts = parts.where(:language => lang)
+						parts = lang ? parts.where(:language => lang) : parts.none
 					when "bio"
 						parts = parts.where("parts.bio = ?", ActiveModel::Type::Boolean.new.cast(value))
 					end
@@ -379,15 +419,15 @@ class PartsController < ApplicationController
 						end
 					else
 						searchCond = Part.where("1=1")
-						searchCond = searchCond.and(Part.where.not('lower(current_number) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'current_number'
-						searchCond = searchCond.and(Part.where.not('lower(part_hist_numbers.number) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'hist_numbers'
+						searchCond = searchCond.and(Part.where.not("lower(coalesce(current_number, '')) LIKE ?", "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'current_number'
+						searchCond = searchCond.and(Part.where("NOT EXISTS (SELECT 1 FROM part_hist_numbers numbers WHERE numbers.part_id = parts.id AND lower(numbers.number) LIKE ?)", "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'hist_numbers'
 						searchCond = searchCond.and(Part.where.not(SEARCH_TITLE, term: "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.title'
-						searchCond = searchCond.and(Part.where.not('lower(parts.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'remarks'
-						searchCond = searchCond.and(Part.where.not('lower(part_groups.remarks) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.remarks'
-						searchCond = searchCond.and(Part.where.not('lower(categories.title) LIKE ?', "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.category.title'
+						searchCond = searchCond.and(Part.where.not("lower(coalesce(parts.remarks, '')) LIKE ?", "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'remarks'
+						searchCond = searchCond.and(Part.where.not("lower(coalesce(part_groups.remarks, '')) LIKE ?", "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.remarks'
+						searchCond = searchCond.and(Part.where.not("lower(coalesce(categories.title, '')) LIKE ?", "%#{s}%")) if params[:searchcolums].blank? or params[:searchcolums]&.include? 'part_group.category.title'
 						if params[:searchcolums].blank? or params[:searchcolums]&.include? 'colors'
 							i18nColorsToKey.keys().grep(/#{Regexp.quote(s)}/).map {|i18ncolor| i18nColorsToKey[i18ncolor]}.each do |color|
-								searchCond = searchCond.and(Part.where.not("color1 = ? or color2 = ? or color3 = ?", color, color, color))
+								searchCond = searchCond.and(Part.where.not("coalesce(color1, -1) = ? or coalesce(color2, -1) = ? or coalesce(color3, -1) = ?", color, color, color))
 							end
 						end
 					end
@@ -399,36 +439,22 @@ class PartsController < ApplicationController
 				parts = parts.where(:part_groups => {:categories => {:id => Category.where(id: params[:category].to_s.split(",")).flat_map(&:all_categories)}})
 			end
 			if !params[:changedateFrom].blank?
-				date = DateTime.parse(params[:changedateFrom])
+				date = changedate_from
 				parts = parts.where("parts.updated_at >= ? or part_groups.updated_at >= ?", date, date)
 			end
 			if params[:size].to_i > 0
-				parts = parts.paginate(page: params[:page], per_page: params[:size])
+				raise ActionController::BadRequest, "Invalid page" unless [params[:page].presence || 1, params[:size]].all? { |number| number.to_i.between?(1, 10**9) }
+				parts = parts.paginate(page: params[:page].presence&.to_i, per_page: params[:size])
 			end
 			sort = {} # ruby guarantees constent key order on a hash
 			params[:sortBy] = "id" if params[:sortBy].blank?
 			params[:sortBy].split(",").each_with_index do |sortBy, i|
-				sortBy = case sortBy
-					when "amount" then next
-					when "remarks" then "parts.remarks"
-					when "year" then "parts.year"
-					when "changedate" then "parts.updated_at"
-					when "part_group.title" then "part_groups.title"
-					when "base_title" then Arel.sql("COALESCE(parts.alternative_title, part_groups.title)")
-					when *Part::MEASURES then Arel.sql(Part.effective_sql(sortBy))
-					when "part_group.weight" then "part_groups.weight"
-					when "part_group.length" then "part_groups.length"
-					when "part_group.width" then "part_groups.width"
-					when "part_group.height" then "part_groups.height"
-					when "part_group.remarks" then "part_groups.remarks"
-					when "part_group.category.title" then "categories.title"
-					when "price.base_price" then "parts.base_price"
-					else sortBy || "parts.id"
-				end
+				next if sortBy == "amount"
+				sortBy = sort_column(sortBy)
 				sortAsc = params[:sortAsc]&.split(",")&.dig(i) == 'false' ? :desc : :asc
 				sort[sortBy] = sortAsc
 			end
-			sort["id"] = :asc unless sort.has_key? "id" # also 2nd sort on unique key so order is predictive
+			sort["parts.id"] = :asc unless sort.has_key? "parts.id" # also 2nd sort on unique key so order is predictive
 			parts = sort.length == 0 ? parts : parts.order(sort)
 		end
 end
