@@ -45,7 +45,9 @@ Rails.application.routes.draw do
     delete "restore/:idx", to: "parts#restore"
   end
   resources :categories, only: [:index, :show, :edit, :update]
-  resources :my_parts, only: [:index, :create]
+  resources :my_parts, only: [:index, :create] do
+    get :single_parts, on: :collection
+  end
   resources :my_kits, only: [:index] do
     collection do
       get :all

@@ -1,6 +1,6 @@
 class MyPartsController < ApplicationController
 	before_action :signed_in_user?, only: [:create]
-  before_action :signed_in_user?, only: [:index], if: -> { FtdbAuth.local? }
+  before_action :signed_in_user?, only: [:index, :single_parts], if: -> { FtdbAuth.local? }
 
 	def fetch_my_parts
 		my_parts = {}
@@ -31,7 +31,15 @@ class MyPartsController < ApplicationController
 
 		my_parts.values
 	end
-  private :fetch_my_parts
+
+	# Kits have their own page. The parts they contain stay in the list.
+	def fetch_single_parts
+		my_parts = fetch_my_parts
+		return my_parts unless KitCatalog.root
+		kit_ids = KitCatalog.new(my_parts.map { |my_part| my_part.part.id }).part_ids.to_set
+		my_parts.reject { |my_part| kit_ids.include?(my_part.part.id) }
+	end
+	private :fetch_my_parts, :fetch_single_parts
 
 	def index
 		respond_to do |format|
@@ -41,13 +49,19 @@ class MyPartsController < ApplicationController
 				@my_parts = fetch_my_parts
 			end
 			format.pdf do
-				@my_parts = fetch_my_parts
-					.sort!{|a,b| a.part.current_number.to_f <=> b.part.current_number.to_f}
+				@my_parts = fetch_single_parts
+					.sort{|a,b| a.part.current_number.to_f <=> b.part.current_number.to_f}
 					.map{|entry| {part: entry.part, part_number: entry.part.current_number, amount: entry.count, comment: entry.comment}}
 				pdf = PartPdf.new(@my_parts).header(t('nav.myparts')).table
 				send_data pdf.render, filename: "#{I18n.transliterate(t('nav.myparts'))}.pdf", type: "application/pdf"
 			end
 		end
+	end
+
+	# Data of the table. /my_parts.json keeps the kits for comparing part lists.
+	def single_parts
+		@my_parts = fetch_single_parts
+		render :index, formats: :json
 	end
 
 	def create

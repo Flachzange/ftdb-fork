@@ -2,6 +2,7 @@ require 'rails_helper'
 
 RSpec.describe 'My kits', type: :request do
   let(:html) { { 'Accept' => 'text/html' } }
+  let(:json) { { 'Accept' => 'application/json' } }
   let(:root) { Category.create!(title: 'Baukästen') }
   let(:series) { Category.create!(title: 'Statik', parent: root) }
   let(:parts) { Category.create!(title: 'Einzelteile') }
@@ -53,6 +54,40 @@ RSpec.describe 'My kits', type: :request do
     tile = page.css('.kit-tile')[1]
     expect(tile['href']).to eq("/parts/#{late.id}")
     expect(tile.text).to include('NStatik 300 · 1975', 'Anzahl: 2', 'Dachboden <b>links</b>')
+  end
+
+  it 'keeps a kit outside the kit category under the own parts' do
+    sign_in
+    root
+    gift = article('Werberoboter', category: Category.create!(title: 'Werbung'), model_count: 1)
+    user.my_parts.create!(part: gift, count: 1)
+
+    get '/my_kits/all', headers: html
+    expect(tiles).to be_empty
+    get '/my_parts/single_parts', headers: json
+    expect(response.parsed_body.map { |part| part['id'] }).to eq([gift.id])
+  end
+
+  it 'lists the contents of kits but not the kits under the own parts' do
+    sign_in
+    kit = article('Statik 100', year: 1970)
+    brick = article('Baustein 30', category: parts)
+    kit.part_list.create!(item: brick, amount: 4)
+    noted = article('Wunsch')
+    user.my_parts.create!(part: kit, count: 2)
+    user.my_parts.create!(part: brick, count: 1)
+    user.my_parts.create!(part: noted, count: 0, comment: 'gesucht')
+
+    get '/my_parts', headers: html
+    expect(response.body).to include('urlpath="/my_parts/single_parts"')
+    get '/my_parts/single_parts', headers: json
+    expect(response.parsed_body.map { |part| [part['id'], part['my_part']['count']] }).to eq([[brick.id, 9]])
+    get '/my_parts', headers: json
+    expect(response.parsed_body.map { |part| part['id'] }).to contain_exactly(kit.id, brick.id, noted.id)
+    get '/my_kits', headers: json
+    expect(response.parsed_body.map { |part| part['id'] }).to contain_exactly(kit.id, noted.id)
+    get '/my_parts.pdf'
+    expect(response.body).to start_with('%PDF')
   end
 
   it 'explains how to add kits when there are none' do
