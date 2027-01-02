@@ -70,6 +70,27 @@ class PartSnapshotRestoreTest < ActionDispatch::IntegrationTest
 		assert_equal 99, @old_group.reload.weight
 	end
 
+	test "restores the group values of an article without other variants" do
+		@part.create_snapshot!
+		patch "/parts/#{@part.id}", headers: headers("admin"), params: {part: {remarks: "After", part_group_attributes: {id: @old_group.id, title: "Renamed", weight: 99, remarks: "New"}}}
+		assert_equal "Renamed", @old_group.reload.title
+		restore
+		assert_redirected_to part_path(@part)
+		assert_equal ["Original", 12, "Old"], @old_group.reload.attributes.values_at("title", "weight", "remarks")
+		assert_equal "Before", @part.reload.remarks
+	end
+
+	test "does not overwrite group values shared with other variants" do
+		peer = Part.create!(part_group: @old_group, color1: :red)
+		@part.create_snapshot!
+		@part.update!(remarks: "After")
+		@old_group.update!(title: "Renamed")
+		restore
+		assert flash[:danger].present?
+		assert_equal "Renamed", peer.reload.part_group.title
+		assert_equal "After", @part.reload.remarks
+	end
+
 	test "rejects a conflicting variant" do
 		move_part
 		replacement = Part.create!(part_group: @old_group)
