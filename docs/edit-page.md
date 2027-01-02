@@ -2,6 +2,8 @@
 
 Ganz oben stehen Artikelnummern und Zeiträume im ft-Programm, neue Einträge kommen als Zeile darunter. Im Vergleich darunter stehen links die Werte, die für alle Varianten gelten, und rechts auf gleicher Höhe die Werte des geöffneten Artikels. Alle Artikel haben dieselbe Maske, unabhängig von der Kategorie. Danach folgen die weiteren Angaben zum Artikel, interne Notiz, Anleitungen, Stückliste und Anhänge.
 
+Ab 1400 Pixel Fensterbreite stehen Anhänge und interne Notiz in einer Spalte rechts neben den Feldern. Das Formular wird höchstens 1824 Pixel breit.
+
 ## Abweichende Werte
 
 Name, englische Bezeichnung, Maße und Gewicht sowie Innenverpackung kann ein Artikel abweichend von seiner Gruppe führen. Ohne Abweichung zeigt die rechte Seite den gemeinsamen Wert gesperrt an. „abweichend“ gibt das Feld frei, „wie gemeinsam“ verwirft den eigenen Wert beim Speichern. Hat eine Gruppe nur einen Artikel ohne Abweichung, erscheint statt der beiden Spalten ein Kasten mit jedem Feld. Die gemeinsamen Zusatzinformationen stehen dort nur, wenn sie ausgefüllt sind.
