@@ -4,7 +4,7 @@ Der optionale Artikelname gilt nur für die gewählte Variante. Ein leeres Feld 
 
 Beim Wechsel in eine andere Gruppe bleibt der bisherige Name erhalten. Die vorausgewählte Übernahme setzt die alte Gruppenbeschreibung als eigenen Absatz vor die Artikelbeschreibung. Wer sie abwählt, verliert beim Verschieben des letzten Artikels die Beschreibung der gelöschten Gruppe. Die Zielgruppe bleibt unverändert.
 
-Die API liefert den Grundnamen in `base_title` und die optionale Eingabe in `alternative_title`. `part_group.title` bleibt der Gruppenname. Der Suchschlüssel `part_group.title` findet beide Namen.
+Die API liefert den Grundnamen in `base_title` und die optionale Eingabe in `alternative_title`. `part_group.title` bleibt der Gruppenname. Der Suchschlüssel `part_group.title` findet beide Namen. CSV-Export, Suchfeld und Spaltenfilter der Tabellen arbeiten mit dem angezeigten Namen.
 
 ## Aktualisierung und Rückkehr zur vorherigen Version
 

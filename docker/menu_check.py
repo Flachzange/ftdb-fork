@@ -57,6 +57,21 @@ window.addEventListener('load', () => {
     }, 750);
     return;
   }
+  if (location.pathname === '/list') {
+    const result = document.body.dataset;
+    if (sessionStorage.getItem('reset')) {
+      if (localStorage.getItem('dt-probe') === null) result.reset = 'passed';
+      const back = document.querySelector('[data-history-back]');
+      Object.defineProperty(history, 'length', { value: 3 });
+      history.back = () => { result.back = 'passed'; };
+      back?.click();
+    } else {
+      sessionStorage.setItem('reset', 'clicked');
+      localStorage.setItem('dt-probe', 'stored');
+      document.querySelector('[data-reset-tables]')?.click();
+      return;
+    }
+  }
   const button = document.querySelector('#header .dropdown-toggle');
   const menu = button.parentElement.querySelector('.dropdown-menu');
   for (const open of [true, false, true]) {
@@ -120,6 +135,11 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
                 continue
             if path == "/catalog" and b'data-search="passed"' not in dom:
                 raise RuntimeError("Catalog search failed")
+            if path == "/list":
+                for name in ("reset", "back"):
+                    if f'data-{name}="passed"'.encode() not in dom:
+                        raise RuntimeError(f"Menu entry failed: {name}")
+                print("Table reset and back link OK")
             if path == "/article":
                 if b'data-suggestion="passed"' not in dom:
                     stage = next((s for s in ("initialization", "search", "selection")

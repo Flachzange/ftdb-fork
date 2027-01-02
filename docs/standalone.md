@@ -41,12 +41,21 @@ Erst nach erfolgreicher Veröffentlichung ausführen. Puma liefert Rails und die
   printf 'FTDB_BIND=%s\nFTDB_PORT=3080\nFTDB_DB_PASSWORD=ft%s\nFTDB_SECRET_KEY_BASE=%s\n' "$bind" "$dbpass" "$secret" > .env
   sudo docker compose config --quiet
   sudo docker compose up -d --no-build --wait --wait-timeout 240
-  curl -fsS "http://$bind:3080/" -o /dev/null
-  echo "Startseite erreichbar unter http://$bind:3080/"
+  curl -fsS "http://$bind:3080/up" -o /dev/null
+  echo "Anwendung gestartet unter http://$bind:3080/"
 )
 ```
 
-Die Vorlage `.env.example` beschreibt die Einstellungen. Die Datei `.env` privat sichern. Ändern von FTDB_DB_PASSWORD allein ändert das Passwort der initialisierten Datenbank nicht. Die Installation richtet kein lokales Login ein. Rails legt bei vollständig leerem Katalog einen Demoartikel an. Der destruktive Task `db:importftdb` wird nicht ausgeführt.
+Die Vorlage `.env.example` beschreibt die Einstellungen. Die Datei `.env` privat sichern. Ändern von FTDB_DB_PASSWORD allein ändert das Passwort der initialisierten Datenbank nicht. Die Installation richtet kein lokales Login ein, siehe den nächsten Abschnitt. Rails legt bei vollständig leerem Katalog einen Demoartikel an. Der destruktive Task `db:importftdb` wird nicht ausgeführt.
+
+## Zugriff nach der Installation
+
+Die Compose-Datei verlangt für alle Seiten und Daten eine Anmeldung (`FTDB_REQUIRE_LOGIN=true`) und bietet keine API-Beschreibung an (`FTDB_API_DOCS_ENABLED=false`). Die Vorgabe `FTDB_AUTH_MODE=oauth` setzt einen vorgeschalteten OAuth2-Dienst voraus, sonst führt die Weiterleitung nach `/oauth2/sign_in` ins Leere. In der `.env` daher eine der folgenden Möglichkeiten wählen und die App mit `sudo docker compose up -d` neu erstellen.
+
+- Ohne OAuth2-Dienst: `FTDB_AUTH_MODE=local`. Erfordert HTTPS und ein erstes Konto, siehe [Lokale Anmeldung](local-auth.md).
+- Öffentlicher Lesezugriff: ausdrücklich `FTDB_REQUIRE_LOGIN=false`.
+
+Die neue Vorgabe gilt auch für bestehende Installationen, sobald sie diese Compose-Datei übernehmen. Ein reiner Image-Wechsel ändert nichts.
 
 ## Betrieb
 

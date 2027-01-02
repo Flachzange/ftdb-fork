@@ -13,7 +13,9 @@ Rails.application.routes.draw do
     namespace :admin do
       resources :users, only: [:index, :new, :create, :edit, :update]
     end
-  else
+  end
+
+  if Rails.configuration.x.api_docs_enabled
     mount Rswag::Ui::Engine => '/api-docs'
     mount Rswag::Api::Engine => '/api-docs'
   end

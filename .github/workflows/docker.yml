@@ -22,6 +22,8 @@ jobs:
       FTDB_TAG: sha-${{ github.sha }}
       FTDB_BIND: 127.0.0.1
       FTDB_PORT: "3080"
+      # Most checks read the catalog without a login, the default is checked separately.
+      FTDB_REQUIRE_LOGIN: "false"
     steps:
       - uses: actions/checkout@v7
         with:
@@ -63,7 +65,9 @@ jobs:
           curl -fsS http://127.0.0.1:3080/parts/19160/contained.json | jq -e 'length == 0'
       - name: Check default OAuth and local guest modes
         run: |
+          env -u FTDB_REQUIRE_LOGIN docker compose run --rm --no-deps -T --entrypoint bundle app exec rails runner - < docker/default_check.rb
           docker compose exec -T app bundle exec rails runner - < docker/provider_check.rb
+          docker compose run --rm --no-deps -T -e FTDB_API_DOCS_ENABLED=true --entrypoint bundle app exec rails runner - < docker/provider_check.rb
           docker compose run --rm --no-deps -T -e FTDB_AUTH_MODE=local -e FTDB_REQUIRE_LOGIN=false --entrypoint bundle app exec rails runner - < docker/provider_check.rb
       - name: Check private local authentication and permissions
         run: |

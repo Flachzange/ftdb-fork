@@ -28,6 +28,12 @@ User.transaction do
   raise unless (http.response.headers["X-FTDB-Offline"] == "public") == !FtdbAuth.local?
   http.get "/parts.rss"
   raise unless http.response.status == 404
+  docs = Rails.configuration.x.api_docs_enabled
+  http.get "/api-docs/v1/swagger.yaml"
+  raise "Unexpected API description" unless http.response.status == (docs ? 200 : 404)
+  http.get "/about"
+  raise "Unexpected API menu entry" unless http.response.body.include?('href="/api-docs"') == docs
+  puts "API description and menu entry OK enabled=#{docs}"
   http.get "/service-worker.js"
   raise unless http.response.status == 200
   raise unless http.response.body.include?("X-FTDB-Offline") == !FtdbAuth.local?
