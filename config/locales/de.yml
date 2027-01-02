@@ -36,10 +36,51 @@ de:
     noparts: 'Keine Einzelteile'
     remarks: "Beschreibung"
   part:
-    alternative_title: "Individueller Artikelname"
-    alternative_title_hint: "Leer lassen, um den Gruppennamen zu verwenden."
-    copy_remarks: "Beschreibung der bisherigen Gruppe in diesen Artikel übernehmen"
-    move_warning: "Beim Wechsel in eine andere Gruppe wird die bisherige Gruppe gelöscht. Ohne Übernahme geht ihre Beschreibung verloren."
+    alternative_title: "Abweichender Name"
+    english_title: "Englische Bezeichnung"
+    inlay: "Innenverpackung (Inlay)"
+    inlays:
+      tray: "Wanne"
+      blister: "Blister"
+      styrofoam: "Styropor"
+      cardboard: "Karton"
+      none: "ohne Inlay"
+      other: "Sonstiges"
+    inlay_unknown: "unbekannt"
+    note: "Interne Notiz"
+    note_hint: "Gilt nur für diesen Artikel. Sichtbar für Redakteure und Admins, nicht für Besucher."
+    remarks_hint: "Fakten, die nicht in den Stammdaten stehen: Besonderheiten, Unterschiede zu anderen Ausführungen, Markteinführung, Teilezahl laut Hersteller, ungewöhnliche Verpackung (z. B. Koffer oder Holzkasten), Quellen. Bitte keine Werbe- oder Webseitentexte. Offene Fragen gehören in die interne Notiz."
+    measures: "Maße und Gewicht"
+    own_title: "Abweichender Name"
+    own_english_title: "Abweichende englische Bezeichnung"
+    own_measures: "Abweichende Maße und Gewicht"
+    own_inlay: "Abweichende Innenverpackung"
+    form:
+      shared:
+        one: "Gemeinsame Angaben"
+        other: "Gemeinsam für alle %{count} Varianten"
+      shared_alone: "Bisher gibt es keine weiteren Varianten. Was hier steht, gilt auch für später ergänzte."
+      shared_with: "Änderungen wirken auch auf:"
+      shared_more: "und %{count} weitere"
+      own: "Nur dieser Artikel"
+      own_new: "Neuer Artikel"
+      single: "Angaben zum Artikel"
+      single_hint: "Bisher gibt es keine weiteren Varianten."
+      number: "Nummer"
+      periods: "Im ft-Programm"
+      add_number: "Nummer hinzufügen"
+      add_period: "Zeitraum hinzufügen"
+      remove_row: "Zeile entfernen"
+      details: "Weitere Angaben zu diesem Artikel"
+      category_shared: "gilt immer für alle Varianten"
+      differs: "abweichend"
+      as_shared: "wie gemeinsam"
+      empty_unknown: "Leer bedeutet unbekannt."
+      remarks_help: "Steht zusätzlich zum gemeinsamen Text. Was gehört hier hinein?"
+      remarks_help_single: "Was gehört hier hinein?"
+      empty: "noch leer, zum Eintragen öffnen"
+    copy_remarks: "Zusatzinformationen der bisherigen Gruppe in diesen Artikel übernehmen"
+    move_warning: "Beim Wechsel in eine andere Gruppe wird die bisherige Gruppe gelöscht. Ohne Übernahme gehen ihre Zusatzinformationen verloren."
     one: 'Einzelteil'
     other: 'Einzelteile'
     title: "Name"
@@ -56,6 +97,7 @@ de:
     hist_numbers:
       one: "Artikelnummer"
       other: "Artikelnummern"
+      year: "ab Jahr"
     color1: "Hauptfarbe"
     color2: "Zweitfarbe"
     color3: "Drittfarbe"
@@ -74,19 +116,18 @@ de:
     variants_of: "Varianten %{name}"
     contained: "Enthalten in"
     part_list: "Stückliste"
-    remarks: "Artikelbeschreibung"
+    remarks: "Zusatzinformationen"
     kind: "Art der Beilage"
     online_only: "Nur online"
     year: "Erscheinungsjahr"
     search:
       title: "Teilesuche"
-      description: "Suche in Name, Artikelnummern und Beschreibungen"
+      description: "Suche in Name, Artikelnummern und Zusatzinformationen"
     articleCountsSingle: "Bestand einzeln"
     articleCountsPartlist: "Bestand aus Baukästen"
     articleCountsTotal: "Bestand gesamt"
     articleCountsDesc: "Anzahl im Bestand"
     myCommentDesc: "z.B. Lagerort"
-    sharedGroup: "%{name} (Geteilt für alle Varianten)"
     links: "Links"
     bio: 'Bio'
     category:
@@ -101,7 +142,8 @@ de:
     true: 'Ja'
     false: 'Nein'
   part_group:
-    remarks: "Gruppenbeschreibung"
+    remarks: "Zusatzinformationen für alle Varianten"
+    remarks_hint: "Nur was wirklich für jede Variante gilt."
     current: "%{title} (aktuelle Gruppe)"
     new: "Neue Variantengruppe"
   supplement:
@@ -120,7 +162,7 @@ de:
     download: "Download"
     year: "Jahr"
     year_hint: "Jahr (Pflicht bei Nummer)"
-    description: "Beschreibung"
+    description: "Zusatzinformationen"
     revisions:
       one: "%{count} Fassung"
       other: "%{count} Fassungen"

@@ -153,7 +153,40 @@ const createSupplement = (form) => {
 	});
 };
 
+// A field of the article repeats the value of its group until it is marked as
+// different. Going back and forth keeps what was typed.
+const connectOwnValue = (cell) => {
+	const toggle = cell.querySelector("input[type=checkbox]");
+	const button = cell.querySelector(`label[for="${toggle.id}"]`);
+	const fields = [...cell.querySelectorAll("[data-shared]")].map(own => ({own, shared: toggle.form.querySelector(`[name="${own.dataset.shared}"]`), typed: null}));
+	const copy = () => {
+		if (!toggle.checked) {
+			fields.forEach(({own, shared}) => own.value = shared.value);
+		}
+	};
+	fields.forEach(({shared}) => shared.addEventListener("input", copy));
+	toggle.addEventListener("change", () => {
+		fields.forEach(field => {
+			if (toggle.checked) {
+				field.own.value = field.typed ?? ("keep" in field.own.dataset ? field.own.value : "");
+			} else {
+				field.typed = field.own.value;
+			}
+			field.own.disabled = !toggle.checked;
+		});
+		copy();
+		cell.querySelectorAll("[data-when]").forEach(el => el.hidden = (el.dataset.when === "own") !== toggle.checked);
+		button.classList.toggle("btn-primary", toggle.checked);
+		button.classList.toggle("btn-outline-secondary", !toggle.checked);
+		if (toggle.checked) {
+			fields[0].own.focus();
+		}
+	});
+	copy();
+};
+
 document.addEventListener('DOMContentLoaded', () => {
+	document.querySelectorAll("[data-own-value]").forEach(connectOwnValue);
 	loadParlistPartsSelect();
 	document.getElementById("supplementForm")?.addEventListener("submit", event => {
 		event.preventDefault();

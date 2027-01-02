@@ -1,8 +1,4 @@
 <% provide(:title, t(:new)) %>
 <div class="container-fluid">
-	<h1>
-		<%= t(:new) %>
-	</h1>
-
-	<%= render "form", part: @part %>
+	<%= render "form", part: @part, heading: t(:new) %>
 </div>

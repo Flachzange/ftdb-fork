@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2027_01_01_170000) do
+ActiveRecord::Schema[7.2].define(version: 2027_01_02_110000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -82,6 +82,8 @@ ActiveRecord::Schema[7.2].define(version: 2027_01_01_170000) do
     t.float "length"
     t.float "width"
     t.float "height"
+    t.string "english_title"
+    t.string "inlay"
     t.index ["category_id"], name: "index_part_groups_on_category_id"
   end
 
@@ -103,6 +105,14 @@ ActiveRecord::Schema[7.2].define(version: 2027_01_01_170000) do
     t.string "part_number"
     t.index ["item_id"], name: "index_part_list_entries_on_item_id"
     t.index ["part_id"], name: "index_part_list_entries_on_part_id"
+  end
+
+  create_table "part_notes", force: :cascade do |t|
+    t.integer "part_id", null: false
+    t.text "body"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["part_id"], name: "index_part_notes_on_part_id", unique: true
   end
 
   create_table "part_supplements", force: :cascade do |t|
@@ -136,6 +146,15 @@ ActiveRecord::Schema[7.2].define(version: 2027_01_01_170000) do
     t.string "price_currency"
     t.decimal "base_price", precision: 30, scale: 10
     t.string "alternative_title"
+    t.string "inlay"
+    t.string "english_title"
+    t.float "weight"
+    t.float "length"
+    t.float "width"
+    t.float "height"
+    t.boolean "own_english_title", default: false, null: false
+    t.boolean "own_measures", default: false, null: false
+    t.boolean "own_inlay", default: false, null: false
     t.index ["image_id"], name: "index_parts_on_image_id"
     t.index ["part_group_id"], name: "index_parts_on_part_group_id"
   end
@@ -191,6 +210,7 @@ ActiveRecord::Schema[7.2].define(version: 2027_01_01_170000) do
   add_foreign_key "part_hist_numbers", "parts"
   add_foreign_key "part_list_entries", "parts"
   add_foreign_key "part_list_entries", "parts", column: "item_id"
+  add_foreign_key "part_notes", "parts", on_delete: :cascade
   add_foreign_key "part_supplements", "parts", column: "item_id", on_delete: :cascade
   add_foreign_key "part_supplements", "parts", on_delete: :cascade
   add_foreign_key "parts", "part_groups"

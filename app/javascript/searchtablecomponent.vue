@@ -500,9 +500,9 @@ export default {
 			    <InputText v-model="filterModel.value" type="text" :placeholder="t('filter') + ' ' + ('part_group.remarks')"></InputText>
 			</template>
 		</Column>
-		<Column sortable v-if="!hidden_columns['part_group.weight']" field="part_group.weight" :header="t('part.weight')" style="min-width: 10vw;">
+		<Column sortable v-if="!hidden_columns['part_group.weight']" field="part_group.weight" sort-field="weight" :header="t('part.weight')" style="min-width: 10vw;">
 			<template #body="props">
-				{{props.data.part_group.weight?.toLocaleString()}}
+				{{props.data.weight?.toLocaleString()}}
 			</template>
 		</Column>
 		<Column v-if="!hidden_columns['colors']" field="colors" :show-filter-match-modes="false" :header="t('part.colors')" style="min-width: 10vw;">
@@ -533,19 +533,19 @@ export default {
 				<Select v-model="filterModel.value" :options='languages.map(lang => ({value: lang, text: t(lang, {scope: "languages"})})).sort((a, b) => {return a.text.localeCompare(b.text)})' option-label="text" option-value="value" :placeholder="t('filter') + ' ' + t('part.language')" show-clear></Select>
 			</template>
 		</Column>
-		<Column sortable v-if="!hidden_columns['part_group.length']" field="part_group.length" :header="t('part.length')" style="min-width: 10vw;">
+		<Column sortable v-if="!hidden_columns['part_group.length']" field="part_group.length" sort-field="length" :header="t('part.length')" style="min-width: 10vw;">
 			<template #body="props">
-				{{props.data.part_group.length?.toLocaleString()}}
+				{{props.data.length?.toLocaleString()}}
 			</template>
 		</Column>
-		<Column sortable v-if="!hidden_columns['part_group.width']" field="part_group.width" :header="t('part.width')" style="min-width: 10vw;">
+		<Column sortable v-if="!hidden_columns['part_group.width']" field="part_group.width" sort-field="width" :header="t('part.width')" style="min-width: 10vw;">
 			<template #body="props">
-				{{props.data.part_group.width?.toLocaleString()}}
+				{{props.data.width?.toLocaleString()}}
 			</template>
 		</Column>
-		<Column sortable v-if="!hidden_columns['part_group.height']" field="part_group.height" :header="t('part.height')" style="min-width: 10vw;">
+		<Column sortable v-if="!hidden_columns['part_group.height']" field="part_group.height" sort-field="height" :header="t('part.height')" style="min-width: 10vw;">
 			<template #body="props">
-				{{props.data.part_group.height?.toLocaleString()}}
+				{{props.data.height?.toLocaleString()}}
 			</template>
 		</Column>
 		<Column v-if="(hasCount || hasUser) && !hidden_columns['my_part.count']" field="my_part.count" :header="t('my_part.count')"  style="min-width: 10vw;">

@@ -289,6 +289,36 @@ components:
           description: Path to the image relative to the host
         model_count:
           type: number
+          nullable: true
+        inlay:
+          type: string
+          nullable: true
+          enum:
+          - tray
+          - blister
+          - styrofoam
+          - cardboard
+          - none
+          - other
+          -
+          description: Inlay of the box, null if unknown
+        english_title:
+          type: string
+          nullable: true
+          description: English name that applies to this variant
+        weight:
+          type: number
+          nullable: true
+          description: Weight that applies to this variant
+        length:
+          type: number
+          nullable: true
+        width:
+          type: number
+          nullable: true
+        height:
+          type: number
+          nullable: true
         price:
           type: object
           properties:
@@ -355,6 +385,22 @@ components:
           type: string
           example: Baustein 30
           description: name of part
+        english_title:
+          type: string
+          nullable: true
+          description: English name of all variants
+        inlay:
+          type: string
+          nullable: true
+          enum:
+          - tray
+          - blister
+          - styrofoam
+          - cardboard
+          - none
+          - other
+          -
+          description: Inlay shared by all variants
         remarks:
           type: string
           example: ''

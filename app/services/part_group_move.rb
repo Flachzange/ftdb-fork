@@ -15,6 +15,12 @@ class PartGroupMove
       if part.alternative_title.blank? && source.title != target.title
         part.alternative_title = source.title
       end
+      # Known values of the old group stay with the article, unknown ones are inherited.
+      Part::OWN_VALUES.each do |flag, names|
+        values = source.attributes.slice(*names)
+        next if part[flag] || values.values.all?(&:nil?) || values == target.attributes.slice(*names)
+        part.assign_attributes(values.merge(flag => true))
+      end
       if copy_remarks && source.remarks.present?
         note = source.remarks.strip
         existing = [part.remarks, target.remarks].compact_blank
