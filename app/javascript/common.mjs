@@ -28,7 +28,7 @@ export const formatProdPeriods = (periods) => {
 // Columns that show or sort by another field than the one the column settings are stored under.
 const COLUMN_FIELDS = {
 	'part_group.title': 'base_title',
-	'part_group.category.title': 'part_group.category.id',
+	'part_group.category.id': 'part_group.category.title', // in table settings saved by older versions
 	'price': 'price.base_price',
 	'part_group.weight': 'weight',
 	'part_group.length': 'length',
@@ -47,6 +47,12 @@ export const formatCsvValue = (field, value, baseUrl) => {
 			return value.map(color => i18n.t(color, {scope: "colors"})).join(", ");
 		case 'image':
 			return new URL(value, baseUrl).href; // linked images have a full address already
+		case 'price':
+			return value.foreign_price?.toLocaleString(undefined, {style: "currency", currency: value.foreign_currency}) ?? "";
+		case 'bio':
+			return i18n.t(value.toString(), {scope: "bio"});
+		case 'language':
+			return i18n.t(value, {scope: "languages"});
 		default:
 			return String(value).replace(/"/g, '""');
 	}

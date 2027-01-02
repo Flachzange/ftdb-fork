@@ -39,4 +39,15 @@
 			</tbody>
 		</table>
 	</div>
+	<% if @pages > 1 %>
+		<nav class="d-flex align-items-center gap-3 mb-3" aria-label="<%= t("data_quality.pages") %>">
+			<% if @page > 1 %>
+				<%= link_to t("data_quality.previous"), data_quality_check_path(@check, category: @root&.id, page: @page - 1), class: "btn btn-outline-primary", rel: "prev" %>
+			<% end %>
+			<span><%= t("data_quality.page", page: @page, pages: @pages) %></span>
+			<% if @page < @pages %>
+				<%= link_to t("data_quality.next"), data_quality_check_path(@check, category: @root&.id, page: @page + 1), class: "btn btn-outline-primary", rel: "next" %>
+			<% end %>
+		</nav>
+	<% end %>
 </div>

@@ -223,12 +223,18 @@ class CatalogSync < CatalogImport
     changes(PartGroup).each { |id| write_core(PartGroup, id) }
   end
 
+  # update_all skips the callback in Category that renews cached titles.
+  def touch_subcategories(id)
+    Category.where(id: Category.find(id).all_categories.map(&:id)).update_all(updated_at: Time.current)
+  end
+
   def write_core(model, id)
     row = @source[model].fetch(id)
     if @plan[model][id] == :new
       model.insert_all!([row])
     else
       model.where(id: id).update_all(row.except(:id).merge(updated_at: Time.current))
+      touch_subcategories(id) if model == Category
     end
     save_base(model, id, @source) unless model == Part
   end
