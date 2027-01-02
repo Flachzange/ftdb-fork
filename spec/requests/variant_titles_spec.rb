@@ -80,6 +80,19 @@ RSpec.describe 'Variant names and group moves', type: :request do
     expect(part.snapshots.count).to eq(0)
   end
 
+  it 'keeps the chosen group and the cleared checkbox after an error' do
+    Part.create!(part_group: target, alternative_title: 'Original')
+    form = -> { Nokogiri::HTML(response.body) }
+    get part_movegroup_path(part)
+    expect(form.call.css('input[name="part[copy_remarks]"]').map { |input| [input['type'], input['value']] }).to eq([%w[hidden 0], %w[checkbox 1]])
+    %w[0 1].each do |copy|
+      move(copy: copy)
+      expect(response.status).to eq(422)
+      expect(form.call.at_css('#part_copy_remarks')['checked'].present?).to eq(copy == '1')
+      expect(form.call.css('#part_part_group_id option[selected]').map { |option| option['value'].to_i }).to eq([target.id])
+    end
+  end
+
   it 'restores the deleted group and the original article if the snapshot fails' do
     allow(part).to receive(:create_snapshot!).and_raise(ActiveRecord::RecordInvalid.new(part))
     expect {
