@@ -90,6 +90,40 @@ RSpec.describe 'My kits', type: :request do
     expect(response.body).to start_with('%PDF')
   end
 
+  it 'rejects guests on the data of the own parts instead of failing' do
+    part = article('Baustein 30', category: parts)
+    expect { post '/my_parts', params: { my_part: { part_id: part.id, count: 1 } }, as: :json }.not_to change(MyPart, :count)
+    expect(response).to have_http_status(:unauthorized)
+    %w[/my_parts.json /my_parts/single_parts /my_parts.pdf].each do |path|
+      get path, headers: json
+      expect(response).to have_http_status(:unauthorized)
+    end
+    get '/my_parts', headers: html
+    expect(response).to have_http_status(:ok)
+  end
+
+  it 'loads the production periods of the own parts at once' do
+    sign_in
+    root
+    kit = article('Statik 100', year: 1970)
+    user.my_parts.create!(part: kit, count: 1)
+    add = lambda do |title|
+      user.my_parts.create!(part: article(title, category: parts, prod_periods_attributes: [{ from: 1970, until: 1980 }]), count: 1)
+      kit.part_list.create!(item: article("#{title} im Kasten", category: parts), amount: 1)
+    end
+    periods = lambda do
+      queries = 0
+      count = ->(*, payload) { queries += 1 if payload[:sql].include?('FROM "prod_periods"') }
+      ActiveSupport::Notifications.subscribed(count, 'sql.active_record') { get '/my_parts/single_parts', headers: json }
+      expect(response.parsed_body.map { |part| part['prod_periods'] }).to include([{ 'from' => 1970, 'until' => 1980 }])
+      queries
+    end
+    add.call('A')
+    before = periods.call
+    3.times { |index| add.call("B#{index}") }
+    expect(periods.call).to eq(before)
+  end
+
   it 'explains how to add kits when there are none' do
     sign_in
     %w[/my_kits /my_kits/all].each do |path|

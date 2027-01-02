@@ -1,10 +1,10 @@
 class MyPartsController < ApplicationController
-	before_action :signed_in_user?, only: [:create]
-  before_action :signed_in_user?, only: [:index, :single_parts], if: -> { FtdbAuth.local? }
+	# The page itself holds no personal data.
+	before_action :signed_in_user?, unless: -> { action_name == "index" && request.format.html? && !FtdbAuth.local? }
 
 	def fetch_my_parts
 		my_parts = {}
-		@user&.my_parts.eager_load(part: [:hist_numbers, part_group: [:category], part_list: [item: [:hist_numbers, part_group: [:category], :image => {file_attachment: :blob}]], :image => {file_attachment: :blob}]).each do |my_part|
+		@user.my_parts.eager_load(part: [:hist_numbers, part_group: [:category], part_list: [item: [:hist_numbers, part_group: [:category], :image => {file_attachment: :blob}]], :image => {file_attachment: :blob}]).preload(part: [:prod_periods, part_list: {item: :prod_periods}]).each do |my_part|
 			if my_part.part.part_list.size == 0
 				# Einzelteil
 				if !my_parts.has_key? my_part.part.id
