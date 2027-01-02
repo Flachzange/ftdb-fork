@@ -1,0 +1,7 @@
+<div class="container-fluid kits">
+	<%= render "header" %>
+	<%= render "empty" if @my_kits.empty? %>
+	<div class="kit-tiles">
+		<%= render partial: "my_kit", collection: @my_kits %>
+	</div>
+</div>

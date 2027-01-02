@@ -227,6 +227,13 @@
     "loginhelp": "Melde dich mit deinem ftc-Konto an um deinen Teilebestand zu verwalten.",
     "matchMyParts": "Bestand abgleichen",
     "movegroup": "%{title} in andere Variantengruppe verschieben",
+    "my_kits": {
+      "all": "Alle Kästen",
+      "count": "Anzahl: %{count}",
+      "empty": "Du hast noch keine Baukästen eingetragen. Trage auf der Seite eines Baukastens unter „%{field}“ ein, wie viele du davon besitzt.",
+      "overview": "Übersicht",
+      "table": "Tabelle"
+    },
     "my_part": {
       "comment": "Eigener Kommentar",
       "count": "Bestand",
@@ -236,6 +243,7 @@
       "about": "Danksagungen",
       "legal_notice": "Impressum",
       "menu": "Menu",
+      "mykits": "Meine Baukästen",
       "myparts": "Meine Teile"
     },
     "new": "Neuer Artikel",
