@@ -30,6 +30,10 @@ const COLUMN_FIELDS = {
 	'part_group.title': 'base_title',
 	'part_group.category.title': 'part_group.category.id',
 	'price': 'price.base_price',
+	'part_group.weight': 'weight',
+	'part_group.length': 'length',
+	'part_group.width': 'width',
+	'part_group.height': 'height',
 };
 export const columnField = (column) => COLUMN_FIELDS[column] || column;
 
