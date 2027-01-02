@@ -14,7 +14,7 @@ Rails 8 app for ft-datenbank.de (Fischertechnik parts database): server-rendered
   - System tests exist but are not run in CI (need Chrome)
   - `bin/ci` = setup + `bin/bundler-audit` + `rails test` + seed replant; note its `bin/importmap audit` step is stale (no importmap in this app)
 - Swagger: `RAILS_ENV=test rails rswag` regenerates `swagger/v1/` from `spec/requests/api/`
-- Data: `rake db:importsfpartscsv` (needs `IMPORT_ROOT` env pointing at an SFParts CSV dir), `rake db:fixtures:dump` / `db:fixtures:load`. Legacy and destructive: `rake db:importftdb` deletes all articles and inventories first, `rake db:updateftdb` deletes and recreates attachments. Never run either on a database with real data
+- Data: `rake db:importsfpartscsv` (needs `IMPORT_ROOT` env pointing at an SFParts CSV dir), `rake db:fixtures:dump` / `db:fixtures:load`. Legacy and destructive: `rake db:importftdb` deletes all articles and inventories first, `rake db:updateftdb` deletes and recreates attachments. With existing articles both stop unless `FTDB_CONFIRM` is set to the task name. Never run either on a database with real data
 - Ruby: use 3.4 (Docker and CI, Rails 8.1). Yarn 4 (berry) — use `yarn`, not npm
 
 ## Domain model
