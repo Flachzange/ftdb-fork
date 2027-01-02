@@ -10,7 +10,7 @@ import Select from 'primevue/select';
 import MultiSelect from 'primevue/multiselect';
 import { FilterMatchMode } from '@primevue/core/api';
 import { marked } from 'marked';
-import { formatHistNumbers, formatProdPeriods, getLocalStorage, i18n } from './common';
+import { columnField, formatCsvValue, formatHistNumbers, formatProdPeriods, getLocalStorage, i18n } from './common';
 import Popover from 'bootstrap/js/dist/popover';
 
 const getPartListHiddenColums = () => {
@@ -53,6 +53,18 @@ const getPartListHiddenColums = () => {
 		console.error("parts_hidden_columns cleanup failed", e);
 	}
 }
+
+const defaultFilters = () => ({
+	'global': {value: null, matchMode: FilterMatchMode.CONTAINS},
+	'base_title': {value: null, matchMode: FilterMatchMode.CONTAINS},
+	'current_number': {value: null, matchMode: FilterMatchMode.CONTAINS},
+	'remarks': {value: null, matchMode: FilterMatchMode.CONTAINS},
+	'part_group.remarks': {value: null, matchMode: FilterMatchMode.CONTAINS},
+	'colors': {value: null, matchMode: FilterMatchMode.EQUALS},
+	'bio': {value: null, matchMode: FilterMatchMode.EQUALS},
+	'language': {value: null, matchMode: FilterMatchMode.EQUALS},
+	'my_part.comment': {value: null, matchMode: FilterMatchMode.CONTAINS},
+});
 
 // https://webaim.org/resources/contrastchecker/
 const COLOR_MAP = {
@@ -179,17 +191,7 @@ export default {
 			data: {content: [], totalElements: 0},
 			pageOptions: {currentPage: 1, currentPerPage: 20},
 			sortOptions: [{"field": "year", "type": "desc"}],
-			filters: {
-				'global': {value: null, matchMode: FilterMatchMode.CONTAINS},
-				'part_group.title': {value: null, matchMode: FilterMatchMode.CONTAINS},
-				'current_number': {value: null, matchMode: FilterMatchMode.CONTAINS},
-				'remarks': {value: null, matchMode: FilterMatchMode.CONTAINS},
-				'part_group.remarks': {value: null, matchMode: FilterMatchMode.CONTAINS},
-				'colors': {value: null, matchMode: FilterMatchMode.EQUALS},
-				'bio': {value: null, matchMode: FilterMatchMode.EQUALS},
-				'language': {value: null, matchMode: FilterMatchMode.EQUALS},
-				'my_part.comment': {value: null, matchMode: FilterMatchMode.CONTAINS},
-			},
+			filters: defaultFilters(),
 			isLoading: true,
 			lastSearchTerm: url.searchParams.get("keyword") || url.searchParams.get("fulltext")?.replace(/["]+/g, '') || "",
 			myCommentOptions: [...document.querySelectorAll("#myCommentOptions option")].map(opt => opt.value),
@@ -199,7 +201,7 @@ export default {
 		}
 	},
 	mounted() {
-		if (Object.entries(this.hidden_columns).filter(e => e[1]).map(e => e[0]).some(e => this.sortOptions.map(opt => opt.field).includes(e))) {
+		if (Object.entries(this.hidden_columns).filter(e => e[1]).map(e => columnField(e[0])).some(e => this.sortOptions.map(opt => opt.field).includes(e))) {
 			// reset to default sort column if field is not in columns
 			this.sortOptions = [{field: "year", type: "desc"}];
 		}
@@ -294,7 +296,8 @@ export default {
 		getFilters() {
 			return Object.entries(this.filters).reduce((acc, entry) => {
 				if (entry[1].value) {
-					acc[entry[0]] = entry[1].value;
+					// the server filters the name under the key of the column setting
+					acc[entry[0] === 'base_title' ? 'part_group.title' : entry[0]] = entry[1].value;
 				}
 				return acc;
 			}, {});
@@ -303,7 +306,7 @@ export default {
 			this.fetchDataTable();
 		},
 		onSortChange(params, fetchData) {
-			this.sortOptions = params.multiSortMeta.map(sort => ({field: sort.field, type: sort.order === 1 ? 'asc' : sort.order === -1 ? 'desc' : undefined}));
+			this.sortOptions = params.multiSortMeta.map(sort => ({field: columnField(sort.field), type: sort.order === 1 ? 'asc' : sort.order === -1 ? 'desc' : undefined}));
 			if (fetchData) {
 				this.fetchDataTable();
 			}
@@ -362,26 +365,13 @@ export default {
 			}
 		},
 		csvExportFormat({data, field}) {
-			switch (field) {
-				case 'hist_numbers':
-					return data.map(el => `${el.number || "-"} (${el.year})`).join(", ");
-				case 'prod_periods':
-					return data.map(el => `${el.from} - ${el.until || ""}`).join(", ");
-				case 'image':
-					const url = new URL(window.location.href);
-					url.pathname = data;
-					return url.href;
-				default:
-					return String(data).replace(/"/g, '""')
-			}
+			return formatCsvValue(field, data, window.location.origin);
 		},
 		onStateRestore(params) {
 			this.pageOptions.currentPerPage = params.rows;
 			this.onSortChange(params, false);
-			// reset filters on start
-			Object.keys(this.filters).forEach(key => {
-				this.filters[key].value = null;
-			});
+			// reset filters on start, a stored state may also lack newer filters
+			this.filters = defaultFilters();
 		},
 		formatHistNumbers(histnums) {
 			return formatHistNumbers(histnums);
@@ -453,7 +443,7 @@ export default {
 				</a>
 			</template>
 		</Column>
-		<Column sortable v-if="!hidden_columns['part_group.title']" field="part_group.title" sort-field="base_title" :show-filter-match-modes="false" :header="t('part.title')" style="min-width: 10vw;">
+		<Column sortable v-if="!hidden_columns['part_group.title']" field="base_title" column-key="part_group.title" :show-filter-match-modes="false" :header="t('part.title')" style="min-width: 10vw;">
 			<template #body="props">
 				<a :href='props.data.ftdb30TicketNumber ? "/ft-article/" + props.data.ftdb30TicketNumber : "/parts/" + props.data.id' @mouseover='showPartsPopover(props.data.id)' @mouseleave='hidePartsPopover()' :title="t('titlehelp')">
 					{{props.data.base_title ?? props.data.part_group.title}}
