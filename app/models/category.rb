@@ -21,6 +21,11 @@ class Category < ApplicationRecord
 
 	validates :title, presence: true, uniqueness: { scope: :parent_id }
 
+	# Cached titles and breadcrumbs of the subcategories contain this title.
+	after_update if: -> { saved_change_to_title? || saved_change_to_parent_id? } do
+		Category.where(id: all_categories.drop(1).map(&:id)).update_all(updated_at: updated_at)
+	end
+
 	def all_parents
 		l = []
 		category = self

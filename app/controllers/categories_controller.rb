@@ -2,8 +2,7 @@ class CategoriesController < ApplicationController
 	before_action :signed_in_editor?,  only: [:update]
 
 	def index
-		last = Category.order(:updated_at).last
-		if !last || stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version)
+		if stale?(etag: Category.all.cache_key_with_version)
 			@categories = Category.all.to_json
 			render json: @categories
 		end

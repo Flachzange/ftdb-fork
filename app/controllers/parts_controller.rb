@@ -16,15 +16,13 @@ class PartsController < ApplicationController
 						redirect_to part_path(part)
 					end
 				else
-					last = Category.order(:updated_at).last
-					if stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version + (@user&.cache_key_with_version || "") + helpers.asset_path("application.js") + helpers.asset_path("parts_vue.js"))
+					if stale?(etag: [@user, helpers.asset_path("application.js"), helpers.asset_path("parts_vue.js"), catalog_version])
 						@categories = Category.where(:parent => nil)
 					end
 				end
 			end
 			format.json do
-				last = Part.order(:updated_at).last
-				if !last || stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version + (@user&.cache_key_with_version || ""))
+				if stale?(etag: [catalog_version, @user, @user&.my_parts&.cache_key_with_version])
 					parts = get_parts
 					@totalElements = params[:size].to_i > 0 ? parts.total_entries : parts.count
 					@parts = parts
@@ -35,16 +33,14 @@ class PartsController < ApplicationController
 				end
 			end
 			format.pdf do
-				last = Part.order(:updated_at).last
-				if stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version)
+				if stale?(etag: catalog_version)
 					partlistprint = get_parts.map{|part| {part: part, part_number: part.current_number}}
 					pdf = PartPdf.new(partlistprint).table
 					send_data pdf.render, filename: "#{I18n.transliterate(t('part.other'))}.pdf", type: "application/pdf"
 				end
 			end
 			format.rss do
-				last = Part.order(:updated_at).last
-				@parts = Rails.cache.fetch ["parts_rss", last.cache_key_with_version], expires_in: 1.hour do
+				@parts = Rails.cache.fetch ["parts_rss", catalog_version], expires_in: 1.hour do
 					Part.order(updated_at: :desc).limit(24)
 				end
 			end
@@ -69,16 +65,13 @@ class PartsController < ApplicationController
 
 	def overlay
 		@part = Part.find(params[:part_id])
-		if stale?(last_modified: @part.updated_at.utc, etag: @part.cache_key_with_version)
+		if stale?(etag: catalog_version)
 			render :layout => "overlay"
 		end
 	end
 
 	def partlist
-		last = PartListEntry.order(:updated_at).last
-		return render(json: []) if !last && request.format.json?
-		return head(:not_found) unless last
-		if stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version)
+		if stale?(etag: catalog_version)
 			@partlist = PartListEntry.includes(:item_eager_all).where(:part_id => params[:part_id])
 			respond_to do |format|
 				format.json do
@@ -118,11 +111,7 @@ class PartsController < ApplicationController
 	end
 
 	def contained
-		last = PartListEntry.order(:updated_at).last
-		return render(json: []) if !last && request.format.json?
-		return head(:not_found) unless last
-		if stale?(last_modified: last.updated_at.utc, etag: last.cache_key_with_version)
-			fresh_when last_modified: last.updated_at.utc, etag: last.cache_key_with_version
+		if stale?(etag: catalog_version)
 			@partlist = PartListEntry.includes(:part_eager_all).where(:item_id => params[:part_id])
 		end
 	end
@@ -130,8 +119,7 @@ class PartsController < ApplicationController
 	def variants
 		@part = Part.find(params[:part_id])
 
-		if stale?(last_modified: @part.updated_at.utc, etag: @part.cache_key_with_version)
-			fresh_when last_modified: @part.updated_at.utc, etag: @part.cache_key_with_version
+		if stale?(etag: catalog_version)
 			@variants = Part.eager_group.find(params[:part_id]).part_group.variants
 		end
 	end

@@ -1,4 +1,4 @@
-<% cache @part do %>
+<% cache ["overlay", @part.id, catalog_version] do %>
 	<div id="title">
 		<%= @part.title %>
 	</div>
