@@ -95,6 +95,18 @@ class VariantTitlesTest < ActionDispatch::IntegrationTest
 		assert_equal 0, @part.snapshots.count
 	end
 
+	test "the form keeps the chosen group and the cleared checkbox after an error" do
+		Part.create!(part_group: @target, alternative_title: "Original")
+		get part_movegroup_path(@part), headers: @headers
+		assert_equal [%w[hidden 0], %w[checkbox 1]], css_select("input[name='part[copy_remarks]']").map { |input| [input["type"], input["value"]] }
+		%w[0 1].each do |copy|
+			move(copy: copy)
+			assert_response :unprocessable_entity
+			assert_equal copy == "1", css_select("#part_copy_remarks").first["checked"].present?
+			assert_equal [@target.id], css_select("#part_part_group_id option[selected]").map { |option| option["value"].to_i }
+		end
+	end
+
 	test "sorts by the displayed name" do
 		other = Part.create!(part_group: @target)
 		@part.update!(alternative_title: "Edition")
