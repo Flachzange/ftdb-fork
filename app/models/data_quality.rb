@@ -5,7 +5,7 @@ class DataQuality
 	CHECKS = {
 		"missing" => %w[without_number without_image without_year without_series],
 		"contradictory" => %w[reversed_numbers reversed_period different_start],
-		"doubtful" => %w[early_year placeholder_number shared_number]
+		"doubtful" => %w[kit_elsewhere early_year placeholder_number shared_number]
 	}.freeze
 	# Digits that are not known are entered as X, unknown numbers as a dash.
 	PLACEHOLDER = /\A-\z|\dX+\z/
@@ -77,6 +77,16 @@ class DataQuality
 			category = @categories[row.category]
 			return false unless @categories[row.root].title == KITS && @parents.include?(category.id)
 			category.id == row.root || category.parent_id == row.root
+		end
+
+		# Only kits have a number of models or a part list, apart from some assembled
+		# single parts.
+		def kit_elsewhere?(row)
+			@categories[row.root].title != KITS && kit_like.include?(row.id)
+		end
+
+		def kit_like
+			@kit_like ||= Part.where.not(model_count: nil).pluck(:id).to_set | PartListEntry.distinct.pluck(:part_id)
 		end
 
 		# A number ends the year before the next entry. With two entries of one year

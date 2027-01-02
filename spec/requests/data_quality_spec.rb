@@ -73,6 +73,14 @@ RSpec.describe 'Data quality', type: :request do
       expect(listed('without_image').size).to eq(4)
     end
 
+    it 'finds kits outside the kit category' do
+      stone = article('Stein', [['1', 1970]], category: single)
+      article('Kasten', [['2', 1970]]).update_columns(model_count: 3)
+      article('Werberoboter', [['3', 1970]], category: Category.create!(title: 'Werbung')).update_columns(model_count: 1)
+      PartListEntry.create!(part: article('Anleitung', [['4', 1970]], category: Category.create!(title: 'Anleitungen')), item: stone, amount: 1)
+      expect(listed('kit_elsewhere')).to contain_exactly('Werberoboter', 'Anleitung')
+    end
+
     it 'does not take the end of a number for a missing one' do
       article('Ende', [['1', 1970], ['', 1972]])
       article('Fehlt', [['', 1970]])

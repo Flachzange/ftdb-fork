@@ -56,6 +56,7 @@
       "checks": {
         "different_start": "Programmbeginn weicht vom Erscheinungsjahr ab",
         "early_year": "Jahr vor 1966",
+        "kit_elsewhere": "Baukasten außerhalb von „Baukästen“",
         "placeholder_number": "Artikelnummer unbekannt oder unvollständig",
         "reversed_numbers": "Zwei Nummerneinträge im selben Jahr",
         "reversed_period": "Programmende vor Programmbeginn",
@@ -70,6 +71,7 @@
       "hints": {
         "different_start": "Der früheste Zeitraum beginnt in einem anderen Jahr als der erste Nummerneintrag.",
         "early_year": "fischertechnik gibt es seit 1966. Oft ist 1960 als Platzhalter eingetragen, ältere Patente können aber stimmen.",
+        "kit_elsewhere": "Der Artikel hat eine Modellanzahl oder eine Stückliste, liegt aber in einer anderen Hauptkategorie. Zusammengesetzte Einzelteile dürfen eine Stückliste haben.",
         "placeholder_number": "Die aktuelle Nummer ist „-“ oder endet auf X.",
         "reversed_numbers": "Die erste Nummer wird dadurch mit einem rückwärts laufenden Zeitraum angezeigt, zum Beispiel 1990-1989.",
         "reversed_period": "Das Ende des Zeitraums liegt vor seinem Beginn.",
