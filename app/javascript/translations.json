@@ -131,6 +131,35 @@
     },
     "group": "Variantengruppe",
     "history": "Änderungshistorie",
+    "kit_tiles": {
+      "all_series": "Alle Reihen anzeigen",
+      "also_in": "auch %{languages}",
+      "by_decade": "Nach Jahrzehnt",
+      "by_document": "Kataloge, Listen und Clubhefte",
+      "by_series": "Nach Reihe",
+      "decade": "%{decade}er",
+      "documents": {
+        "catalogs": "Kataloge und Programme",
+        "club": "Clubhefte",
+        "dealers": "Händlerunterlagen",
+        "leaflets": "Prospekte und Neuheiten",
+        "parts": "Einzelteilübersichten und Preislisten"
+      },
+      "first_decade": "%{from} bis %{to}",
+      "more_editions": "weitere Ausgaben: %{years}",
+      "other": "%{name}: Weitere",
+      "search": "Alle Artikel durchsuchen",
+      "search_button": "Suchen",
+      "search_hint": "Einzelteile, Anleitungen, Baukästen",
+      "search_placeholder": "Name oder Artikelnummer",
+      "series": "Alle Reihen",
+      "span": "%{from} bis %{to}",
+      "start": "Zur Startseite",
+      "table": "Als Tabelle anzeigen",
+      "title": "Fischertechnik entdecken",
+      "without_year": "ohne Jahr",
+      "year": "Erschienen %{year}"
+    },
     "kits": {
       "one": "%{count} Baukasten",
       "other": "%{count} Baukästen"
@@ -305,6 +334,17 @@
       "name": "Wiederherstellen"
     },
     "save": "Speichern",
+    "statistics": {
+      "all_kits": "Alle Baukästen",
+      "empty": "Es sind noch keine Baukästen erfasst.",
+      "link": "Statistik: alle Jahre und Reihen auf einen Blick",
+      "releases": "Erschienene Baukästen nach Reihe und Jahr",
+      "releases_hint": "Ein Klick auf eine Zahl führt zu den Kästen dieses Jahres. Varianten zählen als ein Kasten in ihrem frühesten Jahr. Kataloge und Listen zählen in jedem Jahr mit einer Ausgabe. „Ohne Jahr“ enthält auch Jahre vor 1966.",
+      "series": "Reihe",
+      "title": "Statistik",
+      "total": "gesamt",
+      "undated": "ohne Jahr"
+    },
     "time": {
       "formats": {
         "default": "%d.%m.%Y %H:%M"
@@ -447,7 +487,6 @@
       }
     },
     "errors": {
-      "connection_refused": "Oops! Failed to connect to the Web Console middleware.\nPlease make sure a rails development server is running.\n",
       "format": "%{attribute} %{message}",
       "messages": {
         "accepted": "must be accepted",
@@ -486,9 +525,7 @@
           "one": "is the wrong length (should be 1 character)",
           "other": "is the wrong length (should be %{count} characters)"
         }
-      },
-      "unacceptable_request": "A supported version is expected in the Accept header.\n",
-      "unavailable_session": "Session %{id} is no longer available in memory.\n\nIf you happen to run on a multi-process server (like Unicorn or Puma) the process\nthis request hit doesn't store %{id} in memory. Consider turning the number of\nprocesses/workers to one (1) or using a different server in development.\n"
+      }
     },
     "helpers": {
       "select": {

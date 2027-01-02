@@ -1,0 +1,8 @@
+<% part = document.parts.first %>
+<%= link_to part_path(part), class: "kit-tile" do %>
+	<span class="kit-tile-image"><%= kit_image(document.image_part) %></span>
+	<span class="kit-tile-text">
+		<strong><%= document.title %></strong>
+		<small><%= document_details(document, year) %></small>
+	</span>
+<% end %>

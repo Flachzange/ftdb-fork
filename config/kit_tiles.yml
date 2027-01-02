@@ -1,0 +1,177 @@
+# Tiles on the start page. Numbers are record ids of ft-datenbank.de.
+# An article that is missing, has no image or does not belong to the tile is
+# ignored. The tile then shows a kit chosen by KitCatalog#cover.
+
+# Top-level category that holds the kits.
+root: "Baukästen"
+
+# Areas that only represent a year or decade if nothing else was released.
+secondary:
+  - 2017 # Schulprogramm
+  - 2039 # Sonstiges
+  - 2063 # Zubehör
+  - 2467 # Industrie und Hochschulen
+
+# Series on the start page, in this order.
+featured:
+  - 1994 # Grundkasten + Start
+  - 2013 # Motor + Getriebe
+  - 2016 # Statik
+  - 1979 # hobby
+  - 1956 # 3 bis 6
+  - 2004 # Modell-Baukasten
+  - 1973 # Computing
+  - 1998 # Master + MP
+  - 1984 # Profi
+  - 1993 # Basic
+  - 1991 # Advanced
+  - 1987 # Robotics
+
+# Catalogues, lists and club magazines below the series. Every section covers its
+# categories including subcategories and shows the image of the cover article.
+# The names are in config/locales/de.yml under kit_tiles.documents.
+documents:
+  catalogs:
+    categories: [2423, 2421] # K4 - Kataloge, K3 - Programme
+    cover: 20476 # Gesamtkatalog (39090, 1986)
+  leaflets:
+    categories: [2419, 2417] # K2 - Prospekte, K1 - Neuheiten
+    cover: 17451 # Prospekt hobby (39502, 1971)
+  parts:
+    categories: [2429] # K6 - Einzelteile
+    cover: 15457 # Einzelteilübersicht 1976 (RN162)
+  dealers:
+    categories: [2426] # K5 - Händler
+    cover: 18868 # Katalog Händler (39127, 1970)
+  club:
+    categories: [2411] # F1 - FanClub-News
+    cover: 17862 # Club-Nachrichten 25 (1975-4)
+
+# Typical kit per decade: first year => article
+decades:
+  1960: 15669 # Grundkasten 100 (30100, 1966)
+  1970: 20967 # Statik 400 S (color) (30064, 1972)
+  1980: 18256 # Modellbaukasten Schwerlast-Kran (30468, 1982)
+  1990: 18507 # Profi Cartech (30492, 1991)
+  2000: 20444 # ADVANCED Universal II (93290, 2004)
+  2010: 15658 # PROFI Dynamic L2 (536621, 2016)
+  2020: 20762 # ADVANCED Universal Max (571904, 2024)
+
+# Typical kit per series: category => article
+series:
+  1994: 20926 # Grundkasten + Start: Grundkasten 400 (1. Ausführung) (30400, 1966)
+  2013: 15670 # Motor + Getriebe: mot 3 (kl. Wanne, sw Teile, 2. Ausführung) (30172, 1977)
+  2016: 20965 # Statik: Statik 300 S (color) (30063, 1972)
+  1979: 17061 # hobby: hobby 1, Grundkasten grau (30621, 1972)
+  1956: 15388 # 3 bis 6: 3 bis 6 Spieldorf (30042, 1977)
+  2004: 17361 # Modell-Baukasten: Modellbaukasten Turm-Drehkran (30480, 1984)
+  1973: 17257 # Computing: Computing Baukasten (39497, 1984)
+  1998: 19564 # Master + MP: Mega Master (30327p, 1992)
+  1984: 20911 # Profi: PROFI Mechanics (569020, 2023)
+  1993: 17208 # Basic: Basic Vehicles (57483, 2001)
+  1991: 15384 # Advanced: ADVANCED Universal 4 (2019, UVP 89,99 EUR) (548885, 2019)
+  1987: 20879 # Robotics: ROBOTICS Hightech (559895, 2021)
+  2466: 17086 # 2 bis 6: 2-6 Spieldorf (1976)
+  1960: 16275 # Bau-Spiel-Bahn: Bau-Spiel-Bahn Güterzug (30101, 1979)
+  1965: 16310 # Grand-Prix: GrandPrix Rennwagen bl (30387, 1983)
+  1967: 19501 # Junior: Big Junior (30306, 1994)
+  1969: 16967 # Vorstufe + mini-modell: Vorstufe 25v (Praline) (30700, 1972)
+  1962: 16754 # fischerTiP: fischerTiP Box (40994, 2008)
+  2462: 21111 # fischerforkids: Starter-Box (579434, 2026)
+  1961: 16543 # fischerform: fischerform Jeep (30072, 1981)
+  2463: 21265 # miniMint: miniMint Entdecker-Box (586226, 2026)
+  1975: 18350 # Elektromechanik: em 2 (1. Ausführung) (30231, 1975)
+  1976: 16953 # Elektronik: Elektronik ec (color, Praline) (30085, 1972)
+  1982: 15604 # Pneumatik: Pneumatik (30863, 1981)
+  1985: 20197 # Profi Dynamic: PROFI Dynamic (511932, 2011)
+  1989: 17847 # Action-Set: Action Set Off Road Jeep (30328, 1994)
+  2001: 15460 # Mini-Kit: Mini Kits Mini Crane (34991, 1999)
+  2005: 18240 # Modell-Baukasten + Classic-Line: KING OF THE ROAD (30200, 1996)
+  2009: 17409 # Modell-Bausatz: Modellbaukasten Baukran (1978)
+  2624: 16648 # Pralinen-Verpackung: Grundkasten 300 (Pralinen-Verpackung) (30300X, 1969)
+  2625: 18518 # Kleine-Wannen-Verpackung: Grundkasten 300 (kl. Wanne) (30123, 1975)
+  2626: 15871 # Große-Wannen-Verpackung: Grundkasten 300 (große Wannen-Verpackung) (30133, 1977)
+  1954: 20764 # Baukästen: Universal Ultimate (576102, 2025)
+  1972: 21208 # Fortgeschrittene: hobby 1, Grundkasten (XY Version) (30800, 1975)
+  2017: 15970 # Schulprogramm: STEM Renewable Energies (559881, 2021)
+  2039: 20408 # Sonstiges: Farming Starter (Lidl) (542130, 2017)
+  2467: 21140 # Industrie und Hochschulen: Fabrik-Simulation 24V (536634, 2025)
+  2460: 20770 # LIEBHERR: LIEBHERR R 938 Pneumatischer Bagger (576450, 2025)
+  2453: 20533 # Maker: MAKER KIT Car (571900, 2024)
+  2468: 21148 # Compatible: ft-Arduino UNO F5 Adapter (179450, 2025)
+  2018: 20867 # Education: STEM Mechanics 2.0 (538423, 2020)
+  2021: 17902 # Schule CVK + CorEx: u-t4 Elektronik (60047) CVK (30609, 1982)
+  2028: 15508 # Schule Econ + LPE: Focus Kits Statik (35363, 1999)
+  2034: 16371 # Schule SP: Lehr- und Demoprogramm 5000 Grundkasten Schulprogramm (30550, 1972)
+  2594: 21213 # Unterricht-Technik (u-t): u-t 1 (4. Ausführung mit 179/48 Teilen) (30606, 1975)
+  2040: 15502 # Industrie: Taktstrasse + 3 Bearbeitungsmaschinen + Relaisstation Plan & Simulation (30837, 1988)
+  2059: 20465 # Sonstiges: Geschenkkasten lunamobil (32501, 1969)
+  2064: 16495 # Plus: PLUS LED Set (533877, 2015)
+  2065: 18823 # Service-Set: Service-Set Räder und Federung (30285, 1984)
+  2068: 17587 # Special-Set: Special-Set Power-Block 7,2-9V (30263, 1991)
+  2072: 15816 # Zubehör-Set: Plusbox 362 (30362, 1981)
+  2069: 15962 # Zubehörpackung + Service: Zusatzpackung 01 Bausteine 15+30 (30001, 1967)
+
+# Typical kit per year: year => article
+years:
+  1966: 20927 # Grundkasten 200 (1. Ausführung) (30200, 1966)
+  1967: 21002 # Grundkasten 200 (2. Ausführung) (30200, 1967)
+  1968: 21008 # Grundkasten 100 (2. Version ab 1968) (30100, 1968)
+  1969: 21009 # Grundkasten 300 (+ mot 1) (30300, 1969)
+  1970: 16044 # Statik 200 S (s/w) (30062, 1970)
+  1971: 19425 # hobby 2 Motor + Getriebe (30622, 1971)
+  1972: 17061 # hobby 1, Grundkasten grau (30621, 1972)
+  1973: 19778 # fischergeometric2 Schulprogramm (-, 1973)
+  1974: 15679 # hobbylabor 1 (30850, 1974)
+  1975: 17909 # Grundkasten 50 (große Wanne) (30120X, 1975)
+  1976: 17086 # 2-6 Spieldorf (1976)
+  1977: 15871 # Grundkasten 300 (große Wannen-Verpackung) (30133, 1977)
+  1978: 17653 # Modellbaukasten Feuerwehr (1978)
+  1979: 16275 # Bau-Spiel-Bahn Güterzug (30101, 1979)
+  1980: 17892 # Bau-Spiel-Bahn Geschenkset (3010X, 1980)
+  1981: 15400 # Start 200 (30142, 1981)
+  1982: 19494 # Modellbaukasten Hebebühne (30456, 1982)
+  1983: 16310 # GrandPrix Rennwagen bl (30387, 1983)
+  1984: 17257 # Computing Baukasten (39497, 1984)
+  1985: 16327 # Computing Plotter+Scanner (30571, 1985)
+  1986: 18089 # MC Fernlenk-Set (30375, 1986)
+  1987: 15428 # Modellbaukasten Rennwagen (39223, 1987)
+  1988: 15502 # Taktstrasse + 3 Bearbeitungsmaschinen + Relaisstation Plan & Simulation (30837, 1988)
+  1989: 18609 # Master + MP Master (1989)
+  1990: 18851 # Master Plus Starlifters (30316, 1990)
+  1991: 19469 # Profi Sensoric (30491, 1991)
+  1992: 19564 # Mega Master (30327p, 1992)
+  1993: 15840 # Master Discovery + S-Motor (30309, 1993)
+  1994: 16882 # PROFI I'M WALKING (Ich gehe) (30493, 1994)
+  1995: 19468 # CLASSIC LINE "DIE DAMPFWALZE" um 1920 (30100, 1995)
+  1996: 18240 # KING OF THE ROAD (30200, 1996)
+  1997: 17218 # Universal (30308, 1997)
+  1998: 15763 # Modellbaukasten Hafenkräne (30201, 1998)
+  1999: 18883 # Modellbaukasten Cars & Trucks (34950, 1999)
+  2000: 16730 # Classic Line Mobile Dampfmaschine (16555, 2000)
+  2001: 16653 # Modellbaukasten Fun Park (Freizeitpark) (57484, 2001)
+  2002: 20356 # Modellbaukasten Super Trucks (77790, 2002)
+  2003: 18585 # Profi E-Tec (91083, 2003)
+  2004: 18255 # PROFI MECHANIC+STATIC (93291, 2004)
+  2005: 16127 # ADVANCED CLASSIC (40 Jahre fischertechnik) (96781, 2005)
+  2006: 16190 # Advanced Super Cranes (41862, 2006)
+  2007: 17524 # ADVANCED SHIPS + MORE (Schiffe und mehr) (46233, 2007)
+  2008: 18488 # Profi DaVinci Maschines (500882, 2008)
+  2009: 18215 # Profi Oeco Tech (505284p, 2009)
+  2010: 16707 # Profi Technical Revolutions (508776, 2010)
+  2011: 20197 # PROFI Dynamic (511932, 2011)
+  2012: 15822 # Profi Pneumatic 3 (516185, 2012)
+  2013: 18072 # PROFI Oeco Energy (520400, 2013)
+  2014: 18298 # Advanced Tractor Set IR Control (524325, 2014)
+  2015: 17406 # PROFI Dynamic M (533872, 2015)
+  2016: 16274 # PROFI Mechanic & Static 2 (2016) (536622, 2016)
+  2017: 20066 # ADVANCED Racers (540580, 2017)
+  2018: 18931 # PROFI Dynamic XXL (544619, 2018)
+  2019: 15384 # ADVANCED Universal 4 (2019, UVP 89,99 EUR) (548885, 2019)
+  2020: 16457 # JUNIOR Easy Starter Fire Trucks (554193, 2020)
+  2021: 16617 # Retro Mechanics (559885, 2021)
+  2022: 20877 # JUNIOR Engineer (564066, 2022)
+  2023: 20911 # PROFI Mechanics (569020, 2023)
+  2024: 20763 # ADVANCED Universal Pro (571903, 2024)
+  2025: 20765 # Bagger (576104, 2025)
+  2026: 21093 # LIEBHERR Raupenkran (579431, 2026)

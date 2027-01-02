@@ -1,0 +1,7 @@
+<%= link_to tile[:path], class: "kit-tile" do %>
+	<span class="kit-tile-image"><%= kit_image(@parts[tile[:cover]]) %></span>
+	<span class="kit-tile-text">
+		<strong><%= tile[:title] %></strong>
+		<small><%= tile[:text] %></small>
+	</span>
+<% end %>

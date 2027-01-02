@@ -1,0 +1,10 @@
+<% part = @parts[kit.part_ids.first] %>
+<% number = part.current_number unless part.current_number == "-" %>
+<% editions = t("kit_tiles.more_editions", years: kit.editions.join(", ")) if kit.editions.any? %>
+<%= link_to part_path(part), class: "kit-tile" do %>
+	<span class="kit-tile-image"><%= kit_image(@parts[kit.image_part_id]) %></span>
+	<span class="kit-tile-text">
+		<strong><%= part.base_title %></strong>
+		<small><%= [number.presence, (kit.year || t("kit_tiles.without_year") if show_year), editions].compact.join(" · ") %></small>
+	</span>
+<% end %>

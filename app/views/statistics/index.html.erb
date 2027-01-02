@@ -1,0 +1,90 @@
+<% provide(:title, t("statistics.title")) %>
+
+<div class="container-fluid statistics">
+	<h1 class="mt-3"><%= t("statistics.title") %></h1>
+
+	<% if @catalog %>
+		<h2><%= t("statistics.releases") %></h2>
+		<p class="text-secondary"><%= t("statistics.releases_hint") %></p>
+		<div class="statistics-scroll" tabindex="0" role="region" aria-label="<%= t("statistics.releases") %>">
+			<table class="statistics-matrix">
+				<thead>
+					<tr>
+						<th scope="col"><%= t("statistics.series") %></th>
+						<th scope="col" class="total"><%= t("statistics.total") %></th>
+						<th scope="col" class="total"><%= t("statistics.undated") %></th>
+						<% @years.each do |year| %>
+							<th scope="col" class="year"><%= link_to_if @catalog.in_year(year).any?, year, year_kits_path(year) %></th>
+						<% end %>
+					</tr>
+				</thead>
+				<tbody>
+					<tr class="sum">
+						<th scope="row"><%= t("statistics.all_kits") %></th>
+						<td class="total"><%= @catalog.kits.size %></td>
+						<td class="total"><%= @catalog.kits.count { |kit| !kit.dated? } %></td>
+						<% @years.each do |year| %>
+							<%= count_cell(@catalog.in_year(year).size, year_kits_path(year), year, tint: false) %>
+						<% end %>
+					</tr>
+				</tbody>
+				<% @catalog.areas.each do |area, series| %>
+					<% open = !@catalog.secondary?(area.id) && series.many? %>
+					<% members = series.flat_map { |category| @catalog.in_series(category) } %>
+					<% counts = members.select(&:dated?).group_by(&:year).transform_values(&:size) %>
+					<tbody>
+						<tr class="area">
+							<th scope="row">
+								<button type="button" class="<%= "collapsed" unless open %>" data-bs-toggle="collapse" data-bs-target="#area-<%= area.id %>" aria-expanded="<%= open %>" aria-controls="area-<%= area.id %>">
+									<i class="bi bi-chevron-down" aria-hidden="true"></i> <%= area == @catalog.root ? series_title(@catalog, area) : area.title %>
+								</button>
+							</th>
+							<td class="total"><%= members.size %></td>
+							<td class="total"><%= members.count { |kit| !kit.dated? }.nonzero? %></td>
+							<% @years.each do |year| %>
+								<%= count_cell(counts.fetch(year, 0), year_kits_path(year), "#{area.title} #{year}") %>
+							<% end %>
+						</tr>
+					</tbody>
+					<tbody id="area-<%= area.id %>" class="collapse<%= " show" if open %>">
+						<% series.each do |category| %>
+							<% kits = @catalog.in_series(category) %>
+							<% counts = kits.select(&:dated?).group_by(&:year).transform_values(&:size) %>
+							<% title = series_title(@catalog, category) %>
+							<tr>
+								<th scope="row"><%= link_to title, series_kits_path(category), title: title %></th>
+								<td class="total"><%= kits.size %></td>
+								<td class="total"><%= kits.count { |kit| !kit.dated? }.nonzero? %></td>
+								<% @years.each do |year| %>
+									<%= count_cell(counts.fetch(year, 0), year_kits_path(year, anchor: "series-#{category.id}"), "#{title} #{year}") %>
+								<% end %>
+							</tr>
+						<% end %>
+					</tbody>
+				<% end %>
+				<% if @documents.sections.any? %>
+					<tbody>
+						<tr class="area"><th scope="row"><%= t("kit_tiles.by_document") %></th><td colspan="<%= @years.size + 2 %>"></td></tr>
+						<% @documents.sections.each do |section| %>
+							<% documents = @documents.documents(section) %>
+							<% editions = documents.map { |document| document.parts.flat_map { |part| DocumentCatalog.editions(part) }.uniq } %>
+							<% counts = editions.flatten.tally %>
+							<% title = t(section, scope: "kit_tiles.documents") %>
+							<tr>
+								<th scope="row"><%= link_to title, documents_kits_path(section), title: title %></th>
+								<td class="total"><%= documents.size %></td>
+								<td class="total"><%= editions.count(&:empty?).nonzero? %></td>
+								<% @years.each do |year| %>
+									<% path = @catalog.in_year(year).any? ? year_kits_path(year, anchor: "documents") : documents_kits_path(section) %>
+									<%= count_cell(counts.fetch(year, 0), path, "#{title} #{year}") %>
+								<% end %>
+							</tr>
+						<% end %>
+					</tbody>
+				<% end %>
+			</table>
+		</div>
+	<% else %>
+		<p><%= t("statistics.empty") %></p>
+	<% end %>
+</div>

@@ -1,0 +1,9 @@
+<% provide(:title, decade_title(@decade)) %>
+
+<div class="container-fluid kits">
+	<%= render "pager", entries: @decades, current: @decade, title: decade_title(@decade), path: method(:decade_kits_path), label: method(:decade_title),
+		up_label: t("kit_tiles.start"), up_path: root_path %>
+	<div class="kit-tiles kit-tiles-large">
+		<%= render partial: "tile", collection: @tiles %>
+	</div>
+</div>

@@ -1,0 +1,38 @@
+<% provide(:title, t("kit_tiles.title")) %>
+
+<div class="container-fluid kits">
+	<div class="d-flex flex-wrap align-items-center gap-3 mt-3">
+		<h1 class="mb-0 me-auto"><%= t("kit_tiles.title") %></h1>
+		<%= form_with url: parts_path, method: :get, class: "input-group kit-search", role: "search" do |f| %>
+			<%= f.search_field :keyword, class: "form-control", placeholder: t("kit_tiles.search_placeholder"), "aria-label": t("kit_tiles.search_placeholder") %>
+			<%= f.button t("kit_tiles.search_button"), name: nil, class: "btn btn-primary" %>
+		<% end %>
+	</div>
+
+	<h2><%= t("kit_tiles.by_decade") %></h2>
+	<div class="kit-tiles kit-tiles-large">
+		<%= render partial: "tile", collection: @decades %>
+		<%= link_to parts_path, class: "kit-tile kit-tile-search" do %>
+			<i class="bi bi-search" aria-hidden="true"></i>
+			<strong><%= t("kit_tiles.search") %></strong>
+			<small><%= t("kit_tiles.search_hint") %></small>
+		<% end %>
+	</div>
+
+	<h2><%= t("kit_tiles.by_series") %></h2>
+	<div class="kit-tiles">
+		<%= render partial: "tile", collection: @series %>
+	</div>
+	<p class="text-center my-4">
+		<%= link_to t("kit_tiles.all_series"), all_series_kits_path, class: "btn btn-outline-primary btn-lg" %>
+	</p>
+
+	<% if @sections.any? %>
+		<h2><%= t("kit_tiles.by_document") %></h2>
+		<div class="kit-tiles">
+			<%= render partial: "tile", collection: @sections %>
+		</div>
+	<% end %>
+
+	<p class="text-center my-4"><%= link_to t("statistics.link"), statistics_path, class: "link-secondary" %></p>
+</div>
