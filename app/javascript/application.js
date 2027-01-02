@@ -24,6 +24,18 @@ document.addEventListener('DOMContentLoaded', () => {
 	$('select.select2').select2();
 });
 
+// Inline handlers would be blocked by a strict content security policy.
+document.addEventListener('click', (event) => {
+	if (event.target.closest('[data-reset-tables]')) {
+		event.preventDefault();
+		localStorage.clear();
+		window.location.reload();
+	} else if (event.target.closest('[data-history-back]') && history.length > 2) {
+		event.preventDefault();
+		history.back();
+	}
+});
+
 const username = document.querySelector("body").dataset.user;
 if (username) {
 	setInterval(() => {

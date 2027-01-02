@@ -72,7 +72,7 @@
 								<%= link_to t("statistics.title"), statistics_path, class: "dropdown-item" + (params[:controller] == "statistics" ? ' active' : '') %>
 							</li>
 							<li>
-								<a class="dropdown-item" href="#" onclick="localStorage.clear(); window.location.reload(); return false;"><%=t(:resettable)%></a>
+								<a class="dropdown-item" href="#" data-reset-tables><%=t(:resettable)%></a>
 							</li>
 							<li><hr class="dropdown-divider"></li>
 							<li>
@@ -119,7 +119,7 @@
 					<div class="vr me-2 mx-2 d-none d-lg-block"></div>
 					<div class="flex-column">
 						<% unless %w[parts kits].include?(params[:controller]) && params[:action] == "index" %>
-							<%= link_to t(:back), root_path, class: "nav-link float-end me-2 align-items-start", :onclick => "if (history.length > 2) {history.back(); return false;}" %>
+							<%= link_to t(:back), root_path, class: "nav-link float-end me-2 align-items-start", data: {history_back: true} %>
 						<% end %>
 						<%= link_to image_tag("/ftclogo.png", alt: "ftc logo"), "https://ftcommunity.de/", class: "nav-link align-items-end" %>
 					</div>
