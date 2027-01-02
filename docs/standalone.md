@@ -4,7 +4,7 @@ Für einen x86-64-Host mit Docker Compose V2 (mit `up --wait`), OpenSSL und curl
 
 ## Image und Zugriffsrechte
 
-[GitHub Actions](https://github.com/Flachzange/ftdb-fork/actions) baut bei einem Push auf `feature/docker-standalone` oder `testing` das Linux-Image. Der Test startet PostgreSQL 16 und das lokale Image, prüft Startseite, JavaScript, CSS und Demoartikel und wiederholt die Prüfung nach einem App-Neustart. Erst nach Erfolg wird das Image als `ghcr.io/flachzange/ftdb-fork:sha-<vollständige Commit-ID>` und als `testing` veröffentlicht. Beide Branches aktualisieren denselben Testkanal. Kein automatisches Update des NAS und kein automatisches Überschreiben von `latest`.
+[GitHub Actions](https://github.com/Flachzange/ftdb-fork/actions) baut bei einem Push auf `testing` das Linux-Image. Der Test startet PostgreSQL 16 und das lokale Image, prüft Startseite, JavaScript, CSS und Demoartikel und wiederholt die Prüfung nach einem App-Neustart. Erst nach Erfolg wird das Image als `ghcr.io/flachzange/ftdb-fork:sha-<vollständige Commit-ID>` und als `testing` veröffentlicht. Nur der Branch `testing` aktualisiert den Tag `testing`. Kein automatisches Update des NAS und kein automatisches Überschreiben von `latest`.
 
 Ein manueller Start über `workflow_dispatch` setzt voraus, dass die Workflow-Datei auch im Standardbranch liegt. Dort wurde nichts geändert.
 
