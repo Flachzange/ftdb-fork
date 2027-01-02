@@ -84,7 +84,7 @@
 								<%= link_to t("nav.about"), about_path, class: "dropdown-item" + (params[:controller] == "application" && params[:action] == "about" ? ' active' : '') %>
 							</li>
 							<li>
-								<% unless FtdbAuth.local? %><a class="dropdown-item" href="/api-docs">API</a><% end %>
+								<% if Rails.configuration.x.api_docs_enabled %><a class="dropdown-item" href="/api-docs">API</a><% end %>
 							</li>
 							<li>
 								<a class="dropdown-item" href="https://gitlab.com/Humpelstilzchen/ftdb">Software</a>

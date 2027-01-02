@@ -31,6 +31,8 @@ module Ftdb
 
     # Only an explicit opt-in enables the feed.
     config.x.rss_enabled = ENV.fetch("FTDB_RSS_ENABLED", "false") == "true"
+    # Without a setting the description is offered as in the original, except in local mode.
+    config.x.api_docs_enabled = ENV.fetch("FTDB_API_DOCS_ENABLED", (!FtdbAuth.local?).to_s) == "true"
 
     if FtdbAuth.local?
       config.session_store :cookie_store, key: "_ftdb_local", httponly: true,

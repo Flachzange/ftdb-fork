@@ -87,6 +87,9 @@ User.transaction do
   puts "Session cookie, private cache and security headers OK"
   raise unless admin.reload.last_login_at
   raise unless check(owner, :get, "/", 200, headers: { "Accept-Language" => "de" }).body.include?("Benutzerverwaltung")
+  docs = Rails.configuration.x.api_docs_enabled
+  check(owner, :get, "/api-docs/v1/swagger.yaml", docs ? 200 : 404)
+  raise unless check(owner, :get, "/about", 200).body.include?('href="/api-docs"') == docs
   check(owner, :get, "/data_quality", 200)
   check(owner, :get, "/data_quality/without_image", 200)
   check(owner, :get, "/parts/19160/showhist/0.json", 200)

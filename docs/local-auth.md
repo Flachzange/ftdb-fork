@@ -6,7 +6,9 @@
 
 `FTDB_AUTH_MODE=local` aktiviert die lokale Anmeldung. Sie verwendet die PostgreSQL-Datenbank der App und ignoriert externe Anmeldeheader. Der gewählte Anbieter liefert für jede Anfrage ein Benutzerkonto an dieselben Rollenprüfungen. Auch bei gleichem Benutzernamen bleiben Konten, Rollen und persönliche Bestände der beiden Anbieter getrennt. Es gibt keine automatische Zuordnung oder Übernahme von Beständen.
 
-`FTDB_REQUIRE_LOGIN` steuert den Lesezugriff. Ohne Angabe ist die Anmeldung im lokalen Modus erforderlich und im OAuth-Modus optional. Bei explizitem `false` sind auch im lokalen Modus Katalog und Dateilinks öffentlich lesbar. Für den privaten Testbetrieb ausdrücklich `true` setzen.
+`FTDB_REQUIRE_LOGIN` steuert den Lesezugriff. Die mitgelieferte `compose.yaml` setzt `true`, in beiden Modi ist also eine Anmeldung nötig. Fehlt die Variable, etwa in einer eigenen YAML, ist die Anmeldung im lokalen Modus erforderlich und im OAuth-Modus optional. Bei explizitem `false` sind in beiden Modi Katalog und Dateilinks öffentlich lesbar. Für den privaten Testbetrieb ausdrücklich `true` setzen.
+
+Im OAuth-Modus führt die erzwungene Anmeldung nach `/oauth2/sign_in`. Ohne vorgeschalteten OAuth2-Dienst führt diese Weiterleitung ins Leere, der Katalog ist dann nicht erreichbar. Für einen Betrieb ohne diesen Dienst `FTDB_AUTH_MODE=local` verwenden. Wer eine bestehende OAuth-Installation mit öffentlichem Lesezugriff auf die neue `compose.yaml` umstellt, setzt vorher `FTDB_REQUIRE_LOGIN=false` in der `.env`.
 
 ## Rücksprung nach der Anmeldung
 
@@ -49,6 +51,16 @@ FTDB_RSS_ENABLED: "true"
 
 Nur der Wert `"true"` aktiviert RSS. Zum Abschalten die Variable entfernen oder `"false"` setzen. Die Anmeldepflicht und die Rechte für Änderungsvergleiche gelten weiterhin.
 
+## API-Beschreibung optional aktivieren
+
+Die Beschreibung der JSON-Schnittstelle unter `/api-docs` und der Menüeintrag „API“ hängen an `FTDB_API_DOCS_ENABLED`. Die mitgelieferte `compose.yaml` setzt `false`. Fehlt die Variable, ist die Beschreibung im OAuth-Modus wie im Original vorhanden und im lokalen Modus abgeschaltet. Nur der Wert `"true"` aktiviert sie ausdrücklich, auch im lokalen Modus. Die Anmeldepflicht gilt dort ebenfalls.
+
+```yaml
+FTDB_API_DOCS_ENABLED: "true"
+```
+
+Die JSON-Daten selbst lassen sich nicht abschalten, weil die Tabellen sie laden. Sie sind durch `FTDB_REQUIRE_LOGIN` geschützt.
+
 ## Einführung auf TrueNAS
 
 1. Den externen FTDB-Proxy-Host bis zur Prüfung deaktivieren oder auf den Administrator beschränken. Einen laufenden Import vor dem Imagewechsel abschließen lassen. PostgreSQL und Storage sichern.
@@ -80,7 +92,7 @@ docker exec -it ix-ftdb-app-1 bundle exec rake local_auth:bootstrap
 - Die E-Mail-Adresse ist ein Kontaktdatum. Es gibt weder öffentliche Registrierung noch Mailversand. Passwörter werden mit bcrypt gespeichert. 15 Zeichen bis maximal 72 Bytes sind zulässig. Anfangspasswort individuell und über einen separaten sicheren Kanal übermitteln. Testnutzer ändern es im Menü selbst.
 - Bei vergessenen Passwörtern setzt ein Administrator im Bearbeitungsformular ein neues Passwort. Leere Passwortfelder behalten das bisherige Passwort bei. Ein zweiter vertrauenswürdiger Administrator ist für die Kontowiederherstellung sinnvoll.
 - Sperren, Rollen- und Passwortwechsel sowie „Überall abmelden“ machen bestehende Sitzungen des Kontos ungültig. Eine Anmeldung gilt maximal 12 Stunden. Der letzte aktive Administrator kann weder gesperrt noch herabgestuft werden.
-- Im privaten Modus schützt die Zugriffskontrolle auch RSS, JSON, PDFs und Active Storage. Die Swagger-Oberfläche ist im lokalen Modus abgeschaltet. Der Healthcheck unter `/up`, statische Oberflächenressourcen, das Skript für die Entfernung des alten Offline-Caches und die Anmeldung benötigen kein Konto.
+- Im privaten Modus schützt die Zugriffskontrolle auch RSS, JSON, PDFs und Active Storage. Die API-Beschreibung ist im lokalen Modus ohne ausdrückliche Freigabe abgeschaltet. Der Healthcheck unter `/up`, statische Oberflächenressourcen, das Skript für die Entfernung des alten Offline-Caches und die Anmeldung benötigen kein Konto.
 - Die Anmeldebegrenzung gilt pro IP-Adresse und Rails-Prozess. Der Standalone-Container nutzt einen Prozess und den Memory-Cache. Ein Neustart löscht dessen Zähler. Die korrekte Client-IP hinter dem Proxy prüfen. Die Protokolle enthalten keine eingegebenen Passwörter. Eine Zwei-Faktor-Anmeldung ist in diesem Stand nicht enthalten.
 
 ## Berechtigungsmatrix
@@ -101,7 +113,8 @@ Die Tabelle gilt für `FTDB_AUTH_MODE=local` und `FTDB_REQUIRE_LOGIN=true`. Der 
 | Importierte Historie auf der Artikelseite lesen | Nein | Nein | Nein | Ja |
 | Lokale Version wiederherstellen | Nein | Nein | Nein | Ja |
 | Lokale Konten verwalten und Passwörter zurücksetzen | Nein | Nein | Nein | Ja |
-| Separate Active-Storage-Uploads, Swagger, Selbstregistrierung | Nein | Nein | Nein | Nein |
+| API-Beschreibung bei aktivierter Option | Nein | Ja | Ja | Ja |
+| Separate Active-Storage-Uploads, Selbstregistrierung | Nein | Nein | Nein | Nein |
 
 Die bisherigen Löschbedingungen für Artikel in Beständen und Stücklisten gelten auch für Administratoren. Das importierte Archiv lässt sich nicht als lokale Version wiederherstellen. Der Schutz von Dateien gilt für die eigene Instanz. Externe Links unterliegen den Regeln ihres jeweiligen Anbieters.
 
@@ -111,6 +124,6 @@ Die Sprache der Kontoverwaltung folgt der Browsersprache. Der CLI-Befehl zur Ers
 
 ## Prüfung und Grenzen
 
-Die GitHub-Prüfung verwendet synthetische Daten in PostgreSQL. `docker/auth_check.rb` prüft die Anmeldepflicht für die im Test erfassten Rails-Routen und ausgewählte Rollenentscheidungen, persönliche Bestände, Sitzungen, Anhangslinks und Übersetzungen. `docker/provider_check.rb` prüft den öffentlichen lokalen Modus und den Standardbetrieb mit temporär signierten JWTs. Es findet kein Zugriff auf den produktiven Anmeldedienst statt.
+Die GitHub-Prüfung verwendet synthetische Daten in PostgreSQL. `docker/auth_check.rb` prüft die Anmeldepflicht für die im Test erfassten Rails-Routen und ausgewählte Rollenentscheidungen, persönliche Bestände, Sitzungen, Anhangslinks und Übersetzungen. `docker/provider_check.rb` prüft den öffentlichen Lesezugriff in beiden Modi und die Rollen im OAuth-Modus mit temporär signierten JWTs. `docker/default_check.rb` prüft die unveränderten Vorgaben der `compose.yaml`. Es findet kein Zugriff auf den produktiven Anmeldedienst statt.
 
 Vor dem externen Einsatz sind Proxy-Konfiguration, TLS, Client-IP und Cache-Verhalten im Zielnetz zu kontrollieren. Die Tests ersetzen weder eine vollständige Browserprüfung noch einen Test mit dem tatsächlichen OAuth-Dienst. Ein Rückwechsel auf OAuth ordnet lokale Benutzer nicht automatisch zu. Ein Wechsel zu älterem Anwendungscode ohne Anbietertrennung ist nach Anlage lokaler Konten nur mit konsistentem Backup oder einer geplanten Datenmigration sinnvoll.

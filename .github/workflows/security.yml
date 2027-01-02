@@ -30,6 +30,8 @@ jobs:
     timeout-minutes: 35
     env:
       FTDB_TAG: security-${{ github.run_id }}
+      # Most checks read the catalog without a login, the default is checked separately.
+      FTDB_REQUIRE_LOGIN: "false"
     steps:
       - uses: actions/checkout@v7
         with:
@@ -50,7 +52,9 @@ jobs:
           docker compose exec -T -e FTDB_CATALOG_CI=1 app bundle exec rails runner - < docker/catalog_sync_check.rb
       - name: Verify providers, roles, sessions, files and RSS
         run: |
+          env -u FTDB_REQUIRE_LOGIN docker compose run --rm --no-deps -T --entrypoint bundle app exec rails runner - < docker/default_check.rb
           docker compose exec -T app bundle exec rails runner - < docker/provider_check.rb
+          docker compose run --rm --no-deps -T -e FTDB_API_DOCS_ENABLED=true --entrypoint bundle app exec rails runner - < docker/provider_check.rb
           docker compose run --rm --no-deps -T -e FTDB_AUTH_MODE=local -e FTDB_REQUIRE_LOGIN=false --entrypoint bundle app exec rails runner - < docker/provider_check.rb
           for rss in false true; do
             if [ "$rss" = true ]; then export FTDB_CSP_MODE=enforce; fi
