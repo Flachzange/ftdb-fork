@@ -48,6 +48,48 @@
     },
     "columnsDisplay": "Spalten konfigurieren",
     "csvExport": "CSV Herunterladen",
+    "data_quality": {
+      "all": "Alle",
+      "article": "Artikel",
+      "category": "Kategorie",
+      "check": "Prüfung",
+      "checks": {
+        "different_start": "Programmbeginn weicht vom Erscheinungsjahr ab",
+        "early_year": "Jahr vor 1966",
+        "placeholder_number": "Artikelnummer unbekannt oder unvollständig",
+        "reversed_numbers": "Zwei Nummerneinträge im selben Jahr",
+        "reversed_period": "Programmende vor Programmbeginn",
+        "shared_number": "Gleiche Artikelnummer in verschiedenen Gruppen",
+        "without_image": "Ohne Bild",
+        "without_number": "Ohne Artikelnummer",
+        "without_series": "Baukasten ohne Reihe",
+        "without_year": "Ohne Jahr"
+      },
+      "edit": "Bearbeiten",
+      "filter": "Hauptkategorie",
+      "hints": {
+        "different_start": "Der früheste Zeitraum beginnt in einem anderen Jahr als der erste Nummerneintrag.",
+        "early_year": "fischertechnik gibt es seit 1966. Oft ist 1960 als Platzhalter eingetragen, ältere Patente können aber stimmen.",
+        "placeholder_number": "Die aktuelle Nummer ist „-“ oder endet auf X.",
+        "reversed_numbers": "Die erste Nummer wird dadurch mit einem rückwärts laufenden Zeitraum angezeigt, zum Beispiel 1990-1989.",
+        "reversed_period": "Das Ende des Zeitraums liegt vor seinem Beginn.",
+        "shared_number": "Das kann eine Dublette sein, aber auch eine Neuauflage. Sortiert nach Nummer.",
+        "without_image": "Es ist kein Standardbild festgelegt.",
+        "without_number": "Kein Eintrag oder ein Jahr ohne Nummer. Einträge, die nur eine vorherige Nummer beenden, zählen nicht.",
+        "without_series": "Der Baukasten liegt direkt in einer Oberkategorie.",
+        "without_year": "Es ist kein Erscheinungsjahr eingetragen."
+      },
+      "intro": "Artikel, bei denen Angaben fehlen oder nicht zusammenpassen. Gezählt werden einzelne Artikel, auch Varianten. Nicht jeder Treffer ist ein Fehler.",
+      "kinds": {
+        "contradictory": "Widersprüche",
+        "doubtful": "Bitte prüfen",
+        "missing": "Fehlende Angaben"
+      },
+      "no_number": "ohne Nummer",
+      "numbers": "Nummerneinträge",
+      "periods": "Zeiträume",
+      "title": "Datenqualität"
+    },
     "date": {
       "formats": {
         "default": "%d.%m.%Y"
@@ -187,6 +229,13 @@
     "loginhelp": "Melde dich mit deinem ftc-Konto an um deinen Teilebestand zu verwalten.",
     "matchMyParts": "Bestand abgleichen",
     "movegroup": "%{title} in andere Variantengruppe verschieben",
+    "my_kits": {
+      "all": "Alle Kästen",
+      "count": "Anzahl: %{count}",
+      "empty": "Du hast noch keine Baukästen eingetragen. Trage auf der Seite eines Baukastens unter „%{field}“ ein, wie viele du davon besitzt.",
+      "overview": "Übersicht",
+      "table": "Tabelle"
+    },
     "my_part": {
       "comment": "Eigener Kommentar",
       "count": "Bestand",
@@ -196,6 +245,7 @@
       "about": "Danksagungen",
       "legal_notice": "Impressum",
       "menu": "Menu",
+      "mykits": "Meine Baukästen",
       "myparts": "Meine Teile"
     },
     "new": "Neuer Artikel",
@@ -341,6 +391,17 @@
       "name": "Wiederherstellen"
     },
     "save": "Speichern",
+    "statistics": {
+      "all_kits": "Alle Baukästen",
+      "empty": "Es sind noch keine Baukästen erfasst.",
+      "link": "Statistik: alle Jahre und Reihen auf einen Blick",
+      "releases": "Erschienene Baukästen nach Reihe und Jahr",
+      "releases_hint": "Ein Klick auf eine Zahl führt zu den Kästen dieses Jahres. Varianten zählen als ein Kasten in ihrem frühesten Jahr. Kataloge und Listen zählen in jedem Jahr mit einer Ausgabe. „Ohne Jahr“ enthält auch Jahre vor 1966.",
+      "series": "Reihe",
+      "title": "Statistik",
+      "total": "gesamt",
+      "undated": "ohne Jahr"
+    },
     "supplement": {
       "article": "Artikel (alle Fassungen der Gruppe werden angezeigt)",
       "assign": "Anleitung oder Beilage zuordnen",
@@ -527,7 +588,6 @@
       }
     },
     "errors": {
-      "connection_refused": "Oops! Failed to connect to the Web Console middleware.\nPlease make sure a rails development server is running.\n",
       "format": "%{attribute} %{message}",
       "messages": {
         "accepted": "must be accepted",
@@ -566,9 +626,7 @@
           "one": "is the wrong length (should be 1 character)",
           "other": "is the wrong length (should be %{count} characters)"
         }
-      },
-      "unacceptable_request": "A supported version is expected in the Accept header.\n",
-      "unavailable_session": "Session %{id} is no longer available in memory.\n\nIf you happen to run on a multi-process server (like Unicorn or Puma) the process\nthis request hit doesn't store %{id} in memory. Consider turning the number of\nprocesses/workers to one (1) or using a different server in development.\n"
+      }
     },
     "helpers": {
       "select": {

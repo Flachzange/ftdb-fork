@@ -14,6 +14,10 @@ Unter den Reihen stehen Kacheln für Kataloge, Prospekte, Einzelteil- und Preisl
 - **Übersetzungen** einer Gruppe stehen in einer Kachel.
 - **Jahre vor 1966** sind Platzhalter. Solche Artikel stehen nur in der Übersicht ihrer Kachel, mit dem gespeicherten Jahr.
 
+## Statistik
+
+`/statistics` ist für alle Besucher im Menü und unten auf der Startseite verlinkt. Die Tabelle zählt die Kästen je Reihe und Erscheinungsjahr, dazu die Kataloge und Listen je Jahr mit einer Ausgabe.
+
 ## Bilder der Kacheln
 
 `config/kit_tiles.yml` ordnet jeder Kachel einen typischen Kasten zu. Die Nummer ist die ID aus der Artikeladresse (`/parts/<ID>`). Gezeigt wird dessen Standardbild. Änderungen wirken nach einem Neustart.
@@ -21,3 +25,11 @@ Unter den Reihen stehen Kacheln für Kataloge, Prospekte, Einzelteil- und Preisl
 Fehlt der Artikel oder sein Bild oder gehört er nicht zum Zeitraum oder zur Reihe, zeigt die Kachel fest den Kasten mit den meisten Modellen. Hat keiner ein Bild, erscheint ein Symbol.
 
 Die Bilder werden beim ersten Aufruf verkleinert und gespeichert. Es gibt keine Migration.
+
+## Meine Baukästen
+
+Angemeldete Benutzer erreichen „Meine Baukästen“ und „Meine Teile“ über das Menü an ihrem Benutzernamen. Gezeigt werden die Artikel der Kategorie „Baukästen“ samt Unterkategorien, für die der Benutzer selbst einen Bestand ab 1 eingetragen hat. Jede Variante zählt einzeln. Kästen, die nur in einem anderen Kasten enthalten sind, und Einträge mit Kommentar ohne Bestand stehen dort nicht. „Meine Teile“ zeigt weiterhin Kästen und deren Inhalt.
+
+- **Übersicht** (`/my_kits`): Jahrzehnte und Reihen wie auf der Startseite, nur aus eigenen Kästen. Gehört der typische Kasten einer Kachel nicht dazu, zeigt sie den eigenen mit den meisten Modellen. Jahre vor 1966 und Kästen ohne Jahr erscheinen nur in der Reihe.
+- **Alle Kästen** (`/my_kits/all`): eine Kachel je Kasten nach Erscheinungsjahr.
+- **Tabelle** (`/my_kits/table`): wie „Meine Teile“, mit Suche, Filter, CSV und PDF. Bestand und Kommentar lassen sich ändern.

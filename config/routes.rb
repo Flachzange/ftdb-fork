@@ -46,6 +46,14 @@ Rails.application.routes.draw do
   end
   resources :categories, only: [:index, :show, :edit, :update]
   resources :my_parts, only: [:index, :create]
+  resources :my_kits, only: [:index] do
+    collection do
+      get :all
+      get :table
+      get "decades/:decade", action: :decade, as: :decade, constraints: { decade: /\d{3}0/ }
+      get "series/:id", action: :series, as: :series, constraints: { id: /\d{1,9}/ }
+    end
+  end
 
   resources :kits, only: [:index] do
     collection do
@@ -56,6 +64,10 @@ Rails.application.routes.draw do
       get "series/:id", action: :series, as: :series, constraints: { id: /\d{1,9}/ }
     end
   end
+
+  get "statistics", to: "statistics#index", as: :statistics
+  get "data_quality", to: "data_quality#index", as: :data_quality
+  get "data_quality/:check", to: "data_quality#show", as: :data_quality_check
 
   # The tiles need a category of kits. API clients and links with a search term
   # keep getting the article table.

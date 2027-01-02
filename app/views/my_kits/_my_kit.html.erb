@@ -1,0 +1,13 @@
+<% part = my_kit.part %>
+<% number = part.current_number unless part.current_number == "-" %>
+<%= link_to part_path(part), class: "kit-tile" do %>
+	<span class="kit-tile-image"><%= kit_image(part) %></span>
+	<span class="kit-tile-text">
+		<strong><%= part.base_title %></strong>
+		<small class="d-block"><%= [number.presence, part.year || t("kit_tiles.without_year")].compact.join(" · ") %></small>
+		<small class="d-block"><%= t("my_kits.count", count: my_kit.count) %></small>
+		<% if my_kit.comment.present? %>
+			<small class="kit-tile-comment"><i class="bi bi-chat-left-text" aria-hidden="true"></i> <%= my_kit.comment %></small>
+		<% end %>
+	</span>
+<% end %>

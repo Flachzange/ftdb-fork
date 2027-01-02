@@ -1,0 +1,8 @@
+<ul class="nav nav-tabs mt-2 mb-3">
+	<% { "my_kits" => [t("nav.mykits"), my_kits_path], "my_parts" => [t("nav.myparts"), my_parts_path] }.each do |controller, (title, path)| %>
+		<% active = params[:controller] == controller %>
+		<li class="nav-item">
+			<%= link_to title, path, class: "nav-link#{' active' if active}", aria: { current: ("page" if active) } %>
+		</li>
+	<% end %>
+</ul>

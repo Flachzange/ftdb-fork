@@ -1,0 +1,8 @@
+<div class="container-fluid">
+	<div class="kits" id="sideheader">
+		<%= render "header" %>
+	</div>
+	<%= render "parts/searchtableapp", category: nil, urlpath: my_kits_path do %>
+		<p-button icon="bi bi-file-pdf" :title="t('pdfExport')" as="a" href="<%= my_kits_path(format: :pdf) %>" class="btn"></p-button>
+	<% end %>
+</div>

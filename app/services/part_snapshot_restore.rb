@@ -53,7 +53,11 @@ class PartSnapshotRestore
   def restore_group(saved, current, known)
     if current
       fields = (PartGroup.column_names & known) - %w[created_at updated_at]
-      raise Conflict unless current.attributes.slice(*fields) == saved.attributes.slice(*fields)
+      values = saved.attributes.slice(*fields)
+      return if current.attributes.slice(*fields) == values
+      # Without other variants the group only describes this article.
+      raise Conflict if @part.part_group_id != current.id || current.variants.where.not(id: @part.id).exists?
+      current.update!(values)
     else
       # Recreate the parent before assigning its foreign key. Normal group
       # validation rejects a name already taken by a different group.

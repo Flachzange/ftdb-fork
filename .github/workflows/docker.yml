@@ -1,7 +1,7 @@
 name: Standalone image
 on:
   push:
-    branches: [feature/local-auth, feature/docker-standalone, feature/catalog-import, feature/anleitungen, test/einstieg-anleitungen, testing]
+    branches: [feature/local-auth, feature/docker-standalone, feature/catalog-import, testing]
   workflow_dispatch:
 
 permissions:
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   image:
-    if: github.repository == 'Flachzange/ftdb-fork' && (github.ref == 'refs/heads/feature/local-auth' || github.ref == 'refs/heads/feature/docker-standalone' || github.ref == 'refs/heads/testing' || github.ref == 'refs/heads/feature/catalog-import' || github.ref == 'refs/heads/feature/anleitungen' || github.ref == 'refs/heads/test/einstieg-anleitungen')
+    if: github.repository == 'Flachzange/ftdb-fork' && (github.ref == 'refs/heads/feature/local-auth' || github.ref == 'refs/heads/feature/docker-standalone' || github.ref == 'refs/heads/testing' || github.ref == 'refs/heads/feature/catalog-import')
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
@@ -89,14 +89,6 @@ jobs:
           if [[ "$GITHUB_REF" == refs/heads/testing ]]; then
             docker tag "$target" "$IMAGE:testing"
             target="$IMAGE:testing"
-            docker push --platform linux/amd64 "$target"
-          elif [[ "$GITHUB_REF" == refs/heads/feature/anleitungen ]]; then
-            docker tag "$target" "$IMAGE:feature-anleitungen"
-            target="$IMAGE:feature-anleitungen"
-            docker push --platform linux/amd64 "$target"
-          elif [[ "$GITHUB_REF" == refs/heads/test/einstieg-anleitungen ]]; then
-            docker tag "$target" "$IMAGE:test-einstieg"
-            target="$IMAGE:test-einstieg"
             docker push --platform linux/amd64 "$target"
           fi
           docker pull "$target"

@@ -27,5 +27,3 @@ Der Katalogabgleich schreibt Maße und Gewicht nur an die Gruppe. Abweichende We
 ## Aktualisierung und Rückkehr zur vorherigen Version
 
 Die Migrationen `20270102100000` bis `20270102110000` ergänzen Spalten an `parts` und `part_groups` sowie eine Tabelle. Vor dem Einsatz die Datenbank sichern. Bei einem Code-Rollback Spalten und Tabelle behalten, ältere Programmversionen ignorieren sie. Eine Rücknahme der Migrationen löscht die Eingaben.
-
-Der Branch baut auf `feature/baukasten-einstieg`, `feature/anleitungen` und `feature/artikelseite` auf. Deren Workflow-Commits für eigene Image-Tags gehören nicht in einen Merge.

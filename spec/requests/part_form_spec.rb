@@ -164,8 +164,16 @@ RSpec.describe 'Editing articles', type: :request do
       expect(group.reload.english_title).to eq('Sun set')
     end
 
-    it 'still refuses a version with another English name' do
+    it 'restores another English name of an article without other variants' do
       snapshot = part.snapshots.last
+      group.update!(english_title: 'Other')
+      PartSnapshotRestore.new(part, snapshot).call
+      expect(group.reload.english_title).to eq('Sun set')
+    end
+
+    it 'still refuses a version with another English name shared with other variants' do
+      snapshot = part.snapshots.last
+      Part.create!(part_group: group, color1: :red)
       group.update!(english_title: 'Other')
       expect { PartSnapshotRestore.new(part, snapshot).call }.to raise_error(PartSnapshotRestore::Conflict)
     end
