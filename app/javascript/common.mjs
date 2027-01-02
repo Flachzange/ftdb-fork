@@ -25,6 +25,29 @@ export const formatProdPeriods = (periods) => {
 	}).filter(hn => hn != null).join(",\n");
 };
 
+// Columns that show or sort by another field than the one the column settings are stored under.
+const COLUMN_FIELDS = {
+	'part_group.title': 'base_title',
+	'part_group.category.title': 'part_group.category.id',
+	'price': 'price.base_price',
+};
+export const columnField = (column) => COLUMN_FIELDS[column] || column;
+
+export const formatCsvValue = (field, value, baseUrl) => {
+	switch (field) {
+		case 'hist_numbers':
+			return value.map(el => `${el.number || "-"} (${el.year})`).join(", ");
+		case 'prod_periods':
+			return value.map(el => `${el.from} - ${el.until || ""}`).join(", ");
+		case 'colors':
+			return value.map(color => i18n.t(color, {scope: "colors"})).join(", ");
+		case 'image':
+			return new URL(value, baseUrl).href; // linked images have a full address already
+		default:
+			return String(value).replace(/"/g, '""');
+	}
+};
+
 export const getLocalStorage = (key, defaultValue) => {
 	try {
 		return window.localStorage.getItem(key) || defaultValue;
