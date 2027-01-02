@@ -20,6 +20,14 @@ class ApplicationController < ActionController::Base
     end
 	end
 
+	# Changes with every article, group, category and part list entry that is
+	# edited, added or deleted, and with the language of the response.
+	def catalog_version
+		[Part, PartGroup, Category, PartListEntry].map { |model| model.all.cache_key_with_version } + [I18n.locale]
+	end
+	helper_method :catalog_version
+	private :catalog_version
+
 	def about
 		render "/about"
 	end
