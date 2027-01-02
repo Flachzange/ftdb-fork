@@ -38,16 +38,10 @@ class Category < ApplicationRecord
 	end
 
 	def all_categories
-		Rails.cache.fetch ["all_categories", cache_key_with_version] do
-			cats = []
-
-			cats << self
-			categories.each do |cat|
-				cats.concat(cat.all_categories())
-			end
-
-			return cats
-		end
+		# Load the tree once instead of one query per category.
+		children = Category.all.group_by(&:parent_id)
+		collect = ->(category) { [category] + children.fetch(category.id, []).flat_map(&collect) }
+		collect.call(self)
 	end
 
 	def url_show
