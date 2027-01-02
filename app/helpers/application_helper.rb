@@ -79,7 +79,6 @@ module ApplicationHelper
 					changes.push({field: field, old: old, new: new})
 				end
 			elsif diff[:item_type] == "Attachment"
-				p diff
 				old, new = diff[:changes][:title]
 				changes.push({field: :attachment, old: old, new: new})
 			end
