@@ -1,4 +1,16 @@
-import { formatHistNumbers, formatProdPeriods } from './common';
+import { readFileSync } from 'node:fs';
+import { parse } from 'vue/compiler-sfc';
+import { resolveFieldData } from '@primeuix/utils/object';
+import { columnField, formatCsvValue, formatHistNumbers, formatProdPeriods, i18n } from './common';
+
+// Export, global filter and sorting of PrimeVue read "field" ("sort-field" for sorting only).
+const tableColumns = () => {
+	const source = readFileSync('app/javascript/searchtablecomponent.vue', 'utf8');
+	const table = parse(source).descriptor.template.ast.children.find(node => node.tag === 'DataTable');
+	return table.children.filter(node => node.tag === 'Column').map(column =>
+		Object.fromEntries(column.props.filter(prop => prop.value).map(prop => [prop.name, prop.value.content])));
+};
+const column = (key) => tableColumns().find(col => (col['column-key'] || col.field) === key);
 
 test('formatHistNumbers', () => {
 	expect(formatHistNumbers([])).toBe("");
@@ -13,4 +25,30 @@ test('formatProdPeriods', () => {
 	expect(formatProdPeriods([{from: 1960, until: 1989}])).toBe("1960-1989");
 	expect(formatProdPeriods([{from: 1960}])).toBe("1960-");
 	expect(formatProdPeriods([{from: 1960, until: 1980}, {from: 1990, until: 1999}])).toBe("1960-1980,\n1990-1999");
+});
+
+test('tables export, filter and sort by the name of the article', () => {
+	const group = {title: "Gruppe 1"};
+	const rows = [{base_title: "Eigenname", part_group: group}, {base_title: "Gruppe 1", part_group: group}];
+	const {field, 'sort-field': sortField} = column('part_group.title');
+	expect(rows.map(row => resolveFieldData(row, field))).toEqual(["Eigenname", "Gruppe 1"]);
+	expect(sortField || field).toBe(columnField('part_group.title'));
+});
+
+test('columnField knows the sort field of every column', () => {
+	['part_group.title', 'part_group.category.title', 'price', 'year'].forEach(key => {
+		const col = column(key) || column(columnField(key));
+		expect(col['sort-field'] || col.field).toBe(columnField(key));
+	});
+});
+
+test('formatCsvValue', () => {
+	i18n.locale = 'de';
+	const base = "https://example.test";
+	expect(formatCsvValue('image', "/rails/active_storage/a.png", base)).toBe("https://example.test/rails/active_storage/a.png");
+	expect(formatCsvValue('image', "https://other.test/a.png?b=1", base)).toBe("https://other.test/a.png?b=1");
+	expect(formatCsvValue('colors', ["black", "blue"], base)).toBe("schwarz, blau");
+	expect(formatCsvValue('hist_numbers', [{number: "32879", year: 1989}, {year: 1999}], base)).toBe("32879 (1989), - (1999)");
+	expect(formatCsvValue('prod_periods', [{from: 1960, until: 1980}, {from: 1990}], base)).toBe("1960 - 1980, 1990 - ");
+	expect(formatCsvValue('base_title', 'Platte 15"', base)).toBe('Platte 15""');
 });
