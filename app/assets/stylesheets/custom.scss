@@ -32,7 +32,8 @@
   .select2-results__option--highlighted .select2-result-repository__cat, .select2-results__option--highlighted .select2-result-repository__stargazers, .select2-results__option--highlighted .select2-result-repository__description, .select2-results__option--highlighted .select2-result-repository__watchers {
     color: #c6dcef; }
 
-.part_list-field .select2-selection, .part_list-field .select2-selection--single {
+.part_list-field .select2-selection, .part_list-field .select2-selection--single,
+.supplement-field .select2-selection, .supplement-field .select2-selection--single {
   height: auto !important;
   min-height: 87px;
 }
@@ -68,4 +69,94 @@ a.disabled {
 	video { max-width: 100% !important; }
 }
 
+// Above hovered list items (1), below dropdowns (1000).
+.part-form-bar {
+	position: sticky;
+	top: 0;
+	z-index: 10;
+	background-color: var(--bs-body-bg);
+	border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+}
+// Values of the group and of the article, line by line.
+.compare {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+
+	> * { margin: 0 !important; padding: .5rem 1rem; border: 0 solid var(--bs-warning); border-width: 0 2px; }
+	> .compare-own { border-color: var(--bs-primary); }
+	> .compare-head { padding-block: .6rem; }
+	> .compare-shared.compare-head { background-color: var(--bs-warning-bg-subtle); }
+	> .compare-own.compare-head { background-color: var(--bs-primary-bg-subtle); }
+
+	.compare-label, .form-label { display: flex; align-items: center; min-height: 2rem; margin-bottom: .25rem; font-size: 1rem; }
+	.compare-label { gap: .5rem; }
+	.compare-label > label { margin-left: auto; }
+	.measures {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: .5rem;
+		> div { margin: 0 !important; }
+		.form-label { min-height: 0; font-size: .875rem; color: var(--bs-secondary-color); }
+	}
+	.form-control:disabled, .form-select:disabled { color: var(--bs-secondary-color); }
+}
+@include media-breakpoint-up(lg) {
+	.compare {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: 1.5rem;
+	}
+}
+@include media-breakpoint-down(lg) {
+	.compare > .compare-own { background-color: rgba(var(--bs-primary-rgb), .06); }
+}
+@include media-breakpoint-down(sm) {
+	.compare .measures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.compare > .compare-head { border-top-width: 2px; border-radius: var(--bs-border-radius) var(--bs-border-radius) 0 0; }
+.compare > :nth-last-child(-n+2) { border-bottom-width: 2px; border-radius: 0 0 var(--bs-border-radius) var(--bs-border-radius); padding-bottom: 1rem; }
+// Without other variants there is one box, two fields per line.
+.compare.compare-single {
+	column-gap: 0;
+	padding-bottom: .5rem;
+	border: 2px solid var(--bs-primary);
+	border-radius: var(--bs-border-radius);
+	> * { border-width: 0; background-color: transparent; }
+	> .compare-head { background-color: var(--bs-primary-bg-subtle); }
+	> .compare-head, > .compare-wide { grid-column: 1 / -1; }
+}
+// As wide as the delete button, keeps the heading above its column.
+.part-number-gap { width: 3.1rem; }
+.part-form-own {
+	border: 2px solid var(--bs-primary);
+	> .card-header { background-color: var(--bs-primary-bg-subtle); }
+}
+.part-form-section > summary {
+	display: list-item;
+	list-style-position: inside;
+	small { font-size: .875rem; font-weight: 400; }
+}
+.part-form-section[open] > summary small { display: none; }
+.part-note {
+	border: 2px dashed var(--bs-secondary);
+	background-color: var(--bs-tertiary-bg);
+}
+.attachment-form-tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+	gap: .75rem;
+
+	> div { min-width: 0; overflow-wrap: anywhere; }
+	video { max-width: 100% !important; }
+}
+
 [v-cloak] { display: none }
+
+.supplements-table {
+	table-layout: fixed;
+	min-width: 720px;
+
+	th, td { padding: .3rem .6rem; }
+	tbody td { border-bottom: 0; }
+	tbody tr.supplement-group td { border-top: var(--bs-border-width) solid var(--bs-border-color); }
+	td img { max-width: 100%; max-height: 38px; }
+}

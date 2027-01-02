@@ -9,6 +9,7 @@ export default class extends Controller {
 
     const newField = this.buildNewAssociation(e);
     this.fieldContainTarget.insertAdjacentHTML("beforeend", newField);
+    this.fieldContainTarget.lastElementChild.querySelector("input[type=text]")?.focus();
   }
 
   removeField(e) {

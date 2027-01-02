@@ -208,7 +208,7 @@ class CatalogImport
              history.number == "DEMO-1" && history.year == 2020 && group.title == "Demoartikel (lokal)" &&
              category.title == "Lokale Testdaten" && !category.parent_id && !category.sfpartsid &&
              [category, group, part].all? { |record| record.remarks.nil? } &&
-             part.attributes.except("id", "part_group_id", "year", "current_number", "created_at", "updated_at", "bio", "price_currency").values.compact.empty? &&
+             part.attributes.except("id", "part_group_id", "year", "current_number", "created_at", "updated_at", "bio", "price_currency", *Part::OWN_VALUES.keys).values.compact.empty? &&
              !part.bio && group.attributes.except("id", "category_id", "title", "created_at", "updated_at").values.compact.empty?
       return :demo if demo
     end

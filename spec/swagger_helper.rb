@@ -57,6 +57,12 @@ RSpec.configure do |config|
 							ftdb30TicketNumber: { type: :integer, nullable: true, example: 1234 },
 							image: { type: :string, example: "path/to/image", description: "Path to the image relative to the host" },
 							model_count: { type: :number, nullable: true },
+							inlay: { type: :string, nullable: true, enum: [*Part::INLAYS, nil], description: "Inlay of the box, null if unknown" },
+							english_title: { type: :string, nullable: true, description: "English name that applies to this variant" },
+							weight: { type: :number, nullable: true, description: "Weight that applies to this variant" },
+							length: { type: :number, nullable: true },
+							width: { type: :number, nullable: true },
+							height: { type: :number, nullable: true },
 							price: {type: :object, properties: {
 								foreign_price: {type: :number, nullable: true, example: 1.23, description: "Price in foreign currency"},
 								foreign_currency: {type: :string, nullable: true, example: "EUR"},
@@ -96,6 +102,8 @@ RSpec.configure do |config|
 					part_group: {
 						type: :object, properties: {
 							title: { type: :string, example: "Baustein 30", description: "name of part" },
+							english_title: { type: :string, nullable: true, description: "English name of all variants" },
+							inlay: { type: :string, nullable: true, enum: [*Part::INLAYS, nil], description: "Inlay shared by all variants" },
 							remarks: { type: :string, nullable: true, example: "", description: "remarks shared by all variants" },
 							weight: { type: :number, nullable: true, description: "weight of part" },
 							length: { type: :number, nullable: true, description: "length of part" },
@@ -111,6 +119,15 @@ RSpec.configure do |config|
 							comment: { type: :string, example: "Locker 1 Slot 4" },
 						},
 						description: "Own inventory, only included if login cookie is provided."
+					},
+					supplement: {
+						type: :object, properties: {
+							kind: { type: :string, enum: PartSupplement::KINDS, description: "instruction and additional are building instructions, the others are further enclosures" },
+							online_only: { type: :boolean, description: "true if the document was never printed" },
+							title: { type: :string, description: "Name of the document" },
+							revisions: { type: :array, description: "All revisions and languages, newest first", items: {allOf: [ {'$ref' => '#/components/schemas/part'}, { type: :object, properties: { attachments: { type: :array, items: {'$ref' => '#/components/schemas/attachment'} } } } ] } },
+						},
+						required: [ 'kind', 'online_only', 'title', 'revisions' ]
 					},
 					attachment: {
 						type: :object, properties: {

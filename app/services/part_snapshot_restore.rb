@@ -7,6 +7,7 @@ class PartSnapshotRestore
     "hist_numbers" => PartHistNumber,
     "prod_periods" => ProdPeriod,
     "part_list" => PartListEntry,
+    "supplements" => PartSupplement,
     "attachments" => Attachment
   }.freeze
 
@@ -28,7 +29,8 @@ class PartSnapshotRestore
       raise Conflict unless group.is_a?(PartGroup) && group.id && group.id == saved.part_group_id
 
       groups = PartGroup.where(id: [original_id, group.id]).order(:id).lock.index_by(&:id)
-      restore_group(group, groups[group.id])
+      known = items.find { |item| item.child_group_name == "part_group" }.object.keys
+      restore_group(group, groups[group.id], known)
       # Do not run full Part validations here: their callbacks write to containing kits.
       raise Conflict if saved.variant_conflict?
       restore_children(items, root)
@@ -47,9 +49,10 @@ class PartSnapshotRestore
 
   private
 
-  def restore_group(saved, current)
+  # Columns that older snapshots do not know cannot contradict them.
+  def restore_group(saved, current, known)
     if current
-      fields = PartGroup.column_names - %w[created_at updated_at]
+      fields = (PartGroup.column_names & known) - %w[created_at updated_at]
       values = saved.attributes.slice(*fields)
       return if current.attributes.slice(*fields) == values
       # Without other variants the group only describes this article.
@@ -74,6 +77,9 @@ class PartSnapshotRestore
 
     OWNED.each do |name, model|
       keep = owned.select { |item| item.child_group_name == name }.map(&:item_id)
+      # Snapshots do not record empty collections. Older ones predate the links,
+      # so keep the current links instead of guessing that there were none.
+      next if name == "supplements" && keep.empty?
       model.where(part_id: @part.id).where.not(id: keep).lock.each(&:destroy!)
     end
     # Older snapshots lack the column. Use the same group fallback we checked

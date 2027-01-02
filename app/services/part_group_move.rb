@@ -15,6 +15,12 @@ class PartGroupMove
       if part.alternative_title.blank? && source.title != target.title
         part.alternative_title = source.title
       end
+      # Known values of the old group stay with the article, unknown ones are inherited.
+      Part::OWN_VALUES.each do |flag, names|
+        values = source.attributes.slice(*names)
+        next if part[flag] || values.values.all?(&:nil?) || values == target.attributes.slice(*names)
+        part.assign_attributes(values.merge(flag => true))
+      end
       if copy_remarks && source.remarks.present?
         note = source.remarks.strip
         existing = [part.remarks, target.remarks].compact_blank
@@ -24,6 +30,8 @@ class PartGroupMove
       end
 
       part.update!(part_group: target)
+      # Kits keep showing the remaining revisions. Without any, the link follows.
+      PartSupplement.repoint(part, source.id)
       source.destroy! unless Part.exists?(part_group_id: source.id)
       part.create_snapshot!(user: user)
     end

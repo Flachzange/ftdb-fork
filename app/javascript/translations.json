@@ -117,6 +117,8 @@
         "part_list_year": "Erscheinungsjahr Einzelteil nach Kasten",
         "permalink": "Artikel mit Permalink",
         "required": "erforderlich",
+        "supplement_self": "Ein Artikel kann nicht seine eigene Beilage sein",
+        "supplement_twice": "Eine Anleitung oder Beilage ist mehrfach zugeordnet",
         "taken": "Ist bereits vorhanden",
         "takenVariant": "Variante ist in dieser Variantengruppe bereits vorhanden"
       }
@@ -256,8 +258,7 @@
     },
     "pagination": "({currentPage} von {totalPages})",
     "part": {
-      "alternative_title": "Individueller Artikelname",
-      "alternative_title_hint": "Leer lassen, um den Gruppennamen zu verwenden.",
+      "alternative_title": "Abweichender Name",
       "articleCountsDesc": "Anzahl im Bestand",
       "articleCountsPartlist": "Bestand aus Baukästen",
       "articleCountsSingle": "Bestand einzeln",
@@ -271,26 +272,73 @@
       "color3": "Drittfarbe",
       "colors": "Farbe",
       "contained": "Enthalten in",
-      "copy_remarks": "Beschreibung der bisherigen Gruppe in diesen Artikel übernehmen",
+      "copy_remarks": "Zusatzinformationen der bisherigen Gruppe in diesen Artikel übernehmen",
       "current_number": "Aktuelle Art.-Nr.",
       "dimensions": "Abmessungen (mm)",
+      "english_title": "Englische Bezeichnung",
+      "form": {
+        "add_number": "Nummer hinzufügen",
+        "add_period": "Zeitraum hinzufügen",
+        "as_shared": "wie gemeinsam",
+        "category_shared": "gilt immer für alle Varianten",
+        "details": "Weitere Angaben zu diesem Artikel",
+        "differs": "abweichend",
+        "empty": "noch leer, zum Eintragen öffnen",
+        "empty_unknown": "Leer bedeutet unbekannt.",
+        "number": "Nummer",
+        "own": "Nur dieser Artikel",
+        "own_new": "Neuer Artikel",
+        "periods": "Im ft-Programm",
+        "remarks_help": "Steht zusätzlich zum gemeinsamen Text. Was gehört hier hinein?",
+        "remarks_help_single": "Was gehört hier hinein?",
+        "remove_row": "Zeile entfernen",
+        "shared": {
+          "one": "Gemeinsame Angaben",
+          "other": "Gemeinsam für alle %{count} Varianten"
+        },
+        "shared_alone": "Bisher gibt es keine weiteren Varianten. Was hier steht, gilt auch für später ergänzte.",
+        "shared_more": "und %{count} weitere",
+        "shared_with": "Änderungen wirken auch auf:",
+        "single": "Angaben zum Artikel",
+        "single_hint": "Bisher gibt es keine weiteren Varianten."
+      },
       "height": "Höhe (mm)",
       "hist_numbers": {
         "one": "Artikelnummer",
-        "other": "Artikelnummern"
+        "other": "Artikelnummern",
+        "year": "ab Jahr"
       },
       "image": "Bild",
+      "inlay": "Innenverpackung (Inlay)",
+      "inlay_unknown": "unbekannt",
+      "inlays": {
+        "blister": "Blister",
+        "cardboard": "Karton",
+        "none": "ohne Inlay",
+        "other": "Sonstiges",
+        "styrofoam": "Styropor",
+        "tray": "Wanne"
+      },
+      "kind": "Art der Beilage",
       "language": "Sprache",
       "length": "Länge (mm)",
       "links": "Links",
       "master_data": "Weitere Stammdaten",
+      "measures": "Maße und Gewicht",
       "model_count": "Anzahl Modelle",
-      "move_warning": "Beim Wechsel in eine andere Gruppe wird die bisherige Gruppe gelöscht. Ohne Übernahme geht ihre Beschreibung verloren.",
+      "move_warning": "Beim Wechsel in eine andere Gruppe wird die bisherige Gruppe gelöscht. Ohne Übernahme gehen ihre Zusatzinformationen verloren.",
       "myCommentDesc": "z.B. Lagerort",
       "no_number": "ohne Nummer",
+      "note": "Interne Notiz",
+      "note_hint": "Gilt nur für diesen Artikel. Sichtbar für Redakteure und Admins, nicht für Besucher.",
       "one": "Einzelteil",
+      "online_only": "Nur online",
       "other": "Einzelteile",
       "other_numbers": "weitere: %{numbers}",
+      "own_english_title": "Abweichende englische Bezeichnung",
+      "own_inlay": "Abweichende Innenverpackung",
+      "own_measures": "Abweichende Maße und Gewicht",
+      "own_title": "Abweichender Name",
       "part_list": "Stückliste",
       "price": "Erscheinungspreis",
       "prod_periods": {
@@ -299,12 +347,12 @@
         "other": "im ft-Programm",
         "until": "Bis"
       },
-      "remarks": "Artikelbeschreibung",
+      "remarks": "Zusatzinformationen",
+      "remarks_hint": "Fakten, die nicht in den Stammdaten stehen: Besonderheiten, Unterschiede zu anderen Ausführungen, Markteinführung, Teilezahl laut Hersteller, ungewöhnliche Verpackung (z. B. Koffer oder Holzkasten), Quellen. Bitte keine Werbe- oder Webseitentexte. Offene Fragen gehören in die interne Notiz.",
       "search": {
-        "description": "Suche in Name, Artikelnummern und Beschreibungen",
+        "description": "Suche in Name, Artikelnummern und Zusatzinformationen",
         "title": "Teilesuche"
       },
-      "sharedGroup": "%{name} (Geteilt für alle Varianten)",
       "sizes": {
         "height": "Höhe",
         "length": "Länge",
@@ -320,7 +368,8 @@
     "part_group": {
       "current": "%{title} (aktuelle Gruppe)",
       "new": "Neue Variantengruppe",
-      "remarks": "Gruppenbeschreibung"
+      "remarks": "Zusatzinformationen für alle Varianten",
+      "remarks_hint": "Nur was wirklich für jede Variante gilt."
     },
     "part_list": {
       "total_amount": "Anzahl unterschiedlicher Teile:",
@@ -352,6 +401,50 @@
       "title": "Statistik",
       "total": "gesamt",
       "undated": "ohne Jahr"
+    },
+    "supplement": {
+      "article": "Artikel (alle Fassungen der Gruppe werden angezeigt)",
+      "assign": "Anleitung oder Beilage zuordnen",
+      "belongs_to": "Gehört zu",
+      "choose": "Bitte wählen",
+      "create": "Nicht gefunden? Neuen Artikel mit PDF anlegen",
+      "create_error": "Der Artikel konnte nicht angelegt werden.",
+      "create_hint": "Neue Fassung einer vorhandenen Anleitung? Dann dort eine Variante anlegen. Sie erscheint automatisch am Kasten.",
+      "create_orphan": "Der Artikel wird sofort angelegt, die Zuordnung erst beim Speichern des Kastens.",
+      "create_submit": "Anlegen und zuordnen",
+      "create_title": "Neue Anleitung oder Beilage anlegen",
+      "description": "Zusatzinformationen",
+      "download": "Download",
+      "heading": "Anleitungen und Beilagen",
+      "in_use": "Diese Anleitung oder Beilage ist noch einem Baukasten zugeordnet. Bitte zuerst die Zuordnung entfernen.",
+      "instructions": "Anleitungen",
+      "kind": "Art",
+      "kinds": {
+        "additional": "Zusatzanleitung",
+        "booklet": "Begleitheft",
+        "instruction": "Bauanleitung",
+        "other": "Sonstiges",
+        "poster": "Poster"
+      },
+      "no_pdf": "noch kein PDF",
+      "none": "Noch keine Anleitung zugeordnet",
+      "one": "Anleitung oder Beilage",
+      "online_badge": "nur online erschienen",
+      "online_only": "Nur online",
+      "online_short": "nur online",
+      "optional": "%{name} (optional)",
+      "others": "Weitere Beilagen",
+      "pdf": "PDF (kann später ergänzt werden)",
+      "revision": "Fassung",
+      "revisions": {
+        "one": "%{count} Fassung",
+        "other": "%{count} Fassungen"
+      },
+      "search_all": "In allen Kategorien suchen",
+      "search_instructions": "Nur in %{name} suchen",
+      "with_pdf": "%{count} mit PDF",
+      "year": "Jahr",
+      "year_hint": "Jahr (Pflicht bei Nummer)"
     },
     "time": {
       "formats": {

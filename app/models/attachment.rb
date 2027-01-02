@@ -23,6 +23,10 @@ class Attachment < ApplicationRecord
 		file.attached? ? Rails.application.routes.url_helpers.polymorphic_path(file, :only_path => true) : link
 	end
 
+	def pdf?
+		file.attached? ? file.content_type == 'application/pdf' : link.to_s.match?(/\.pdf(\z|[?#])/i)
+	end
+
 	private
 		def file_validation
 			if !file.attached?
