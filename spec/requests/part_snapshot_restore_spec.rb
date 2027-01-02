@@ -55,6 +55,27 @@ RSpec.describe 'Restoring a part snapshot', type: :request do
     expect(part.remarks).to eq('After')
   end
 
+  it 'restores the group values of an article without other variants' do
+    part.create_snapshot!(user: admin)
+    patch "/parts/#{part.id}", params: { part: { remarks: 'After', part_group_attributes: { id: old_group.id, title: 'Renamed', weight: 99, remarks: 'New' } } }
+    expect(old_group.reload.title).to eq('Renamed')
+    restore
+    expect(response).to redirect_to(part_path(part))
+    expect(old_group.reload).to have_attributes(title: 'Original', weight: 12, remarks: 'Old')
+    expect(part.reload.remarks).to eq('Before')
+  end
+
+  it 'does not overwrite group values shared with other variants' do
+    peer = Part.create!(part_group: old_group, color1: :red)
+    part.create_snapshot!(user: admin)
+    part.update!(remarks: 'After')
+    old_group.update!(title: 'Renamed')
+    restore
+    expect(flash[:danger]).to be_present
+    expect(peer.reload.part_group.title).to eq('Renamed')
+    expect(part.reload.remarks).to eq('After')
+  end
+
   it 'rejects a conflicting variant' do
     move_part
     replacement = Part.create!(part_group: old_group)

@@ -193,7 +193,7 @@
 			<%= link_to_add_association t('add', name: t('part.one')), form, :part_list, class: "add_part_list_item" %>
 		</div>
 	</div>
-	<div class="mt-3 me-3 position-fixed top-0 end-0">
+	<div class="mt-3 me-3 position-fixed top-0 end-0" style="z-index: 10">
 		<%= form.submit t(:save), :class => "btn btn-primary" %>
 		<%= link_to t(:cancel), @part.new_record? ? category_path(@part.part_group.category) : part_path(@part), class: "btn btn-secondary" %>
 	</div>
