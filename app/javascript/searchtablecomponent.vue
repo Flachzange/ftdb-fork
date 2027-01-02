@@ -553,7 +553,7 @@ export default {
 				</textarea>
 			</template>
 		</Column>
-		<Column sortable v-if="!hidden_columns['part_group.category.title']" field="part_group.category.id" :header="t('part.category.title')" style="min-width: 10vw;">
+		<Column sortable v-if="!hidden_columns['part_group.category.title']" field="part_group.category.title" column-key="part_group.category.id" :header="t('part.category.title')" style="min-width: 10vw;">
 			<template #body="props">
 				<a :href='"/categories/" + props.data.part_group.category.id'>
 					{{props.data.part_group.category.title}}
@@ -565,7 +565,7 @@ export default {
 				{{props.data.model_count?.toLocaleString()}}
 			</template>
 		</Column>
-		<Column sortable v-if="!hidden_columns['price']" field="price" sort-field="price.base_price" :header="t('part.price')" style="min-width: 10vw;">
+		<Column sortable v-if="!hidden_columns['price']" field="price" sort-field="price.base_price" filter-field="price.foreign_price" :header="t('part.price')" style="min-width: 10vw;">
 			<template #body="props">
 				{{props.data.price.foreign_price?.toLocaleString(undefined, {style: "currency", currency: props.data.price.foreign_currency})}}
 			</template>

@@ -37,9 +37,18 @@ test('tables export, filter and sort by the name of the article', () => {
 
 test('columnField knows the sort field of every column', () => {
 	['part_group.title', 'part_group.category.title', 'price', 'year'].forEach(key => {
-		const col = column(key) || column(columnField(key));
+		const col = column(key) || tableColumns().find(col => col.field === columnField(key));
 		expect(col['sort-field'] || col.field).toBe(columnField(key));
 	});
+});
+
+test('tables export, filter and sort by the name of the category and filter by the amount of the price', () => {
+	const row = {price: {foreign_price: 12.5, foreign_currency: "EUR"}, part_group: {category: {id: 7, title: "Bausteine"}}};
+	const category = column('part_group.category.id');
+	expect(resolveFieldData(row, category.field)).toBe("Bausteine");
+	expect(category['sort-field'] || category.field).toBe(columnField('part_group.category.title'));
+	expect(columnField('part_group.category.id')).toBe('part_group.category.title'); // saved by older versions
+	expect(resolveFieldData(row, column('price')['filter-field'])).toBe(12.5);
 });
 
 test('formatCsvValue', () => {
@@ -50,5 +59,9 @@ test('formatCsvValue', () => {
 	expect(formatCsvValue('colors', ["black", "blue"], base)).toBe("schwarz, blau");
 	expect(formatCsvValue('hist_numbers', [{number: "32879", year: 1989}, {year: 1999}], base)).toBe("32879 (1989), - (1999)");
 	expect(formatCsvValue('prod_periods', [{from: 1960, until: 1980}, {from: 1990}], base)).toBe("1960 - 1980, 1990 - ");
+	expect(formatCsvValue('price', {foreign_price: 12.5, foreign_currency: "EUR"}, base)).toBe((12.5).toLocaleString(undefined, {style: "currency", currency: "EUR"}));
+	expect(formatCsvValue('price', {foreign_price: null, foreign_currency: null}, base)).toBe("");
+	expect(formatCsvValue('bio', false, base)).toBe("Nein");
+	expect(formatCsvValue('language', "de", base)).toBe("deutsch");
 	expect(formatCsvValue('base_title', 'Platte 15"', base)).toBe('Platte 15""');
 });
