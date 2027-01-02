@@ -49,6 +49,26 @@ a.disabled {
 	background-color: #f88 !important;
 }
 
+.master-data {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: .25rem 1.25rem;
+
+	dt { font-weight: 500; color: var(--bs-secondary-color); }
+	dd { margin: 0; overflow-wrap: anywhere; }
+}
+.master-data-main { font-size: 1.1rem; margin-bottom: .75rem; }
+
+.attachment-tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+	gap: .75rem;
+
+	> div { min-width: 0; overflow-wrap: anywhere; }
+	a { color: var(--bs-link-color); }
+	video { max-width: 100% !important; }
+}
+
 [v-cloak] { display: none }
 
 .supplements-table {

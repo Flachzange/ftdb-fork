@@ -38,7 +38,20 @@ Rails.application.routes.draw do
 
   resources :my_parts
 
-  root to: 'parts#index'
+  resources :kits, only: [:index] do
+    collection do
+      get "decades/:decade", action: :decade, as: :decade, constraints: { decade: /\d{3}0/ }
+      get "years/:year", action: :year, as: :year, constraints: { year: /\d{4}/ }
+      get "documents/:section", action: :documents, as: :documents
+      get "series", action: :all_series, as: :all_series
+      get "series/:id", action: :series, as: :series, constraints: { id: /\d{1,9}/ }
+    end
+  end
+
+  # The tiles need a category of kits. API clients and links with a search term
+  # keep getting the article table.
+  root to: 'kits#index', constraints: ->(request) { request.query_string.empty? && request.format&.html? && KitCatalog.available? }
+  get "/", to: 'parts#index'
 
   get "/about", to: "application#about"
   get "/token_refresh", to: "application#token_refresh"
