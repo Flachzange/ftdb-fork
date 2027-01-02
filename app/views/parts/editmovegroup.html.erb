@@ -13,7 +13,7 @@
 				<% if @part.part_group.variants.size > 1 %>
 					<% options.push([t("part_group.new"), 0]) %>
 				<% end %>
-				<%= form.select :part_group_id, options, {selected: @part.part_group.id}, {class: "form-select select2"} %>
+				<%= form.select :part_group_id, options, {selected: (params.dig(:part, :part_group_id) || @part.part_group.id).to_i}, {class: "form-select select2"} %>
 				<% @part.errors.full_messages_for('part_group').each do |message| %>
 					<div class="text-danger"><%= message %></div>
 				<% end %>
@@ -25,6 +25,7 @@
 					<p class="alert alert-warning"><%= t("part.move_warning") %></p>
 				<% end %>
 				<div class="form-check mb-3">
+					<%= hidden_field_tag "part[copy_remarks]", "0", id: nil %>
 					<%= check_box_tag "part[copy_remarks]", "1", params.dig(:part, :copy_remarks) != "0", class: "form-check-input" %>
 					<%= label_tag "part_copy_remarks", t("part.copy_remarks"), class: "form-check-label" %>
 				</div>
