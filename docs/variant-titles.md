@@ -1,6 +1,6 @@
 # Individuelle Artikelnamen
 
-Der optionale Artikelname gilt nur für die gewählte Variante. Ein leeres Feld verwendet wieder den Gruppennamen. Artikel- und Gruppenbeschreibung bleiben getrennt. Gewicht und Maße gelten weiterhin für die ganze Gruppe.
+Der optionale Artikelname gilt nur für die gewählte Variante. Ein leeres Feld verwendet wieder den Gruppennamen. Artikel- und Gruppenbeschreibung bleiben getrennt. Gewicht und Maße gelten für die ganze Gruppe, sofern der Artikel keine abweichenden Werte führt, siehe [Artikel bearbeiten](edit-page.md).
 
 Beim Wechsel in eine andere Gruppe bleibt der bisherige Name erhalten. Die vorausgewählte Übernahme setzt die alte Gruppenbeschreibung als eigenen Absatz vor die Artikelbeschreibung. Wer sie abwählt, verliert beim Verschieben des letzten Artikels die Beschreibung der gelöschten Gruppe. Die Zielgruppe bleibt unverändert.
 
