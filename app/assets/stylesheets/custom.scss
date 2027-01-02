@@ -77,6 +77,32 @@ a.disabled {
 	background-color: var(--bs-body-bg);
 	border-bottom: var(--bs-border-width) solid var(--bs-border-color);
 }
+#partForm { max-width: 1824px; margin-inline: auto; }
+// One column in reading order. From xxl on, attachments and note move to the right.
+.part-form-body {
+	display: flex;
+	flex-direction: column;
+
+	> * { min-width: 0; }
+	.part-form-side { display: contents; }
+	> .part-form-section { order: 1; }
+	#attachmentFields { order: 2; }
+}
+@include media-breakpoint-up(xxl) {
+	.part-form-body {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) clamp(360px, 26.3%, 480px);
+		// The last row takes what the side column needs beyond the fields.
+		grid-template-rows: repeat(5, auto) 1fr;
+		column-gap: 1.5rem;
+		align-items: start;
+
+		> * { grid-column: 1; }
+		> .part-form-side { display: flex; flex-direction: column; grid-column: 2; grid-row: 1 / -1; }
+		#attachmentFields { order: -1; }
+		.attachment-form-tiles { grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); }
+	}
+}
 // Values of the group and of the article, line by line.
 .compare {
 	display: grid;

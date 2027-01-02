@@ -9,6 +9,7 @@
 		</div>
 	</div>
 
+	<div class="part-form-body">
 	<%# What identifies an article comes first. %>
 	<section id="partNumbers" class="row g-4 mb-4">
 		<div class="col-lg-6" data-controller="nested-rondo" data-nested-rondo-field-class-value="hist_number-field">
@@ -188,14 +189,34 @@
 		</div>
 	</section>
 
-	<% if edit_allowed? %>
-		<section id="partNote" class="part-note rounded p-3 mb-4">
-			<%# No fields_for: it would skip an article that has no note yet. %>
-			<h2 class="h5"><i class="bi bi-lock"></i> <label for="part_note_body"><%= t("part.note") %></label></h2>
-			<%= text_area_tag "part[note_attributes][body]", part.note&.body, id: "part_note_body", class: "form-control", rows: 2 %>
-			<div class="form-text"><%= t("part.note_hint") %></div>
+	<%# Next to the other fields on wide screens, see .part-form-body. %>
+	<aside class="part-form-side">
+		<% if edit_allowed? %>
+			<section id="partNote" class="part-note rounded p-3 mb-4">
+				<%# No fields_for: it would skip an article that has no note yet. %>
+				<h2 class="h5"><i class="bi bi-lock"></i> <label for="part_note_body"><%= t("part.note") %></label></h2>
+				<%= text_area_tag "part[note_attributes][body]", part.note&.body, id: "part_note_body", class: "form-control", rows: 2 %>
+				<div class="form-text"><%= t("part.note_hint") %></div>
+			</section>
+		<% end %>
+
+		<section id="attachmentFields" class="card mb-4">
+			<h2 class="card-header h5 mb-0"><%= t("attachments.other", count: '') %></h2>
+			<div class="card-body" data-controller="nested-rondo" data-nested-rondo-field-class-value="attachment-field">
+				<div class="attachment-form-tiles mb-3" data-nested-rondo-target="fieldContain">
+					<%= form.fields_for :attachments do |att_form| %>
+						<%= render "attachment_fields", f: att_form, errors: part.errors %>
+					<% end %>
+				</div>
+				<datalist id="titleOptions">
+					<% Attachment.group(:title).having('count(*) > 1').distinct.pluck(:title).each do |title| %>
+						<option value="<%= title %>">
+					<% end %>
+				</datalist>
+				<%= link_to_add_association t('add', name: t('attachments.one', count: '')), form, :attachments %>
+			</div>
 		</section>
-	<% end %>
+	</aside>
 
 	<% supplements_open = part.supplements.any? %>
 	<details class="card part-form-section mb-4" <%= "open" if supplements_open %>>
@@ -215,23 +236,7 @@
 			<%= link_to_add_association t('add', name: t('part.one')), form, :part_list, class: "add_part_list_item" %>
 		</div>
 	</details>
-
-	<section id="attachmentFields" class="card mb-4">
-		<h2 class="card-header h5 mb-0"><%= t("attachments.other", count: '') %></h2>
-		<div class="card-body" data-controller="nested-rondo" data-nested-rondo-field-class-value="attachment-field">
-			<div class="attachment-form-tiles mb-3" data-nested-rondo-target="fieldContain">
-				<%= form.fields_for :attachments do |att_form| %>
-					<%= render "attachment_fields", f: att_form, errors: part.errors %>
-				<% end %>
-			</div>
-			<datalist id="titleOptions">
-				<% Attachment.group(:title).having('count(*) > 1').distinct.pluck(:title).each do |title| %>
-					<option value="<%= title %>">
-				<% end %>
-			</datalist>
-			<%= link_to_add_association t('add', name: t('attachments.one', count: '')), form, :attachments %>
-		</div>
-	</section>
+	</div>
 <% end %>
 <%= render "supplement_dialog" %>
 
