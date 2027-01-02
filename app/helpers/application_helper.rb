@@ -77,7 +77,7 @@ module ApplicationHelper
 	def format_diff(snapshot_prev, snapshot)
 		changes = []
 		ActiveSnapshot::Snapshot.diff(snapshot_prev, snapshot).each do |diff|
-			if diff[:item_type] == "Part" or diff[:item_type] == "PartGroup" or diff[:item_type] == "PartHistNumber" or diff[:item_type] == "ProdPeriod" or diff[:item_type] == "PartListEntry"
+			if diff[:item_type] == "Part" or diff[:item_type] == "PartGroup" or diff[:item_type] == "PartHistNumber" or diff[:item_type] == "ProdPeriod" or diff[:item_type] == "PartListEntry" or diff[:item_type] == "PartSupplement"
 				diff[:changes].except!(:created_at, :updated_at, :image_id, :id, :part_id).each do |field, change|
 					old, new = change
 					changes.push({field: field, old: old, new: new})

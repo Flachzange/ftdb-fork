@@ -7,6 +7,7 @@ class PartSnapshotRestore
     "hist_numbers" => PartHistNumber,
     "prod_periods" => ProdPeriod,
     "part_list" => PartListEntry,
+    "supplements" => PartSupplement,
     "attachments" => Attachment
   }.freeze
 
@@ -74,6 +75,9 @@ class PartSnapshotRestore
 
     OWNED.each do |name, model|
       keep = owned.select { |item| item.child_group_name == name }.map(&:item_id)
+      # Snapshots do not record empty collections. Older ones predate the links,
+      # so keep the current links instead of guessing that there were none.
+      next if name == "supplements" && keep.empty?
       model.where(part_id: @part.id).where.not(id: keep).lock.each(&:destroy!)
     end
     # Older snapshots lack the column. Use the same group fallback we checked

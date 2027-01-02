@@ -25,6 +25,7 @@ Rails.application.routes.draw do
     get :partlist
     get :variants
     get :contained
+    get :supplements
     get :newpartgroup
     get "showhist/:idx", to: "parts#showhist"
     get "partlisthist/:idx", to: "parts#partlisthist"

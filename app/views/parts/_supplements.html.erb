@@ -1,0 +1,98 @@
+<% editable = edit_allowed? && !snapshot %>
+<% instructions, others = part.supplement_groups.partition { |link, _| link.instruction? } %>
+<% kits = snapshot ? [] : part.supplemented_kits.to_a %>
+<% sections = [["instructions", instructions, editable && part.is_box?], ["others", others, false]].select { |_, groups, always| groups.any? || always } %>
+<% images = (instructions + others).any? { |_, variants| variants.first&.image } %>
+<% if sections.any? || kits.any? %>
+	<%# v-pre: the page is a Vue template, article texts must not be compiled. %>
+	<div class="accordion mb-3" id="supplementsShow" v-pre>
+		<% sections.each do |name, groups, _| %>
+			<div class="accordion-item">
+				<h2 class="accordion-header">
+					<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse_<%= name %>" aria-expanded="true" aria-controls="collapse_<%= name %>">
+						<%= t(name, scope: :supplement) %>
+					</button>
+				</h2>
+				<div id="collapse_<%= name %>" class="accordion-collapse collapse show">
+					<div class="table-responsive">
+						<table class="table table-sm align-middle mb-0 supplements-table">
+							<thead>
+								<tr>
+									<% if images %><th style="width: 5%"><%= t("part.image") %></th><% end %>
+									<th><%= t("part.title") %></th>
+									<th style="width: 13%"><%= t("part.hist_numbers.one") %></th>
+									<th style="width: 8%"><%= t("supplement.year") %></th>
+									<th style="width: 13%"><%= t("supplement.kind") %></th>
+									<th style="width: 25%">
+										<%= t("supplement.download") %>
+										<% if editable && name == sections.first.first %>
+											<%= link_to edit_part_path(part, anchor: "supplements"), class: "btn btn-sm btn-success py-0 px-1 float-end", title: t("supplement.assign"), "aria-label": t("supplement.assign") do %>
+												<i class="bi bi-plus-lg"></i>
+											<% end %>
+										<% end %>
+									</th>
+								</tr>
+							</thead>
+							<tbody>
+								<% groups.each do |link, variants| %>
+									<% variants.each_with_index do |variant, index| %>
+										<% first = index.zero? %>
+										<% pdfs = variant.attachments.select(&:pdf?) %>
+										<tr class="<%= "supplement-group" if first %>">
+											<% if images %>
+												<td><%= image_tag variant.image.url, alt: "", loading: "lazy" if first && variant.image&.url %></td>
+											<% end %>
+											<td>
+												<% if first %>
+													<%= link_to link.item.part_group.title, part_path(variant) %>
+												<% else %>
+													<span class="ps-3 me-1 text-secondary" aria-hidden="true">↳</span>
+													<%= link_to variant.alternative_title.presence || [t("supplement.revision"), variant.year].compact.join(" "), part_path(variant) %>
+												<% end %>
+												<small class="text-secondary ms-1"><%= supplement_details(variant, first) %></small>
+												<% if first && link.online_only %>
+													<span class="badge text-bg-info ms-1" title="<%= t("supplement.online_badge") %>"><i class="bi bi-globe"></i> <%= t("supplement.online_short") %></span>
+												<% end %>
+											</td>
+											<td><%= variant.current_number %></td>
+											<td><%= variant.year %></td>
+											<td><%= t(link.kind, scope: "supplement.kinds") if first %></td>
+											<td>
+												<% pdfs.each do |pdf| %>
+													<div class="d-flex gap-1 align-items-baseline">
+														<%= link_to pdf.url, class: "text-truncate", title: pdf.title, rel: "noreferrer" do %><i class="bi bi-file-pdf"></i> <%= pdfs.one? ? "PDF" : supplement_file_title(pdf) %><% end %>
+														<% if pdf.file.attached? %><small class="text-secondary text-nowrap"><%= number_to_human_size(pdf.file.byte_size) %></small><% end %>
+													</div>
+												<% end %>
+												<% if pdfs.empty? %><span class="text-secondary fst-italic"><%= t("supplement.no_pdf") %></span><% end %>
+											</td>
+										</tr>
+									<% end %>
+								<% end %>
+								<% if groups.empty? %>
+									<tr class="supplement-group"><td colspan="6" class="text-secondary"><%= t("supplement.none") %></td></tr>
+								<% end %>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		<% end %>
+		<% if kits.any? %>
+			<div class="accordion-item">
+				<h2 class="accordion-header">
+					<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse_belongs_to" aria-expanded="true" aria-controls="collapse_belongs_to">
+						<%= t("supplement.belongs_to") %>
+					</button>
+				</h2>
+				<div id="collapse_belongs_to" class="accordion-collapse collapse show">
+					<div class="list-group list-group-flush">
+						<% kits.each do |kit| %>
+							<%= link_to kit.title, part_path(kit), class: "list-group-item list-group-item-action" %>
+						<% end %>
+					</div>
+				</div>
+			</div>
+		<% end %>
+	</div>
+<% end %>

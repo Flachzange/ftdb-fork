@@ -32,7 +32,8 @@
   .select2-results__option--highlighted .select2-result-repository__cat, .select2-results__option--highlighted .select2-result-repository__stargazers, .select2-results__option--highlighted .select2-result-repository__description, .select2-results__option--highlighted .select2-result-repository__watchers {
     color: #c6dcef; }
 
-.part_list-field .select2-selection, .part_list-field .select2-selection--single {
+.part_list-field .select2-selection, .part_list-field .select2-selection--single,
+.supplement-field .select2-selection, .supplement-field .select2-selection--single {
   height: auto !important;
   min-height: 87px;
 }
@@ -49,3 +50,13 @@ a.disabled {
 }
 
 [v-cloak] { display: none }
+
+.supplements-table {
+	table-layout: fixed;
+	min-width: 720px;
+
+	th, td { padding: .3rem .6rem; }
+	tbody td { border-bottom: 0; }
+	tbody tr.supplement-group td { border-top: var(--bs-border-width) solid var(--bs-border-color); }
+	td img { max-width: 100%; max-height: 38px; }
+}

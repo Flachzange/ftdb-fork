@@ -75,6 +75,8 @@
         "part_list_year": "Erscheinungsjahr Einzelteil nach Kasten",
         "permalink": "Artikel mit Permalink",
         "required": "erforderlich",
+        "supplement_self": "Ein Artikel kann nicht seine eigene Beilage sein",
+        "supplement_twice": "Eine Anleitung oder Beilage ist mehrfach zugeordnet",
         "taken": "Ist bereits vorhanden",
         "takenVariant": "Variante ist in dieser Variantengruppe bereits vorhanden"
       }
@@ -154,6 +156,7 @@
         "other": "Artikelnummern"
       },
       "image": "Bild",
+      "kind": "Art der Beilage",
       "language": "Sprache",
       "length": "Länge (mm)",
       "links": "Links",
@@ -161,6 +164,7 @@
       "move_warning": "Beim Wechsel in eine andere Gruppe wird die bisherige Gruppe gelöscht. Ohne Übernahme geht ihre Beschreibung verloren.",
       "myCommentDesc": "z.B. Lagerort",
       "one": "Einzelteil",
+      "online_only": "Nur online",
       "other": "Einzelteile",
       "part_list": "Stückliste",
       "price": "Erscheinungspreis",
@@ -208,6 +212,50 @@
       "name": "Wiederherstellen"
     },
     "save": "Speichern",
+    "supplement": {
+      "article": "Artikel (alle Fassungen der Gruppe werden angezeigt)",
+      "assign": "Anleitung oder Beilage zuordnen",
+      "belongs_to": "Gehört zu",
+      "choose": "Bitte wählen",
+      "create": "Nicht gefunden? Neuen Artikel mit PDF anlegen",
+      "create_error": "Der Artikel konnte nicht angelegt werden.",
+      "create_hint": "Neue Fassung einer vorhandenen Anleitung? Dann dort eine Variante anlegen. Sie erscheint automatisch am Kasten.",
+      "create_orphan": "Der Artikel wird sofort angelegt, die Zuordnung erst beim Speichern des Kastens.",
+      "create_submit": "Anlegen und zuordnen",
+      "create_title": "Neue Anleitung oder Beilage anlegen",
+      "description": "Beschreibung",
+      "download": "Download",
+      "heading": "Anleitungen und Beilagen",
+      "in_use": "Diese Anleitung oder Beilage ist noch einem Baukasten zugeordnet. Bitte zuerst die Zuordnung entfernen.",
+      "instructions": "Anleitungen",
+      "kind": "Art",
+      "kinds": {
+        "additional": "Zusatzanleitung",
+        "booklet": "Begleitheft",
+        "instruction": "Bauanleitung",
+        "other": "Sonstiges",
+        "poster": "Poster"
+      },
+      "no_pdf": "noch kein PDF",
+      "none": "Noch keine Anleitung zugeordnet",
+      "one": "Anleitung oder Beilage",
+      "online_badge": "nur online erschienen",
+      "online_only": "Nur online",
+      "online_short": "nur online",
+      "optional": "%{name} (optional)",
+      "others": "Weitere Beilagen",
+      "pdf": "PDF (kann später ergänzt werden)",
+      "revision": "Fassung",
+      "revisions": {
+        "one": "%{count} Fassung",
+        "other": "%{count} Fassungen"
+      },
+      "search_all": "In allen Kategorien suchen",
+      "search_instructions": "Nur in %{name} suchen",
+      "with_pdf": "%{count} mit PDF",
+      "year": "Jahr",
+      "year_hint": "Jahr (Pflicht bei Nummer)"
+    },
     "time": {
       "formats": {
         "default": "%d.%m.%Y %H:%M"

@@ -89,6 +89,10 @@ class PartsController < ApplicationController
 		end
 	end
 
+	def supplements
+		@supplement_groups = Part.find(params[:part_id]).supplement_groups
+	end
+
 	def attachments
 		@attachments = Attachment.where(:part_id => params[:part_id])
 	end
@@ -158,6 +162,9 @@ class PartsController < ApplicationController
 		Part.find(params[:id]).part_list.each do |pl|
 			@part.part_list.build(item_id: pl.item_id, amount: pl.amount)
 		end
+		Part.find(params[:id]).supplements.each do |link|
+			@part.supplements.build(item_id: link.item_id, kind: link.kind, online_only: link.online_only)
+		end
 	end
 
 	def newpartgroup
@@ -171,6 +178,7 @@ class PartsController < ApplicationController
 	end
 
 	def create
+		return create_supplement_article if request.format.json?
 		params = part_params
 		part_list_params = params.delete(:part_list_attributes)
 		group_params = params.delete(:part_group_attributes)
@@ -254,6 +262,12 @@ class PartsController < ApplicationController
 			return
 		end
 
+		if @part.last_supplement_variant?
+			flash[:danger] = t('supplement.in_use')
+			redirect_to part_path(@part), status: :see_other
+			return
+		end
+
 		part_group = @part.part_group
 		category = part_group.category
 		@part.destroy
@@ -267,9 +281,35 @@ class PartsController < ApplicationController
 	end
 
 	private
+		# The dialog on the edit page creates an article with its PDF in one step.
+		def create_supplement_article
+			# JSON requests skip this check in OAuth mode, but this one writes.
+			verify_authenticity_token
+			attrs = part_params
+			group = attrs.delete(:part_group_attributes) || {}
+			@part = nil
+			ActiveRecord::Base.transaction do
+				part_group = PartGroup.new(title: group[:title], category_id: group[:category_id])
+				@part = Part.new(attrs.merge(part_group: part_group))
+				raise ActiveRecord::Rollback unless part_group.valid? && @part.save
+				@part.create_snapshot!(user: @user)
+			end
+			if @part.persisted? && Part.exists?(@part.id)
+				render :show, status: :created
+			else
+				render json: { errors: supplement_article_errors(@part) }, status: :unprocessable_entity
+			end
+		end
+
+		def supplement_article_errors(part)
+			labels = { "title" => t('part.title'), "category" => t('category.one'), "number" => t('part.hist_numbers.one'), "year" => t('part.year'), "file" => t('attachment.file') }
+			errors = part.part_group.errors.to_a.empty? ? part.errors : part.part_group.errors
+			errors.map { |error| [labels[error.attribute.to_s[/\w+\z/]], error.message].compact.join(": ") }.uniq
+		end
+
 		def part_params
 			permit_group = [:id, :title, :weight, :remarks, :category_id, :length, :width, :height]
-			permit = [:alternative_title, :year, :color1, :color2, :color3, :language, :remarks, :image, :bio, :model_count, :price, :price_currency, :base_price, hist_numbers_attributes: [:id, :number, :year, :_destroy], prod_periods_attributes: [:id, :from, :until, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id], part_group_attributes: permit_group]
+			permit = [:alternative_title, :year, :color1, :color2, :color3, :language, :remarks, :image, :bio, :model_count, :price, :price_currency, :base_price, hist_numbers_attributes: [:id, :number, :year, :_destroy], prod_periods_attributes: [:id, :from, :until, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id], supplements_attributes: [:id, :_destroy, :item_id, :kind, :online_only], part_group_attributes: permit_group]
 			params.require(:part).permit(permit)
 		end
 
@@ -344,7 +384,7 @@ class PartsController < ApplicationController
 				end
 			end
 			if !params[:category].blank?
-				parts = parts.where(:part_groups => {:categories => {:id => Category.find_by_id(params[:category])&.all_categories}})
+				parts = parts.where(:part_groups => {:categories => {:id => Category.where(id: params[:category].to_s.split(",")).flat_map(&:all_categories)}})
 			end
 			if !params[:changedateFrom].blank?
 				date = DateTime.parse(params[:changedateFrom])

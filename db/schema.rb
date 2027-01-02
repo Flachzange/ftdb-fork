@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_30_180000) do
+ActiveRecord::Schema[7.2].define(version: 2027_01_01_170000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -105,6 +105,17 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_30_180000) do
     t.index ["part_id"], name: "index_part_list_entries_on_part_id"
   end
 
+  create_table "part_supplements", force: :cascade do |t|
+    t.integer "part_id", null: false
+    t.integer "item_id", null: false
+    t.string "kind", default: "instruction", null: false
+    t.boolean "online_only", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["item_id"], name: "index_part_supplements_on_item_id"
+    t.index ["part_id", "item_id"], name: "index_part_supplements_on_part_id_and_item_id", unique: true
+  end
+
   create_table "parts", force: :cascade do |t|
     t.integer "part_group_id"
     t.integer "year"
@@ -180,5 +191,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_30_180000) do
   add_foreign_key "part_hist_numbers", "parts"
   add_foreign_key "part_list_entries", "parts"
   add_foreign_key "part_list_entries", "parts", column: "item_id"
+  add_foreign_key "part_supplements", "parts", column: "item_id", on_delete: :cascade
+  add_foreign_key "part_supplements", "parts", on_delete: :cascade
   add_foreign_key "parts", "part_groups"
 end
