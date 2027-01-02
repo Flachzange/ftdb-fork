@@ -35,6 +35,17 @@ test('tables export, filter and sort by the name of the article', () => {
 	expect(sortField || field).toBe(columnField('part_group.title'));
 });
 
+test('tables export, filter and sort by the measures of the article', () => {
+	const group = {weight: 10, length: 20, width: 30, height: 40};
+	const rows = [{weight: 8, length: 18, width: 28, height: 38, part_group: group}, {weight: 12, length: 22, width: 32, height: 42, part_group: group}];
+	const fields = ['weight', 'length', 'width', 'height'].map(name => {
+		const {field, 'sort-field': sortField} = column(`part_group.${name}`);
+		expect(sortField || field).toBe(columnField(`part_group.${name}`));
+		return field;
+	});
+	expect(rows.map(row => fields.map(field => resolveFieldData(row, field)))).toEqual([[8, 18, 28, 38], [12, 22, 32, 42]]);
+});
+
 test('columnField knows the sort field of every column', () => {
 	['part_group.title', 'part_group.category.title', 'price', 'year'].forEach(key => {
 		const col = column(key) || column(columnField(key));

@@ -11,7 +11,7 @@ Name, englische Bezeichnung, Maße und Gewicht sowie Innenverpackung kann ein Ar
 - Maße und Gewicht weichen immer gemeinsam ab. Ein leeres eigenes Feld bedeutet unbekannt, der gemeinsame Wert gilt dann nicht.
 - Die Kennzeichen sind `parts.own_english_title`, `own_measures` und `own_inlay`. Der Name weicht ab, sobald `alternative_title` gefüllt ist.
 - Die Kategorie gilt immer für alle Varianten. Sprache und Farben gehören immer zum einzelnen Artikel, sie sind Teil seines Namens.
-- Artikelseite, Suche, Sortierung und Gesamtgewicht der Stückliste verwenden den gültigen Wert. Die API liefert ihn am Artikel (`weight`, `length`, `width`, `height`, `english_title`, `inlay`), der gemeinsame Wert bleibt unter `part_group`.
+- Artikelseite, Suche, Sortierung, CSV-Export und Gesamtgewicht der Stückliste verwenden den gültigen Wert. Die API liefert ihn am Artikel (`weight`, `length`, `width`, `height`, `english_title`, `inlay`), der gemeinsame Wert bleibt unter `part_group`.
 - Wechselt ein Artikel in eine andere Gruppe, behält er bekannte Werte der alten Gruppe als eigene, wenn die neue Gruppe andere hat.
 
 ## Neue Felder
