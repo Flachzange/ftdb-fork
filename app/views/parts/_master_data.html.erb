@@ -1,0 +1,35 @@
+<%# v-pre: the page is a Vue template, stored values must not be compiled. %>
+<% others = part_other_numbers(part) %>
+<dl class="master-data master-data-main" v-pre>
+	<dt><%= t("part.hist_numbers.one") %></dt>
+	<dd>
+		<%= part.current_number.presence || "–" %>
+		<% if others.any? %>
+			<span class="text-secondary">(<%= t("part.other_numbers", numbers: others.join(", ")) %>)</span>
+		<% end %>
+	</dd>
+	<dt><%= t("part.year") %></dt>
+	<dd><%= part.year || "–" %></dd>
+	<% if part_colors(part).present? %>
+		<dt><%= t("part.colors") %></dt>
+		<dd><%= part_colors(part) %></dd>
+	<% end %>
+	<% if part.language %>
+		<dt><%= t("part.language") %></dt>
+		<dd><%= t(part.language, scope: "languages") %></dd>
+	<% end %>
+</dl>
+<details id="masterData" class="mb-3" @toggle="rememberMasterData">
+	<summary class="text-primary"><%= t("part.master_data") %></summary>
+	<dl class="master-data border rounded bg-light p-3 mt-2 mb-0" v-pre>
+		<% part_master_data(part).each do |label, values| %>
+			<dt><%= label %></dt>
+			<dd>
+				<% values.each do |value| %>
+					<div><%= value %></div>
+				<% end %>
+				<% if values.empty? %><span class="text-secondary">–</span><% end %>
+			</dd>
+		<% end %>
+	</dl>
+</details>

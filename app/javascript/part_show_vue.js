@@ -4,7 +4,7 @@ import { marked } from 'marked';
 import PrimeVue from 'primevue/config';
 import Button from 'primevue/button';
 import SearchTable from './searchtablecomponent.vue';
-import {formatHistNumbers, formatProdPeriods, Presetftdb, i18n} from './common';
+import {getLocalStorage, Presetftdb, i18n} from './common';
 
 document.addEventListener('DOMContentLoaded', () => {
 	const app = createApp({
@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			};
 		},
 		mounted() {
+			document.getElementById('masterData').open = getLocalStorage('masterdata-open', 'false') === 'true';
 			$(".myComment").autocomplete({
 				source: [...document.querySelectorAll("#myCommentOptions option")].map(opt => opt.value),
 			});
@@ -75,14 +76,12 @@ document.addEventListener('DOMContentLoaded', () => {
 					return [(row.my_part.count >= row.amount) ? 'partlistok' : 'partlistmissing'];
 				}
 			},
-			formatHistNumbers(histnums) {
-				return formatHistNumbers(histnums);
-			},
-			formatProdPeriods(periods) {
-				return formatProdPeriods(periods);
-			},
-			formatDimensions(dim) {
-				return dim.map(f => f.toLocaleString()).join("x");
+			rememberMasterData(event) {
+				try {
+					window.localStorage.setItem('masterdata-open', event.target.open);
+				} catch(err) {
+					console.error(err);
+				}
 			},
 		},
 	});

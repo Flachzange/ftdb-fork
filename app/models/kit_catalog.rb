@@ -90,6 +90,11 @@ class KitCatalog
 		category == root || (category.parent_id == root.id && @children.key?(category.id))
 	end
 
+	# Areas that are less important for the overview.
+	def secondary?(id)
+		TILES["secondary"].include?(id)
+	end
+
 	# Article whose image represents the tile. Without a usable entry in
 	# config/kit_tiles.yml the choice is fixed by the data, not random.
 	def cover(type, key, kits)
@@ -102,11 +107,10 @@ class KitCatalog
 
 	private
 		def rows
-			ids = descendants(root.id)
 			columns = [:id, :part_group_id, :alternative_title, :year, :model_count, "part_groups.category_id"]
 			names = [:id, :part_group_id, :alternative_title, :year, :model_count, :category_id]
 			parts = @part_ids ? Part.where(id: @part_ids) : Part
-			parts.joins(:part_group).where(part_groups: { category_id: ids }).order(:id).pluck(*columns).map { |values| names.zip(values).to_h }
+			parts.joins(:part_group).where(part_groups: { category_id: descendants(root.id) }).order(:id).pluck(*columns).map { |values| names.zip(values).to_h }
 		end
 
 		def build(variants)
@@ -139,10 +143,6 @@ class KitCatalog
 		def preferred(kits)
 			primary = kits.reject { |kit| secondary?(kit.area) }
 			primary.any? ? primary : kits
-		end
-
-		def secondary?(id)
-			TILES["secondary"].include?(id)
 		end
 
 		def descendants(id)

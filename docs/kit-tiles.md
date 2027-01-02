@@ -14,6 +14,10 @@ Unter den Reihen stehen Kacheln für Kataloge, Prospekte, Einzelteil- und Preisl
 - **Übersetzungen** einer Gruppe stehen in einer Kachel.
 - **Jahre vor 1966** sind Platzhalter. Solche Artikel stehen nur in der Übersicht ihrer Kachel, mit dem gespeicherten Jahr.
 
+## Statistik
+
+`/statistics` ist für alle Besucher im Menü und unten auf der Startseite verlinkt. Die Tabelle zählt die Kästen je Reihe und Erscheinungsjahr, dazu die Kataloge und Listen je Jahr mit einer Ausgabe.
+
 ## Bilder der Kacheln
 
 `config/kit_tiles.yml` ordnet jeder Kachel einen typischen Kasten zu. Die Nummer ist die ID aus der Artikeladresse (`/parts/<ID>`). Gezeigt wird dessen Standardbild. Änderungen wirken nach einem Neustart.

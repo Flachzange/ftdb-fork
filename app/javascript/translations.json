@@ -48,6 +48,48 @@
     },
     "columnsDisplay": "Spalten konfigurieren",
     "csvExport": "CSV Herunterladen",
+    "data_quality": {
+      "all": "Alle",
+      "article": "Artikel",
+      "category": "Kategorie",
+      "check": "Prüfung",
+      "checks": {
+        "different_start": "Programmbeginn weicht vom Erscheinungsjahr ab",
+        "early_year": "Jahr vor 1966",
+        "placeholder_number": "Artikelnummer unbekannt oder unvollständig",
+        "reversed_numbers": "Zwei Nummerneinträge im selben Jahr",
+        "reversed_period": "Programmende vor Programmbeginn",
+        "shared_number": "Gleiche Artikelnummer in verschiedenen Gruppen",
+        "without_image": "Ohne Bild",
+        "without_number": "Ohne Artikelnummer",
+        "without_series": "Baukasten ohne Reihe",
+        "without_year": "Ohne Jahr"
+      },
+      "edit": "Bearbeiten",
+      "filter": "Hauptkategorie",
+      "hints": {
+        "different_start": "Der früheste Zeitraum beginnt in einem anderen Jahr als der erste Nummerneintrag.",
+        "early_year": "fischertechnik gibt es seit 1966. Oft ist 1960 als Platzhalter eingetragen, ältere Patente können aber stimmen.",
+        "placeholder_number": "Die aktuelle Nummer ist „-“ oder endet auf X.",
+        "reversed_numbers": "Die erste Nummer wird dadurch mit einem rückwärts laufenden Zeitraum angezeigt, zum Beispiel 1990-1989.",
+        "reversed_period": "Das Ende des Zeitraums liegt vor seinem Beginn.",
+        "shared_number": "Das kann eine Dublette sein, aber auch eine Neuauflage. Sortiert nach Nummer.",
+        "without_image": "Es ist kein Standardbild festgelegt.",
+        "without_number": "Kein Eintrag oder ein Jahr ohne Nummer. Einträge, die nur eine vorherige Nummer beenden, zählen nicht.",
+        "without_series": "Der Baukasten liegt direkt in einer Oberkategorie.",
+        "without_year": "Es ist kein Erscheinungsjahr eingetragen."
+      },
+      "intro": "Artikel, bei denen Angaben fehlen oder nicht zusammenpassen. Gezählt werden einzelne Artikel, auch Varianten. Nicht jeder Treffer ist ein Fehler.",
+      "kinds": {
+        "contradictory": "Widersprüche",
+        "doubtful": "Bitte prüfen",
+        "missing": "Fehlende Angaben"
+      },
+      "no_number": "ohne Nummer",
+      "numbers": "Nummerneinträge",
+      "periods": "Zeiträume",
+      "title": "Datenqualität"
+    },
     "date": {
       "formats": {
         "default": "%d.%m.%Y"
@@ -194,7 +236,8 @@
     },
     "my_part": {
       "comment": "Eigener Kommentar",
-      "count": "Bestand"
+      "count": "Bestand",
+      "stock": "Mein Bestand"
     },
     "nav": {
       "about": "Danksagungen",
@@ -240,11 +283,14 @@
       "language": "Sprache",
       "length": "Länge (mm)",
       "links": "Links",
+      "master_data": "Weitere Stammdaten",
       "model_count": "Anzahl Modelle",
       "move_warning": "Beim Wechsel in eine andere Gruppe wird die bisherige Gruppe gelöscht. Ohne Übernahme geht ihre Beschreibung verloren.",
       "myCommentDesc": "z.B. Lagerort",
+      "no_number": "ohne Nummer",
       "one": "Einzelteil",
       "other": "Einzelteile",
+      "other_numbers": "weitere: %{numbers}",
       "part_list": "Stückliste",
       "price": "Erscheinungspreis",
       "prod_periods": {
@@ -259,6 +305,11 @@
         "title": "Teilesuche"
       },
       "sharedGroup": "%{name} (Geteilt für alle Varianten)",
+      "sizes": {
+        "height": "Höhe",
+        "length": "Länge",
+        "width": "Breite"
+      },
       "title": "Name",
       "variants": "Varianten",
       "variants_of": "Varianten %{name}",
@@ -291,6 +342,17 @@
       "name": "Wiederherstellen"
     },
     "save": "Speichern",
+    "statistics": {
+      "all_kits": "Alle Baukästen",
+      "empty": "Es sind noch keine Baukästen erfasst.",
+      "link": "Statistik: alle Jahre und Reihen auf einen Blick",
+      "releases": "Erschienene Baukästen nach Reihe und Jahr",
+      "releases_hint": "Ein Klick auf eine Zahl führt zu den Kästen dieses Jahres. Varianten zählen als ein Kasten in ihrem frühesten Jahr. Kataloge und Listen zählen in jedem Jahr mit einer Ausgabe. „Ohne Jahr“ enthält auch Jahre vor 1966.",
+      "series": "Reihe",
+      "title": "Statistik",
+      "total": "gesamt",
+      "undated": "ohne Jahr"
+    },
     "time": {
       "formats": {
         "default": "%d.%m.%Y %H:%M"
