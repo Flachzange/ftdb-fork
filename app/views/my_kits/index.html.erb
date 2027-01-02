@@ -1,13 +1,16 @@
-<% provide(:title, t("nav.mykits")) %>
-
 <div class="container-fluid kits">
-	<%= render "my_parts/tabs" %>
-	<h1 class="mb-3"><%= t("nav.mykits") %></h1>
-	<% if @my_kits.any? %>
-		<div class="kit-tiles">
-			<%= render partial: "my_kit", collection: @my_kits %>
+	<%= render "header" %>
+	<%= render "empty" if @series.empty? %>
+	<% if @decades.any? %>
+		<h2><%= t("kit_tiles.by_decade") %></h2>
+		<div class="kit-tiles kit-tiles-large">
+			<%= render partial: "kits/tile", collection: @decades %>
 		</div>
-	<% else %>
-		<p><%= t("my_kits.empty", field: t("part.articleCountsSingle")) %></p>
+	<% end %>
+	<% if @series.any? %>
+		<h2><%= t("kit_tiles.by_series") %></h2>
+		<div class="kit-tiles">
+			<%= render partial: "kits/tile", collection: @series %>
+		</div>
 	<% end %>
 </div>

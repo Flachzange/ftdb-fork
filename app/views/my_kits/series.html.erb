@@ -1,0 +1,13 @@
+<% title = series_title(@catalog, @series) %>
+<% provide(:title, "#{t("nav.mykits")}: #{title}") %>
+
+<div class="container-fluid kits">
+	<%= render "my_parts/tabs" %>
+	<div class="d-flex flex-wrap align-items-center gap-3 mt-3 mb-4">
+		<h1 class="mb-0"><%= title %></h1>
+		<span class="ms-auto"><%= link_to t("my_kits.overview"), my_kits_path %></span>
+	</div>
+	<div class="kit-tiles">
+		<%= render partial: "my_kit", collection: @my_kits %>
+	</div>
+</div>

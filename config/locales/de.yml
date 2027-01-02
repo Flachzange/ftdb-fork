@@ -128,6 +128,9 @@ de:
     without_year: "ohne Jahr"
     also_in: "auch %{languages}"
   my_kits:
+    overview: "Übersicht"
+    all: "Alle Kästen"
+    table: "Tabelle"
     count: "Anzahl: %{count}"
     empty: "Du hast noch keine Baukästen eingetragen. Trage auf der Seite eines Baukastens unter „%{field}“ ein, wie viele du davon besitzt."
   nav:
