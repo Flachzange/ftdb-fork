@@ -208,8 +208,7 @@
     },
     "pagination": "({currentPage} von {totalPages})",
     "part": {
-      "alternative_title": "Eigener Artikelname",
-      "alternative_title_hint": "Leer lassen, um den gemeinsamen Namen zu verwenden.",
+      "alternative_title": "Abweichender Name",
       "articleCountsDesc": "Anzahl im Bestand",
       "articleCountsPartlist": "Bestand aus Baukästen",
       "articleCountsSingle": "Bestand einzeln",
@@ -228,10 +227,20 @@
       "dimensions": "Abmessungen (mm)",
       "english_title": "Englische Bezeichnung",
       "form": {
+        "add_number": "Nummer hinzufügen",
+        "add_period": "Zeitraum hinzufügen",
+        "as_shared": "wie gemeinsam",
+        "category_shared": "gilt immer für alle Varianten",
+        "details": "Weitere Angaben zu diesem Artikel",
+        "differs": "abweichend",
         "empty": "noch leer, zum Eintragen öffnen",
-        "kit_hint": "Unterhalb von „%{name}“ erscheinen die Felder Inlay und Anzahl Modelle.",
+        "empty_unknown": "Leer bedeutet unbekannt.",
+        "number": "Nummer",
         "own": "Nur dieser Artikel",
         "own_new": "Neuer Artikel",
+        "periods": "Im ft-Programm",
+        "remarks_help": "Steht zusätzlich zum gemeinsamen Text. Was gehört hier hinein?",
+        "remove_row": "Zeile entfernen",
         "shared": {
           "one": "Gemeinsame Angaben",
           "other": "Gemeinsam für alle %{count} Varianten"
@@ -243,10 +252,11 @@
       "height": "Höhe (mm)",
       "hist_numbers": {
         "one": "Artikelnummer",
-        "other": "Artikelnummern"
+        "other": "Artikelnummern",
+        "year": "ab Jahr"
       },
       "image": "Bild",
-      "inlay": "Inlay",
+      "inlay": "Innenverpackung (Inlay)",
       "inlay_unknown": "unbekannt",
       "inlays": {
         "blister": "Blister",
@@ -261,6 +271,7 @@
       "length": "Länge (mm)",
       "links": "Links",
       "master_data": "Weitere Stammdaten",
+      "measures": "Maße und Gewicht",
       "model_count": "Anzahl Modelle",
       "move_warning": "Beim Wechsel in eine andere Gruppe wird die bisherige Gruppe gelöscht. Ohne Übernahme gehen ihre Zusatzinformationen verloren.",
       "myCommentDesc": "z.B. Lagerort",
@@ -271,6 +282,10 @@
       "online_only": "Nur online",
       "other": "Einzelteile",
       "other_numbers": "weitere: %{numbers}",
+      "own_english_title": "Abweichende englische Bezeichnung",
+      "own_inlay": "Abweichende Innenverpackung",
+      "own_measures": "Abweichende Maße und Gewicht",
+      "own_title": "Abweichender Name",
       "part_list": "Stückliste",
       "price": "Erscheinungspreis",
       "prod_periods": {
@@ -279,7 +294,6 @@
         "other": "im ft-Programm",
         "until": "Bis"
       },
-      "rare_fields": "Farbe, Sprache, Bio",
       "remarks": "Zusatzinformationen",
       "remarks_hint": "Fakten, die nicht in den Stammdaten stehen: Besonderheiten, Unterschiede zu anderen Ausführungen, Markteinführung, Teilezahl laut Hersteller, ungewöhnliche Verpackung (z. B. Koffer oder Holzkasten), Quellen. Bitte keine Werbe- oder Webseitentexte. Offene Fragen gehören in die interne Notiz.",
       "search": {

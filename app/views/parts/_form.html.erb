@@ -1,7 +1,6 @@
 <% group = part.part_group %>
-<% kit = kit_category?(group.category_id) %>
 <% others = other_variants(part).to_a %>
-<%= form_with model: part, html: {id: "partForm", data: {kit_categories: kit_category_ids.to_json}} do |form| %>
+<%= form_with model: part, html: {id: "partForm"} do |form| %>
 	<div class="part-form-bar d-flex flex-wrap gap-2 justify-content-between align-items-center py-2 mb-3">
 		<h1 class="h2 mb-0 text-break"><%= heading %></h1>
 		<div class="ms-auto">
@@ -10,128 +9,181 @@
 		</div>
 	</div>
 
-	<div class="row g-4 mb-4">
-		<div class="col-lg-6">
-			<section id="sharedFields" class="card h-100 part-form-shared">
-				<div class="card-header">
-					<h2 class="h5 mb-0"><i class="bi bi-people"></i> <%= t("part.form.shared", count: others.size + 1) %></h2>
-					<div class="small">
-						<% if others.any? %>
-							<%= t("part.form.shared_with") %>
-							<%= safe_join(others.first(3).map { |variant| link_to(variant_label(variant), part_path(variant), target: "_blank", rel: "noopener") }, ", ") %>
-							<%= t("part.form.shared_more", count: others.size - 3) if others.size > 3 %>
-						<% else %>
-							<%= t("part.form.shared_alone") %>
+	<%# What identifies an article comes first. %>
+	<section id="partNumbers" class="row g-4 mb-4">
+		<div class="col-lg-6" data-controller="nested-rondo" data-nested-rondo-field-class-value="hist_number-field">
+			<div class="card h-100 part-form-own">
+				<h2 class="card-header h5 mb-0"><i class="bi bi-tag"></i> <%= t("part.hist_numbers.other") %></h2>
+				<div class="card-body">
+					<div class="row g-2 small text-secondary" aria-hidden="true">
+						<div class="col"><%= t("part.form.number") %></div>
+						<div class="col"><%= t("part.hist_numbers.year") %></div>
+						<div class="col-auto part-number-gap"></div>
+					</div>
+					<div data-nested-rondo-target="fieldContain">
+						<%= form.fields_for :hist_numbers do |hist_numbers_form| %>
+							<%= render "hist_number_fields", f: hist_numbers_form, errors: part.errors %>
 						<% end %>
 					</div>
+					<%= link_to_add_association "+ #{t("part.form.add_number")}", form, :hist_numbers, {}, {class: "btn btn-outline-primary btn-sm"} %>
 				</div>
+			</div>
+		</div>
+		<div class="col-lg-6" data-controller="nested-rondo" data-nested-rondo-field-class-value="prod_period-field">
+			<div class="card h-100 part-form-own">
+				<h2 class="card-header h5 mb-0"><i class="bi bi-calendar-range"></i> <%= t("part.form.periods") %></h2>
 				<div class="card-body">
-					<%= form.fields_for :part_group do |grpform| %>
-						<%= grpform.hidden_field :id %>
-						<%= part_field grpform, :title, t("part.title"), errors: "part_group.title" do %>
-							<%= grpform.text_field :title, class: "form-control" %>
+					<div class="row g-2 small text-secondary" aria-hidden="true">
+						<div class="col"><%= t("part.prod_periods.from") %></div>
+						<div class="col"><%= t("part.prod_periods.until") %></div>
+						<div class="col-auto part-number-gap"></div>
+					</div>
+					<div data-nested-rondo-target="fieldContain">
+						<%= form.fields_for :prod_periods do |prod_periods_form| %>
+							<%= render "prod_period_fields", f: prod_periods_form, errors: part.errors %>
 						<% end %>
-						<%= part_field grpform, :english_title, t("part.english_title"), errors: "part_group.english_title" do %>
-							<%= grpform.text_field :english_title, class: "form-control", lang: "en" %>
-						<% end %>
-						<%= part_field grpform, :category_id, t("category.one"), errors: "part_group.category", hint: (t("part.form.kit_hint", name: KitCatalog.root.title) if kit_category_ids.any?) do %>
-							<%= grpform.select :category_id, Category.all.sort_by { |cat| cat.full_title }.map {|cat| [cat.full_title, cat.id] }, {selected: group.category_id}, {class: "form-select select2", style: "width: 100%"} %>
-						<% end %>
-						<div class="row">
-							<% {weight: "any", length: 0.1, width: 0.1, height: 0.1}.each do |name, step| %>
-								<%= part_field grpform, name, t(name, scope: :part), errors: "part_group.#{name}", html: {class: "col-6 col-xl-3"} do %>
-									<%= grpform.number_field name, class: "form-control", step: step %>
-								<% end %>
-							<% end %>
-						</div>
-						<%= part_field grpform, :remarks, t("part_group.remarks"), errors: "part_group.remarks", hint: t("part_group.remarks_hint") do %>
-							<%= grpform.text_area :remarks, class: "form-control", rows: 4, title: "Markdown supported" %>
+					</div>
+					<%= link_to_add_association "+ #{t("part.form.add_period")}", form, :prod_periods, {}, {class: "btn btn-outline-primary btn-sm"} %>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<%# Without other variants there is nothing to differ from. %>
+	<% compare = others.any? || part.alternative_title.present? || Part::OWN_VALUES.keys.any? { |flag| part[flag] } %>
+	<div class="compare mb-4">
+		<div class="compare-shared compare-head">
+			<h2 class="h5 mb-0"><i class="bi bi-people"></i> <%= t("part.form.shared", count: others.size + 1) %></h2>
+			<div class="small" id="otherVariants">
+				<% if others.any? %>
+					<%= t("part.form.shared_with") %>
+					<%= safe_join(others.first(3).map { |variant| link_to(variant_label(variant), part_path(variant), target: "_blank", rel: "noopener") }, ", ") %>
+					<%= t("part.form.shared_more", count: others.size - 3) if others.size > 3 %>
+				<% else %>
+					<%= t("part.form.shared_alone") %>
+				<% end %>
+			</div>
+		</div>
+		<div class="compare-own compare-head">
+			<h2 class="h5 mb-0"><i class="bi bi-file-earmark"></i> <%= t("part.form.own") %></h2>
+			<div class="small"><%= part.new_record? ? t("part.form.own_new") : variant_label(part) %></div>
+		</div>
+
+		<%= form.fields_for :part_group do |grpform| %>
+			<%= part_field grpform, :category_id, t("category.one"), errors: "part_group.category", html: {class: "compare-shared"} do %>
+				<%= grpform.hidden_field :id %>
+				<%= grpform.select :category_id, Category.all.sort_by { |cat| cat.full_title }.map {|cat| [cat.full_title, cat.id] }, {selected: group.category_id}, {class: "form-select select2", style: "width: 100%"} %>
+			<% end %>
+			<div class="compare-own text-secondary d-none d-lg-block">
+				<% if compare %>
+					<div class="compare-label"><%= t("category.one") %></div>
+					<%= t("part.form.category_shared") %>
+				<% end %>
+			</div>
+
+			<%= part_field grpform, :title, t("part.title"), errors: "part_group.title", html: {class: "compare-shared"} do %>
+				<%= grpform.text_field :title, class: "form-control" %>
+			<% end %>
+			<% if compare %>
+				<% own = part.alternative_title.present? %>
+				<%= own_value_cell form, :own_title, t("part.title"), on: own, errors: :alternative_title, hint: nil do %>
+					<%= hidden_field_tag "part[alternative_title]", "", id: nil %>
+					<%= form.text_field :alternative_title, value: own ? part.alternative_title : group.title, disabled: !own, class: "form-control", "aria-label": t("part.alternative_title"), data: {shared: "part[part_group_attributes][title]", keep: true} %>
+				<% end %>
+			<% else %>
+				<div class="compare-own"></div>
+			<% end %>
+
+			<%= part_field grpform, :english_title, t("part.english_title"), errors: "part_group.english_title", html: {class: "compare-shared"} do %>
+				<%= grpform.text_field :english_title, class: "form-control", lang: "en" %>
+			<% end %>
+			<% if compare %>
+				<%= own_value_cell form, :own_english_title, t("part.english_title"), on: part.own_english_title, errors: :english_title do %>
+					<%= form.text_field :english_title, value: part.effective(:english_title), disabled: !part.own_english_title, class: "form-control", lang: "en", "aria-label": t("part.own_english_title"), data: {shared: "part[part_group_attributes][english_title]"} %>
+				<% end %>
+			<% else %>
+				<div class="compare-own"></div>
+			<% end %>
+
+			<div class="compare-shared" role="group" aria-labelledby="sharedMeasures">
+				<div class="compare-label" id="sharedMeasures"><%= t("part.measures") %></div>
+				<div class="measures">
+					<% Part::MEASURES.each do |name| %>
+						<%= part_field grpform, name, t(name, scope: :part), errors: "part_group.#{name}" do %>
+							<%= grpform.number_field name, class: "form-control", min: 0, step: "any" %>
 						<% end %>
 					<% end %>
 				</div>
-			</section>
-		</div>
-
-		<div class="col-lg-6">
-			<section id="ownFields" class="card h-100 part-form-own">
-				<div class="card-header">
-					<h2 class="h5 mb-0"><i class="bi bi-file-earmark"></i> <%= t("part.form.own") %></h2>
-					<div class="small"><%= part.new_record? ? t("part.form.own_new") : variant_label(part) %></div>
-				</div>
-				<div class="card-body">
-					<div class="row mb-3">
-						<div class="col-xl-6 mb-3 mb-xl-0" data-controller="nested-rondo" data-nested-rondo-field-class-value="hist_number-field">
-							<h3 class="h6"><%= t("part.hist_numbers.other") %></h3>
-							<div data-nested-rondo-target="fieldContain">
-								<%= form.fields_for :hist_numbers do |hist_numbers_form| %>
-									<%= render "hist_number_fields", f: hist_numbers_form, errors: part.errors %>
-								<% end %>
-							</div>
-							<%= link_to_add_association t('add', name: t('part.hist_numbers.one')), form, :hist_numbers %>
-						</div>
-						<div class="col-xl-6" data-controller="nested-rondo" data-nested-rondo-field-class-value="prod_period-field">
-							<h3 class="h6"><%= t("part.prod_periods.other") %></h3>
-							<div data-nested-rondo-target="fieldContain">
-								<%= form.fields_for :prod_periods do |prod_periods_form| %>
-									<%= render "prod_period_fields", f: prod_periods_form, errors: part.errors %>
-								<% end %>
-							</div>
-							<%= link_to_add_association t('add', name: t('part.prod_periods.one')), form, :prod_periods %>
-						</div>
-					</div>
-
-					<div class="row">
-						<%# Filled fields stay visible whatever the category says. %>
-						<%= part_field form, :model_count, t("part.model_count"), html: {class: "col-sm-4", hidden: !kit && part.model_count.nil? && part.errors[:model_count].empty?, data: {kit_field: true}} do %>
-							<%= form.number_field :model_count, class: "form-control", step: 1 %>
-						<% end %>
-						<%= part_field form, :inlay, t("part.inlay"), html: {class: "col-sm-4", hidden: !kit && part.inlay.nil?, data: {kit_field: true}} do %>
-							<%= form.select :inlay, Part::INLAYS.map { |inlay| [t(inlay, scope: "part.inlays"), inlay] }, {include_blank: t("part.inlay_unknown")}, {class: "form-select"} %>
-						<% end %>
-						<%= part_field form, :price, t("part.price"), errors: [:price, :base_price], html: {class: "col-sm-4"} do %>
-							<div class="input-group flex-nowrap">
-								<%= form.number_field :price, class: "form-control", min: 0, step: "any" %>
-								<%= form.select :price_currency, Money::Currency.table.values.map{|curr| [curr[:symbol], curr[:iso_code]]}, {selected: part.price_currency.presence || MoneyRails.default_currency}, {class: "form-select", style: "flex: 0 0 4.5rem;", "aria-label": t("part.price")} %>
+			</div>
+			<% if compare %>
+				<%= own_value_cell form, :own_measures, t("part.measures"), on: part.own_measures, errors: Part::MEASURES do %>
+					<div class="measures">
+						<% Part::MEASURES.each do |name| %>
+							<div>
+								<%= form.label name, t(name, scope: :part), class: "form-label" %>
+								<%= form.number_field name, value: part.effective(name), disabled: !part.own_measures, class: "form-control", min: 0, step: "any", data: {shared: "part[part_group_attributes][#{name}]"} %>
 							</div>
 						<% end %>
 					</div>
+				<% end %>
+			<% else %>
+				<div class="compare-own"></div>
+			<% end %>
 
-					<% rare_filled = part.colors.any? || part.language || part.bio || %i[color1 color2 color3 language].any? { |name| part.errors[name].any? } %>
-					<details id="rareFields" class="part-form-fold mb-3" data-open-unless-kit <%= "open" if rare_filled || !kit %>>
-						<summary><%= t("part.rare_fields") %></summary>
-						<div class="row pt-3">
-							<% %i[color1 color2 color3].each do |name| %>
-								<%= part_field form, name, t(name, scope: :part), html: {class: "col-sm-4"} do %>
-									<%= form.select name, Part::COLORS.map {|col| [t(col, scope: :colors), col] }, {selected: part.public_send(name), include_blank: true}, {class: "form-select select2", style: "width: 100%"} %>
-								<% end %>
-							<% end %>
-							<%= part_field form, :language, t("part.language"), html: {class: "col-sm-4"} do %>
-								<%= form.select :language, Part::LANGUAGES.map {|lang| [t(lang, scope: :languages), lang] }, {selected: part.language, include_blank: true}, {class: "form-select select2", style: "width: 100%"} %>
-							<% end %>
-							<div class="col-sm-4 mb-3 d-flex align-items-end">
-								<div class="form-check">
-									<%= form.check_box :bio, class: "form-check-input" %>
-									<%= form.label :bio, t("part.bio"), class: "form-check-label" %>
-								</div>
-							</div>
-						</div>
-					</details>
+			<%= part_field grpform, :inlay, t("part.inlay"), errors: "part_group.inlay", html: {class: "compare-shared"} do %>
+				<%= grpform.select :inlay, inlay_options, {include_blank: t("part.inlay_unknown")}, {class: "form-select"} %>
+			<% end %>
+			<% if compare %>
+				<%= own_value_cell form, :own_inlay, t("part.inlay"), on: part.own_inlay, errors: :inlay, hint: nil do %>
+					<%= form.select :inlay, inlay_options, {selected: part.effective(:inlay), include_blank: t("part.inlay_unknown")}, {disabled: !part.own_inlay, class: "form-select", "aria-label": t("part.own_inlay"), data: {shared: "part[part_group_attributes][inlay]"}} %>
+				<% end %>
+			<% else %>
+				<div class="compare-own"></div>
+			<% end %>
 
-					<%= part_field form, :remarks, t("part.remarks"), hint: t("part.remarks_hint") do %>
-						<%= form.text_area :remarks, class: "form-control", rows: 4, title: "Markdown supported" %>
-					<% end %>
-
-					<details id="ownTitle" class="part-form-fold" <%= "open" if part.alternative_title.present? %>>
-						<summary><%= t("part.alternative_title") %></summary>
-						<div class="pt-3">
-							<%= form.text_field :alternative_title, class: "form-control", placeholder: group.title, "aria-label": t("part.alternative_title") %>
-							<div class="form-text"><%= t("part.alternative_title_hint") %></div>
-						</div>
-					</details>
-				</div>
-			</section>
-		</div>
+			<%= part_field grpform, :remarks, t("part_group.remarks"), errors: "part_group.remarks", hint: t("part_group.remarks_hint"), html: {class: "compare-shared"} do %>
+				<%= grpform.text_area :remarks, class: "form-control", rows: 4, title: "Markdown supported" %>
+			<% end %>
+		<% end %>
+		<%= part_field form, :remarks, t("part.remarks"), html: {class: "compare-own"} do %>
+			<%= form.text_area :remarks, class: "form-control", rows: 4, title: "Markdown supported" %>
+			<details class="form-text">
+				<summary><%= t("part.form.remarks_help") %></summary>
+				<%= t("part.remarks_hint") %>
+			</details>
+		<% end %>
 	</div>
+
+	<section id="ownFields" class="card mb-4 part-form-own">
+		<h2 class="card-header h5 mb-0"><i class="bi bi-file-earmark"></i> <%= t("part.form.details") %></h2>
+		<div class="card-body">
+			<div class="row gx-3">
+				<% %i[color1 color2 color3].each do |name| %>
+					<%= part_field form, name, t(name, scope: :part), html: {class: "col-sm-6 col-lg-3"} do %>
+						<%= form.select name, Part::COLORS.map {|col| [t(col, scope: :colors), col] }, {selected: part.public_send(name), include_blank: true}, {class: "form-select select2", style: "width: 100%"} %>
+					<% end %>
+				<% end %>
+				<%= part_field form, :language, t("part.language"), html: {class: "col-sm-6 col-lg-3"} do %>
+					<%= form.select :language, Part::LANGUAGES.map {|lang| [t(lang, scope: :languages), lang] }, {selected: part.language, include_blank: true}, {class: "form-select select2", style: "width: 100%"} %>
+				<% end %>
+				<%= part_field form, :price, t("part.price"), errors: [:price, :base_price], html: {class: "col-sm-6 col-lg-3"} do %>
+					<div class="input-group flex-nowrap">
+						<%= form.number_field :price, class: "form-control", min: 0, step: "any" %>
+						<%= form.select :price_currency, Money::Currency.table.values.map{|curr| [curr[:symbol], curr[:iso_code]]}, {selected: part.price_currency.presence || MoneyRails.default_currency}, {class: "form-select", style: "flex: 0 0 4rem;", "aria-label": t("part.price")} %>
+					</div>
+				<% end %>
+				<%= part_field form, :model_count, t("part.model_count"), html: {class: "col-sm-6 col-lg-3"} do %>
+					<%= form.number_field :model_count, class: "form-control", step: 1 %>
+				<% end %>
+				<div class="col-sm-6 col-lg-3 mb-3 d-flex align-items-end">
+					<div class="form-check mb-2">
+						<%= form.check_box :bio, class: "form-check-input" %>
+						<%= form.label :bio, t("part.bio"), class: "form-check-label" %>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
 
 	<% if edit_allowed? %>
 		<section id="partNote" class="part-note rounded p-3 mb-4">
@@ -142,14 +194,14 @@
 		</section>
 	<% end %>
 
-	<% supplements_open = kit || part.supplements.any? %>
-	<details class="card part-form-section mb-4" data-open-for-kit <%= "open" if supplements_open %>>
+	<% supplements_open = part.supplements.any? %>
+	<details class="card part-form-section mb-4" <%= "open" if supplements_open %>>
 		<summary class="card-header h5 mb-0"><%= t("supplement.heading") %> <small class="text-secondary"><%= t("part.form.empty") unless supplements_open %></small></summary>
 		<div class="card-body"><%= render "supplements_form", form: form %></div>
 	</details>
 
-	<% part_list_open = kit || part.part_list.any? { |entry| entry.item_id || entry.amount } %>
-	<details class="card part-form-section mb-4" data-open-for-kit <%= "open" if part_list_open %>>
+	<% part_list_open = part.part_list.any? { |entry| entry.item_id || entry.amount } %>
+	<details class="card part-form-section mb-4" <%= "open" if part_list_open %>>
 		<summary class="card-header h5 mb-0"><%= t("part.part_list") %> <small class="text-secondary"><%= t("part.form.empty") unless part_list_open %></small></summary>
 		<div class="card-body part_list" data-controller="nested-rondo" data-nested-rondo-field-class-value="part_list-field">
 			<ol class="list-group list-group-numbered" data-nested-rondo-target="fieldContain">

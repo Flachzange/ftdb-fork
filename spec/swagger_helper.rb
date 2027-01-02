@@ -58,6 +58,11 @@ RSpec.configure do |config|
 							image: { type: :string, example: "path/to/image", description: "Path to the image relative to the host" },
 							model_count: { type: :number, nullable: true },
 							inlay: { type: :string, nullable: true, enum: [*Part::INLAYS, nil], description: "Inlay of the box, null if unknown" },
+							english_title: { type: :string, nullable: true, description: "English name that applies to this variant" },
+							weight: { type: :number, nullable: true, description: "Weight that applies to this variant" },
+							length: { type: :number, nullable: true },
+							width: { type: :number, nullable: true },
+							height: { type: :number, nullable: true },
 							price: {type: :object, properties: {
 								foreign_price: {type: :number, nullable: true, example: 1.23, description: "Price in foreign currency"},
 								foreign_currency: {type: :string, nullable: true, example: "EUR"},
@@ -98,6 +103,7 @@ RSpec.configure do |config|
 						type: :object, properties: {
 							title: { type: :string, example: "Baustein 30", description: "name of part" },
 							english_title: { type: :string, nullable: true, description: "English name of all variants" },
+							inlay: { type: :string, nullable: true, enum: [*Part::INLAYS, nil], description: "Inlay shared by all variants" },
 							remarks: { type: :string, nullable: true, example: "", description: "remarks shared by all variants" },
 							weight: { type: :number, nullable: true, description: "weight of part" },
 							length: { type: :number, nullable: true, description: "length of part" },

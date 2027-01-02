@@ -12,7 +12,7 @@ json.year part.year
 json.sfpartsid part.sfpartsid
 json.changedate [part&.updated_at, part&.part_group&.updated_at].filter{|a| !a.nil?}.max
 json.model_count part.model_count
-json.inlay part.inlay
+%w[english_title inlay weight length width height].each { |name| json.set! name, part.effective(name) }
 json.hist_numbers do
 	json.array! part.hist_numbers do |histnum|
 		json.number histnum.number
@@ -35,6 +35,7 @@ json.part_group do
 	json.length part.part_group&.length
 	json.width part.part_group&.width
 	json.height part.part_group&.height
+	json.inlay part.part_group&.inlay
 	json.category do
 		json.partial! 'categories/category', category: part.part_group&.category
 	end

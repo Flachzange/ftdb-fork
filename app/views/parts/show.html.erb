@@ -116,7 +116,7 @@
 												<%= t("part_list.total_weight") %>
 											</dt>
 											<dd class="col-1 text-end">
-												{{partlisttable?.data?.content?.reduce((sum, part) => sum + (part.part_group.weight || 0) * part.amount, 0).toLocaleString() + ' g'}}
+												{{partlisttable?.data?.content?.reduce((sum, part) => sum + (part.weight || 0) * part.amount, 0).toLocaleString() + ' g'}}
 											</dd>
 										</div>
 									</template>

@@ -30,57 +30,106 @@ RSpec.describe 'Editing articles', type: :request do
   end
 
   describe 'layout' do
-    it 'separates shared fields from those of the article and links the other variants' do
-      other = Part.create!(part_group: group, color1: :red, hist_numbers_attributes: [{ number: '55', year: 2013 }])
+    let!(:other) { Part.create!(part_group: group, color1: :red, hist_numbers_attributes: [{ number: '55', year: 2013 }]) }
+    let(:own_fields) { %w[alternative_title english_title weight length width height inlay] }
+
+    def own_field(page, name)
+      page.at_css("[name=\"part[#{name}]\"]:not([type=hidden])")
+    end
+
+    it 'repeats the shared values next to them and links the other variants' do
+      group.update!(english_title: 'Sun', weight: 226, inlay: 'tray')
+      part
       page = form
-      expect(page.at_css('#sharedFields h2').text).to include('alle 2 Varianten')
-      link = page.at_css('#sharedFields .card-header a')
+      expect(page.at_css('.compare-head h2').text).to include('alle 2 Varianten')
+      link = page.at_css('#otherVariants a')
       expect([link['href'], link.text]).to eq([part_path(other), '55 rot (2013)'])
-      names = ->(id) { page.css("#{id} [name]").map { |field| field['name'] } }
-      expect(names['#sharedFields']).to all(start_with('part[part_group_attributes]'))
-      expect(names['#ownFields'].grep(/part_group/)).to be_empty
+      expect(own_fields.map { |name| own_field(page, name) }).to all(satisfy { |field| field.key?('disabled') })
+      expect(%w[alternative_title english_title weight].map { |name| own_field(page, name)['value'] }).to eq(['Solar', 'Sun', '226.0'])
+      expect(own_field(page, 'inlay').at_css('[selected]')['value']).to eq('tray')
+      page.css('[data-shared]').each { |field| expect(page.css("#partForm [name=\"#{field['data-shared']}\"]").size).to eq(1) }
     end
 
-    it 'offers the kit fields below the kit category, also for a new kit' do
-      [edit_part_path(part), part_newpartgroup_path(series)].each do |path|
-        page = form(path)
-        expect(page.css('[data-kit-field][hidden]')).to be_empty
-        expect(page.css('details[data-open-for-kit][open]').size).to eq(2)
-        expect(page.at_css('#rareFields').key?('open')).to be(false)
-      end
-      page = form(part_newpartgroup_path(parts))
-      expect(page.css('[data-kit-field][hidden]').size).to eq(2)
-      expect(page.css('details[data-open-for-kit][open]')).to be_empty
-      expect(page.at_css('#rareFields').key?('open')).to be(true)
-    end
-
-    it 'never hides a filled field' do
-      kit = part
-      group.update!(category: parts)
-      kit.update!(inlay: 'tray', model_count: 0, alternative_title: 'Own')
-      kit.part_list.create!(item: Part.create!(part_group: PartGroup.create!(category: parts, title: 'Block')), amount: 2)
+    it 'opens the values that differ' do
+      part.update!(alternative_title: 'Own', own_measures: true, weight: 300)
       page = form
-      expect(page.css('[data-kit-field][hidden]')).to be_empty
-      expect(page.at_css('#ownTitle').key?('open')).to be(true)
-      expect(page.css('details[data-open-for-kit]').last.key?('open')).to be(true)
-      group.update!(category: series)
-      kit.update!(color1: :red)
-      expect(form.at_css('#rareFields').key?('open')).to be(true)
+      expect(own_fields.reject { |name| own_field(page, name).key?('disabled') }).to eq(%w[alternative_title weight length width height])
+      expect(own_field(page, 'length')['value']).to be_nil
     end
 
-    it 'shows every field without a kit category' do
-      kits.update!(title: 'Kits')
-      expect(form.css('[data-kit-field][hidden]')).to be_empty
+    it 'shows each value once while there is nothing to differ from' do
+      other.destroy
+      expect(form.css('[data-own-value]')).to be_empty
+      part.update!(own_inlay: true, inlay: 'tray')
+      expect(form.css('[data-own-value]').size).to eq(4)
+    end
+
+    it 'starts with the numbers and periods, one heading for all rows' do
+      part.hist_numbers.create!(number: '78', year: 2020)
+      page = form
+      expect(page.css('#partForm section').first['id']).to eq('partNumbers')
+      expect(page.css('#partNumbers .hist_number-field input[type=text]').map { |field| field['value'] }.compact.first(4)).to eq(%w[77 2018 78 2020])
+      expect(page.css('#partNumbers div[aria-hidden]').size).to eq(2)
+      expect(page.css('#partNumbers a[title="Zeile entfernen"]')).not_to be_empty
+    end
+
+    it 'offers the same fields for every category' do
+      names = ->(page) { page.css('#partForm [name]').map { |field| field['name'] } }
+      expect(names[form(part_newpartgroup_path(series))]).to eq(names[form(part_newpartgroup_path(parts))])
     end
 
     it 'keeps the input after an error' do
-      save(color2: 'red', inlay: 'blister', note_attributes: { body: 'Typed' }, part_group_attributes: { id: group.id, english_title: 'Sun' })
+      save(color2: 'red', own_inlay: '1', inlay: 'blister', own_measures: '1', weight: '-1', note_attributes: { body: 'Typed' }, part_group_attributes: { id: group.id, english_title: 'Sun' })
       expect(response).to have_http_status(:unprocessable_entity)
       page = Nokogiri::HTML(response.body)
       expect(page.at_css('#part_note_body').text.strip).to eq('Typed')
-      expect(page.at_css('#part_inlay option[selected]')['value']).to eq('blister')
+      expect(own_field(page, 'inlay').at_css('[selected]')['value']).to eq('blister')
+      expect(own_field(page, 'weight')['value']).to eq('-1.0')
       expect(page.at_css('[name="part[part_group_attributes][english_title]"]')['value']).to eq('Sun')
-      expect(page.at_css('#rareFields').key?('open')).to be(true)
+      expect(page.css('.compare-own .text-danger').size).to eq(1)
+    end
+  end
+
+  describe 'own values' do
+    let!(:other) { Part.create!(part_group: group, color1: :red) }
+
+    before { group.update!(english_title: 'Sun', weight: 226, length: 400, inlay: 'tray') }
+
+    def delivered(item)
+      json(part_path(item, format: :json)).values_at('english_title', 'weight', 'length', 'inlay')
+    end
+
+    it 'replace the shared ones for this article only, blank means unknown' do
+      save(own_english_title: '1', english_title: ' Moon ', own_measures: '1', weight: '300', length: '', own_inlay: '1', inlay: '')
+      expect(delivered(part)).to eq(['Moon', 300.0, nil, nil])
+      expect(delivered(other)).to eq(['Sun', 226.0, 400.0, 'tray'])
+      expect(json(part_path(part, format: :json))['part_group'].values_at('weight', 'inlay')).to eq([226.0, 'tray'])
+      page = html(part_path(part))
+      expect(page.at_css('.master-data-main').text).to include('Moon')
+      expect(page.at_css('#masterData').text).to include('300')
+      expect(page.at_css('#masterData').text).not_to include('226', '400', 'Innenverpackung')
+    end
+
+    it 'are dropped when the article follows its group again' do
+      save(alternative_title: 'Own', own_measures: '1', weight: '300')
+      expect(part.reload.title).to start_with('Own')
+      save(alternative_title: '', own_measures: '0')
+      expect(part.reload).to have_attributes(weight: nil, alternative_title: nil)
+      expect(part.title).to start_with('Solar')
+      expect(delivered(part)).to eq(['Sun', 226.0, 400.0, 'tray'])
+    end
+
+    it 'are used for search, sorting and in a parts list' do
+      part.update!(own_english_title: true, english_title: 'Moon', own_measures: true, weight: 100)
+      ids = ->(query) { json(parts_path(format: :json, **query))['content'].map { |row| row['id'] } }
+      columns = '["part_group.title"]'
+      expect(ids[{ searchtext: 'moon', searchcolums: columns }]).to eq([part.id])
+      expect(ids[{ searchtext: 'sun', searchcolums: columns }]).to eq([other.id])
+      expect(ids[{ sortBy: 'weight', sortAsc: 'true' }]).to eq([part.id, other.id])
+      expect(ids[{ sortBy: 'weight', sortAsc: 'false' }]).to eq([other.id, part.id])
+      kit = Part.create!(part_group: PartGroup.create!(category: series, title: 'Kit'))
+      [part, other].each { |item| kit.part_list.create!(item: item, amount: 2) }
+      expect(json(part_partlist_path(kit, format: :json)).map { |row| row['weight'] }).to contain_exactly(100.0, 226.0)
     end
   end
 
@@ -99,9 +148,9 @@ RSpec.describe 'Editing articles', type: :request do
     it 'does not block restoring a version that predates the field' do
       snapshot = part.snapshots.last
       snapshot.snapshot_items.each do |item|
-        item.update_columns(object: item.object.except('english_title', 'inlay'))
+        item.update_columns(object: item.object.except('english_title', 'inlay', *Part::MEASURES.select { item.item_type == 'Part' }, *Part::OWN_VALUES.keys))
       end
-      part.update!(remarks: 'Later', inlay: 'tray')
+      part.update!(remarks: 'Later', own_inlay: true, inlay: 'tray')
       PartSnapshotRestore.new(part, snapshot.reload).call
       expect(part.reload).to have_attributes(remarks: nil, inlay: 'tray')
       expect(group.reload.english_title).to eq('Sun set')
@@ -113,23 +162,26 @@ RSpec.describe 'Editing articles', type: :request do
       expect { PartSnapshotRestore.new(part, snapshot).call }.to raise_error(PartSnapshotRestore::Conflict)
     end
 
-    it 'survives a move to another group' do
-      target = PartGroup.create!(category: series, title: 'Target')
+    it 'stays with the article in another group, like other known values' do
+      group.update!(weight: 226, inlay: 'tray')
+      target = PartGroup.create!(category: series, title: 'Target', weight: 100, inlay: 'tray')
       patch part_movegroup_path(part), params: { part: { part_group_id: target.id, copy_remarks: '1' } }
-      expect(part.reload.part_group).to eq(target)
-      expect(part.remarks).to eq("#{I18n.t('part.english_title')}: Sun set\n\nShared")
+      expect(part.reload).to have_attributes(part_group: target, remarks: 'Shared', own_english_title: true, english_title: 'Sun set', own_measures: true, weight: 226.0, own_inlay: false, inlay: nil)
     end
   end
 
   describe 'inlay' do
     it 'is stored, shown and delivered, blank means unknown' do
-      save(inlay: 'tray')
-      expect(html(part_path(part)).at_css('#masterData').text).to include('Inlay', 'Wanne')
+      inlay = ->(value) { save(part_group_attributes: { id: group.id, inlay: value }) }
+      inlay['tray']
+      expect(html(part_path(part)).at_css('#masterData').text).to include('Innenverpackung (Inlay)', 'Wanne')
       expect(json(part_path(part, format: :json))['inlay']).to eq('tray')
-      save(inlay: '')
-      expect(part.reload.inlay).to be_nil
+      inlay['']
+      expect(group.reload.inlay).to be_nil
       expect(html(part_path(part)).at_css('#masterData').text).not_to include('Inlay')
-      save(inlay: 'gold')
+      inlay['gold']
+      expect(response).to have_http_status(:unprocessable_entity)
+      save(own_inlay: '1', inlay: 'gold')
       expect(response).to have_http_status(:unprocessable_entity)
     end
   end
@@ -176,9 +228,9 @@ RSpec.describe 'Editing articles', type: :request do
     end
 
     it 'can be entered for a new article' do
-      post parts_path, params: { part: { inlay: 'none', note_attributes: { body: 'New' }, part_group_attributes: { category_id: series.id, title: 'Fresh', english_title: 'Fresh kit' } } }
+      post parts_path, params: { part: { note_attributes: { body: 'New' }, part_group_attributes: { inlay: 'none', category_id: series.id, title: 'Fresh', english_title: 'Fresh kit' } } }
       created = Part.order(:id).last
-      expect([created.note.body, created.inlay, created.part_group.english_title]).to eq(['New', 'none', 'Fresh kit'])
+      expect([created.note.body, created.effective(:inlay), created.part_group.english_title]).to eq(['New', 'none', 'Fresh kit'])
     end
   end
 end

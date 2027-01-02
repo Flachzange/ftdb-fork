@@ -4,7 +4,6 @@ module MasterDataHelper
 	# list: number, year and, if set, colour and language. Empty fields stay in the
 	# list and numbers are not rounded.
 	def part_master_data(part)
-		group = part.part_group
 		numbers = part_number_periods(part)
 		rows = []
 		rows << [t("part.hist_numbers", count: part.hist_numbers.size), numbers] unless numbers == ["#{part.current_number} (#{part.year})"]
@@ -12,10 +11,10 @@ module MasterDataHelper
 		rows << [t("part.colors"), []] if part_colors(part).blank?
 		rows << [t("part.bio"), [t(part.bio, scope: "bio", default: "")]]
 		rows << [t("part.language"), []] if part.language.nil?
-		rows << [t("part.weight"), [exact_number(group.weight)]]
-		rows << [t("part.dimensions"), [part_dimensions(group)]]
+		rows << [t("part.weight"), [exact_number(part.effective(:weight))]]
+		rows << [t("part.dimensions"), [part_dimensions(part)]]
 		rows << [t("part.model_count"), [exact_number(part.model_count)]] if part.is_box?
-		rows << [t("part.inlay"), [t(part.inlay, scope: "part.inlays")]] if part.inlay
+		rows << [t("part.inlay"), [t(part.effective(:inlay), scope: "part.inlays")]] if part.effective(:inlay)
 		rows << [t("part.price"), [part_price(part)]]
 		rows.map { |label, values| [label, values.compact_blank] }
 	end
@@ -50,8 +49,8 @@ module MasterDataHelper
 		end
 
 		# Incomplete measures are named, otherwise nobody can tell them apart.
-		def part_dimensions(group)
-			sizes = { length: group.length, width: group.width, height: group.height }.compact.transform_values { |size| exact_number(size) }
+		def part_dimensions(part)
+			sizes = %i[length width height].index_with { |name| part.effective(name) }.compact.transform_values { |size| exact_number(size) }
 			return sizes.values.join("x") if sizes.size == 3
 			sizes.map { |name, size| "#{t(name, scope: "part.sizes")} #{size}" }.join(", ")
 		end

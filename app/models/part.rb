@@ -23,12 +23,24 @@
 #  base_price         :decimal(30, 10)
 #  alternative_title  :string
 #  inlay              :string
+#  english_title      :string
+#  weight             :float
+#  length             :float
+#  width              :float
+#  height             :float
+#  own_english_title  :boolean          default(FALSE), not null
+#  own_measures       :boolean          default(FALSE), not null
+#  own_inlay          :boolean          default(FALSE), not null
 #
 class Part < ApplicationRecord
 	include ApplicationHelper
 	include ActiveSnapshot
 
 	COLORS = [:black, :green, :pink, :silver, :white, :red, :purple, :orange, :brown, :transparent, :blue, :grey, :yellow, :metallic, :chrome, :greywhite]
+	MEASURES = %w[weight length width height].freeze
+	# Values a variant takes from its group unless the flag is set. With the flag
+	# an empty value means unknown.
+	OWN_VALUES = { 'own_english_title' => %w[english_title], 'own_measures' => MEASURES, 'own_inlay' => %w[inlay] }.freeze
 	INLAYS = %w[tray blister styrofoam cardboard none other].freeze
 	LANGUAGES = [:de, :ru, :en, :nl, :es, :pt, :fr, :ju, :ml, :it]
 
@@ -63,12 +75,15 @@ class Part < ApplicationRecord
 	normalizes :alternative_title, with: ->(name) { name.strip.presence }
 	normalizes :inlay, with: ->(inlay) { inlay.presence }
 	validates :inlay, inclusion: { in: INLAYS }, allow_nil: true
+	normalizes :english_title, with: ->(name) { name.strip.presence }
+	validates(*MEASURES, numericality: { greater_than_or_equal_to: 0, allow_nil: true })
 	validate :unique_variant
 	validate :unique_supplements
 	validates :model_count, numericality: { greater_than_or_equal_to: 0, allow_nil: true }
 	validates_presence_of :base_price, :unless => lambda { price.nil? }
 
 	before_validation :before_save
+	before_validation :drop_unused_own_values
 
 	has_snapshot_children do
 		### Executed in the context of the instance / self
@@ -133,6 +148,17 @@ class Part < ApplicationRecord
 
 	def base_title
 		alternative_title.presence || part_group&.title
+	end
+
+	# The value that applies to this variant, its own or that of the group.
+	def effective(name)
+		flag = OWN_VALUES.find { |_, names| names.include?(name.to_s) }.first
+		self[flag] ? self[name] : part_group&.public_send(name)
+	end
+
+	def self.effective_sql(name)
+		flag = OWN_VALUES.find { |_, names| names.include?(name.to_s) }.first
+		"CASE WHEN parts.#{flag} THEN parts.#{name} ELSE part_groups.#{name} END"
 	end
 
 	# Reified snapshots have an id but are not persisted ActiveRecord objects.
@@ -249,6 +275,10 @@ class Part < ApplicationRecord
 					self.image = images[0]
 				end
 			end
+		end
+
+		def drop_unused_own_values
+			OWN_VALUES.each { |flag, names| names.each { |name| self[name] = nil } unless self[flag] }
 		end
 
 		def blank_new_note?(attrs)

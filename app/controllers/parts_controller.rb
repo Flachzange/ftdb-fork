@@ -330,14 +330,14 @@ class PartsController < ApplicationController
     end
 
 		def part_params
-			permit_group = [:id, :title, :english_title, :weight, :remarks, :category_id, :length, :width, :height]
-			permit = [:alternative_title, :year, :color1, :color2, :color3, :language, :remarks, :image, :bio, :inlay, :model_count, :price, :price_currency, :base_price, hist_numbers_attributes: [:id, :number, :year, :_destroy], prod_periods_attributes: [:id, :from, :until, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id], supplements_attributes: [:id, :_destroy, :item_id, :kind, :online_only], part_group_attributes: permit_group, note_attributes: [:body]]
+			permit_group = [:id, :title, :english_title, :weight, :remarks, :category_id, :length, :width, :height, :inlay]
+			permit = [:alternative_title, :year, :color1, :color2, :color3, :language, :remarks, :image, :bio, :inlay, :english_title, *Part::MEASURES, *Part::OWN_VALUES.keys, :model_count, :price, :price_currency, :base_price, hist_numbers_attributes: [:id, :number, :year, :_destroy], prod_periods_attributes: [:id, :from, :until, :_destroy], attachments_attributes: [:id, :title, :file, :_destroy], part_list_attributes: [:id, :_destroy, :amount, :item_id], supplements_attributes: [:id, :_destroy, :item_id, :kind, :online_only], part_group_attributes: permit_group, note_attributes: [:body]]
 			params.require(:part).permit(permit)
 		end
 
 		TITLE_MATCH = "lower(part_groups.title) LIKE :term OR lower(coalesce(parts.alternative_title, '')) LIKE :term".freeze
 
-		SEARCH_TITLE = "#{TITLE_MATCH} OR lower(coalesce(part_groups.english_title, '')) LIKE :term".freeze
+		SEARCH_TITLE = "#{TITLE_MATCH} OR lower(coalesce(#{Part.effective_sql("english_title")}, '')) LIKE :term".freeze
 
 		def get_parts
 			i18nColorsToKey = Part::COLORS.map {|col| [I18n.t(col, scope: "colors").downcase, Part::COLORS.index(col)]}.to_h
@@ -427,6 +427,7 @@ class PartsController < ApplicationController
 					when "changedate" then "parts.updated_at"
 					when "part_group.title" then "part_groups.title"
 					when "base_title" then Arel.sql("COALESCE(parts.alternative_title, part_groups.title)")
+					when *Part::MEASURES then Arel.sql(Part.effective_sql(sortBy))
 					when "part_group.weight" then "part_groups.weight"
 					when "part_group.length" then "part_groups.length"
 					when "part_group.width" then "part_groups.width"

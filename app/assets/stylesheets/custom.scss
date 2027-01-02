@@ -77,21 +77,50 @@ a.disabled {
 	background-color: var(--bs-body-bg);
 	border-bottom: var(--bs-border-width) solid var(--bs-border-color);
 }
-.part-form-shared {
-	border: 2px solid var(--bs-warning);
-	> .card-header { background-color: var(--bs-warning-bg-subtle); }
+// Values of the group and of the article, line by line.
+.compare {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+
+	> * { margin: 0 !important; padding: .5rem 1rem; border: 0 solid var(--bs-warning); border-width: 0 2px; }
+	> .compare-own { border-color: var(--bs-primary); }
+	> .compare-head { padding-block: .6rem; }
+	> .compare-shared.compare-head { background-color: var(--bs-warning-bg-subtle); }
+	> .compare-own.compare-head { background-color: var(--bs-primary-bg-subtle); }
+	> .compare-own:empty { display: none; }
+
+	.compare-label, .form-label { display: flex; align-items: center; min-height: 2rem; margin-bottom: .25rem; font-size: 1rem; }
+	.compare-label { gap: .5rem; }
+	.compare-label > label { margin-left: auto; }
+	.measures {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: .5rem;
+		> div { margin: 0 !important; }
+		.form-label { min-height: 0; font-size: .875rem; color: var(--bs-secondary-color); }
+	}
+	.form-control:disabled, .form-select:disabled { color: var(--bs-secondary-color); }
 }
+@include media-breakpoint-up(lg) {
+	.compare {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: 1.5rem;
+		> .compare-own:empty { display: block; }
+	}
+}
+@include media-breakpoint-down(lg) {
+	.compare > .compare-own { background-color: rgba(var(--bs-primary-rgb), .06); }
+}
+@include media-breakpoint-down(sm) {
+	.compare .measures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.compare > .compare-head { border-top-width: 2px; border-radius: var(--bs-border-radius) var(--bs-border-radius) 0 0; }
+.compare > :nth-last-child(-n+2) { border-bottom-width: 2px; border-radius: 0 0 var(--bs-border-radius) var(--bs-border-radius); padding-bottom: 1rem; }
+// As wide as the delete button, keeps the heading above its column.
+.part-number-gap { width: 3.1rem; }
 .part-form-own {
 	border: 2px solid var(--bs-primary);
 	> .card-header { background-color: var(--bs-primary-bg-subtle); }
-}
-.part-form-fold {
-	border: var(--bs-border-width) solid var(--bs-border-color);
-	border-radius: var(--bs-border-radius);
-	padding: .5rem .75rem;
-	margin-bottom: .5rem;
-
-	> summary { color: var(--bs-link-color); }
 }
 .part-form-section > summary {
 	display: list-item;

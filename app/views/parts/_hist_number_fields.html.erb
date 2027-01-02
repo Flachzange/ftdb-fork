@@ -1,8 +1,8 @@
 <% errors = nil if !local_assigns[:errors] %>
 <div class="hist_number-field row g-2 mb-2">
 	<div class="col">
-		<%= f.label :number, t("part.hist_numbers.one"), class: "form-label small text-secondary mb-0" %>
-		<%= f.text_field :number, class: "form-control" %>
+		<%= f.label :number, t("part.hist_numbers.one"), class: "visually-hidden" %>
+		<%= f.text_field :number, class: "form-control fw-semibold" %>
 		<% errors&.full_messages_for("hist_numbers[#{f.index}].number")&.each do |message| %>
 			<div class="text-danger"><%= message %></div>
 		<% end %>
@@ -12,15 +12,15 @@
 	</div>
 
 	<div class="col">
-		<%= f.label :year, t("supplement.year"), class: "form-label small text-secondary mb-0" %>
-		<%= f.text_field :year, class: "form-control" %>
+		<%= f.label :year, t("part.hist_numbers.year"), class: "visually-hidden" %>
+		<%= f.text_field :year, class: "form-control", inputmode: "numeric" %>
 		<% errors&.full_messages_for("hist_numbers[#{f.index}].year")&.each do |message| %>
 			<div class="text-danger"><%= message %></div>
 		<% end %>
 	</div>
 
-	<div class="col-auto d-flex">
-		<%= link_to_remove_association f, class: "btn btn-outline-danger mt-auto" do %>
+	<div class="col-auto">
+		<%= link_to_remove_association f, class: "btn btn-outline-danger", title: t("part.form.remove_row"), "aria-label": t("part.form.remove_row") do %>
 			<i class="bi bi-trash"></i>
 		<% end %>
 	</div>

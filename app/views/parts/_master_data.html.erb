@@ -1,9 +1,9 @@
 <%# v-pre: the page is a Vue template, stored values must not be compiled. %>
 <% others = part_other_numbers(part) %>
 <dl class="master-data master-data-main" v-pre>
-	<% if part.part_group.english_title.present? %>
+	<% if part.effective(:english_title).present? %>
 		<dt><%= t("part.english_title") %></dt>
-		<dd><%= part.part_group.english_title %></dd>
+		<dd><%= part.effective(:english_title) %></dd>
 	<% end %>
 	<dt><%= t("part.hist_numbers.one") %></dt>
 	<dd>

@@ -15,11 +15,17 @@ class PartGroupMove
       if part.alternative_title.blank? && source.title != target.title
         part.alternative_title = source.title
       end
-      if copy_remarks && (shared = source.shared_text(target)).present?
-        note = shared.strip
+      # Known values of the old group stay with the article, unknown ones are inherited.
+      Part::OWN_VALUES.each do |flag, names|
+        values = source.attributes.slice(*names)
+        next if part[flag] || values.values.all?(&:nil?) || values == target.attributes.slice(*names)
+        part.assign_attributes(values.merge(flag => true))
+      end
+      if copy_remarks && source.remarks.present?
+        note = source.remarks.strip
         existing = [part.remarks, target.remarks].compact_blank
         unless existing.any? { |text| "\n\n#{text.strip}\n\n".include?("\n\n#{note}\n\n") }
-          part.remarks = [shared, part.remarks.presence].compact.join("\n\n")
+          part.remarks = [source.remarks, part.remarks.presence].compact.join("\n\n")
         end
       end
 

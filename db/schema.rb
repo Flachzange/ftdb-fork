@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2027_01_02_100200) do
+ActiveRecord::Schema[7.2].define(version: 2027_01_02_110000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -115,6 +115,7 @@ ActiveRecord::Schema[7.2].define(version: 2027_01_02_100200) do
     t.float "width"
     t.float "height"
     t.string "english_title"
+    t.string "inlay"
     t.index ["category_id"], name: "index_part_groups_on_category_id"
   end
 
@@ -178,6 +179,14 @@ ActiveRecord::Schema[7.2].define(version: 2027_01_02_100200) do
     t.decimal "base_price", precision: 30, scale: 10
     t.string "alternative_title"
     t.string "inlay"
+    t.string "english_title"
+    t.float "weight"
+    t.float "length"
+    t.float "width"
+    t.float "height"
+    t.boolean "own_english_title", default: false, null: false
+    t.boolean "own_measures", default: false, null: false
+    t.boolean "own_inlay", default: false, null: false
     t.index ["image_id"], name: "index_parts_on_image_id"
     t.index ["part_group_id"], name: "index_parts_on_part_group_id"
   end

@@ -75,6 +75,7 @@ module ApplicationHelper
 			if diff[:item_type] == "Part" or diff[:item_type] == "PartGroup" or diff[:item_type] == "PartHistNumber" or diff[:item_type] == "ProdPeriod" or diff[:item_type] == "PartListEntry" or diff[:item_type] == "PartSupplement"
 				diff[:changes].except!(:created_at, :updated_at, :image_id, :id, :part_id).each do |field, change|
 					old, new = change
+					next if Part::OWN_VALUES.key?(field.to_s) && !old && !new # unknown to older snapshots
 					changes.push({field: field, old: old, new: new})
 				end
 			elsif diff[:item_type] == "Attachment"

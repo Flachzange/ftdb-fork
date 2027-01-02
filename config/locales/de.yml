@@ -36,10 +36,9 @@ de:
     noparts: 'Keine Einzelteile'
     remarks: "Beschreibung"
   part:
-    alternative_title: "Eigener Artikelname"
-    alternative_title_hint: "Leer lassen, um den gemeinsamen Namen zu verwenden."
+    alternative_title: "Abweichender Name"
     english_title: "Englische Bezeichnung"
-    inlay: "Inlay"
+    inlay: "Innenverpackung (Inlay)"
     inlays:
       tray: "Wanne"
       blister: "Blister"
@@ -51,7 +50,11 @@ de:
     note: "Interne Notiz"
     note_hint: "Gilt nur für diesen Artikel. Sichtbar für Redakteure und Admins, nicht für Besucher."
     remarks_hint: "Fakten, die nicht in den Stammdaten stehen: Besonderheiten, Unterschiede zu anderen Ausführungen, Markteinführung, Teilezahl laut Hersteller, ungewöhnliche Verpackung (z. B. Koffer oder Holzkasten), Quellen. Bitte keine Werbe- oder Webseitentexte. Offene Fragen gehören in die interne Notiz."
-    rare_fields: "Farbe, Sprache, Bio"
+    measures: "Maße und Gewicht"
+    own_title: "Abweichender Name"
+    own_english_title: "Abweichende englische Bezeichnung"
+    own_measures: "Abweichende Maße und Gewicht"
+    own_inlay: "Abweichende Innenverpackung"
     form:
       shared:
         one: "Gemeinsame Angaben"
@@ -61,7 +64,17 @@ de:
       shared_more: "und %{count} weitere"
       own: "Nur dieser Artikel"
       own_new: "Neuer Artikel"
-      kit_hint: "Unterhalb von „%{name}“ erscheinen die Felder Inlay und Anzahl Modelle."
+      number: "Nummer"
+      periods: "Im ft-Programm"
+      add_number: "Nummer hinzufügen"
+      add_period: "Zeitraum hinzufügen"
+      remove_row: "Zeile entfernen"
+      details: "Weitere Angaben zu diesem Artikel"
+      category_shared: "gilt immer für alle Varianten"
+      differs: "abweichend"
+      as_shared: "wie gemeinsam"
+      empty_unknown: "Leer bedeutet unbekannt."
+      remarks_help: "Steht zusätzlich zum gemeinsamen Text. Was gehört hier hinein?"
       empty: "noch leer, zum Eintragen öffnen"
     copy_remarks: "Zusatzinformationen der bisherigen Gruppe in diesen Artikel übernehmen"
     move_warning: "Beim Wechsel in eine andere Gruppe wird die bisherige Gruppe gelöscht. Ohne Übernahme gehen ihre Zusatzinformationen verloren."
@@ -81,6 +94,7 @@ de:
     hist_numbers:
       one: "Artikelnummer"
       other: "Artikelnummern"
+      year: "ab Jahr"
     color1: "Hauptfarbe"
     color2: "Zweitfarbe"
     color3: "Drittfarbe"

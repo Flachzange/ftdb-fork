@@ -28,14 +28,35 @@ module PartFormHelper
 		details.compact.join(" ").presence || variant.title
 	end
 
-	# Kits are known by their category, so this also works before a kit has a parts
-	# list. Without such a category every article may be a kit.
-	def kit_category?(category_id)
-		ids = kit_category_ids
-		ids.empty? || ids.include?(category_id)
+	# A value of this article next to the one of its group. Unless it differs, the
+	# field repeats the value of the group and is not submitted.
+	def own_value_cell(form, flag, label, on:, errors:, hint: t("part.form.empty_unknown"), &block)
+		messages = Array(errors).flat_map { |attribute| @part.errors.full_messages_for(attribute) }.uniq
+		id = "part_#{flag}"
+		toggle = if flag == :own_title
+			check_box_tag(nil, "1", on, id: id, class: "btn-check", autocomplete: "off")
+		else
+			form.check_box(flag, {checked: on, class: "btn-check", autocomplete: "off"})
+		end
+		tag.div(class: "compare-own", data: {own_value: true}) do
+			safe_join([
+				tag.div(class: "compare-label") do
+					safe_join([
+						tag.span(label),
+						toggle,
+						label_tag(id, class: "btn btn-sm #{on ? "btn-primary" : "btn-outline-secondary"}") do
+							safe_join([tag.span(t("part.form.differs"), data: {when: "shared"}, hidden: on), tag.span(t("part.form.as_shared"), data: {when: "own"}, hidden: !on), tag.span(" #{label}", class: "visually-hidden")])
+						end
+					])
+				end,
+				capture(&block),
+				tag.div(hint, class: "form-text", data: {when: "own"}, hidden: !on),
+				*messages.map { |message| tag.div(message, class: "text-danger") }
+			])
+		end
 	end
 
-	def kit_category_ids
-		@kit_category_ids ||= KitCatalog.category_ids
+	def inlay_options
+		Part::INLAYS.map { |inlay| [t(inlay, scope: "part.inlays"), inlay] }
 	end
 end
