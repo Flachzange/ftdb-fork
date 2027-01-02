@@ -35,7 +35,9 @@ Rails.application.routes.draw do
   end
   resources :categories
 
-  resources :my_parts
+  resources :my_parts do
+    get :single_parts, on: :collection
+  end
   resources :my_kits, only: [:index] do
     collection do
       get :all

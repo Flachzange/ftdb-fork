@@ -32,6 +32,11 @@ class KitCatalog
 		@children = @categories.values.group_by(&:parent_id)
 	end
 
+	# Those of the articles the catalog is limited to that are kits.
+	def part_ids
+		kits.flat_map(&:part_ids)
+	end
+
 	def kits
 		@kits ||= rows.group_by { |row| @part_ids ? row[:id] : [row[:part_group_id], row[:alternative_title].presence] }.values.map { |variants| build(variants) }
 	end

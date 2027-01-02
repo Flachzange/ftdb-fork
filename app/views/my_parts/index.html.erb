@@ -11,7 +11,7 @@
 	</div>
 	<div class="row">
 		<div class="col-12 mb-2">
-			<%= render "parts/searchtableapp", category: nil, serverside: false, urlpath: "/my_parts", editCount: false do %>
+			<%= render "parts/searchtableapp", category: nil, serverside: false, urlpath: single_parts_my_parts_path, editCount: false do %>
 				<p-button icon="bi bi-file-pdf" :title="t('pdfExport')" as="a" href="/my_parts.pdf" class="btn"></p-button>
 			<% end %>
 		</div>
