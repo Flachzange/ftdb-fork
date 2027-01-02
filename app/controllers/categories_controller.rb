@@ -14,7 +14,7 @@ class CategoriesController < ApplicationController
 	end
 
 	def showsfpartsid
-		@category = Category.find_by_sfpartsid(params[:id])
+		@category = Category.find_by!(sfpartsid: params[:id].to_s)
 		render :action => 'show'
 	end
 
