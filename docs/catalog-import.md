@@ -1,6 +1,6 @@
 # Öffentlichen Artikelstamm lokal übernehmen
 
-Der neue Task ist für die Erstbefüllung von PostgreSQL vorgesehen. Er wird beim Start der App nicht ausgeführt. Er ist unabhängig von der Anmeldung und erfordert keine Cookies. Der alte Task `db:importftdb` löscht Bestände und ist hierfür ungeeignet.
+Der neue Task ist für die Erstbefüllung von PostgreSQL vorgesehen. Er wird beim Start der App nicht ausgeführt. Er ist unabhängig von der Anmeldung und erfordert keine Cookies. Die alten Tasks `db:importftdb` und `db:updateftdb` löschen Bestände, Artikel oder Anhänge und sind hierfür ungeeignet. Sobald Artikel vorhanden sind, brechen sie ab, solange `FTDB_CONFIRM` nicht den Namen des Tasks enthält (`importftdb` oder `updateftdb`).
 
 ## Quelle ausdrücklich konfigurieren
 
