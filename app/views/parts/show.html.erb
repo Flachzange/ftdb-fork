@@ -36,14 +36,13 @@
 			</div>
 		</div>
 		<div class="row mb-2">
-			<div class="col-lg-4">
+			<div class="col-lg-3 mb-2">
 				<% if @part.image %>
-					<div class="row">
-						<div class="col-lg-12">
-							<%= image_tag @part.image.url, class: "img-fluid mb-2", alt: "image of part", style: "max-width: 360px; max-height: 360px;" %>
-						</div>
-					</div>
+					<%= image_tag @part.image.url, class: "img-fluid mb-2", alt: "image of part", style: "max-height: 360px;" %>
 				<% end %>
+			</div>
+			<div class="<%= @user ? "col-lg-6" : "col-lg-9" %>">
+				<%= render "master_data", part: @part %>
 				<% if !@part.part_group.remarks.blank? %>
 					<div class="row">
 						<div class="col-lg-12">
@@ -61,75 +60,11 @@
 					</div>
 				<% end %>
 			</div>
-			<div class="col-lg-4">
-				<div class="row">
-					<%= render "item", key: t("part.current_number"), value: @part.current_number %>
-					<%= render "item", key: t("part.hist_numbers", count: @part.hist_numbers.size), vvalue: "formatHistNumbers(#{@part.hist_numbers.to_json})" %>
-					<% if @part.prod_periods.size > 0 %>
-						<%= render "item", key: t("part.prod_periods", count: @part.prod_periods.size), vvalue: "formatProdPeriods(#{@part.prod_periods.to_json})" %>
-					<% end %>
-					<%= render "item", key: t("part.colors"), value: @part.colors.map { |color| I18n.t(color, scope: "colors")}.join('/') %>
-					<%= render "item", key: t("part.bio"), value: t(@part.bio, scope: "bio") %>
-					<%= render "item", key: t("part.language"), value: t(@part.language, scope: "languages") %>
-					<%= render "item", key: t("part.year"), value: @part.year.to_s %>
-					<%= render "item", key: t("part.weight"), value: number_to_human(@part.part_group.weight, units: { unit: "g", thousand: "kg" }) %>
-					<%= render "item", key: t("part.dimensions"), vvalue: "formatDimensions(#{[@part.part_group.length, @part.part_group.width, @part.part_group.height].compact})" %>
-					<%= render "item", key: t("part.model_count"), value: number_to_human(@part.model_count) if @part.is_box? %>
-					<% unless @part.price.nil? %>
-						<% value = number_to_currency(@part.price, unit: @part.price_currency, locale: I18n.locale, format: "%n %u") %>
-						<% value += " (#{number_to_currency(@part.base_price, unit: MoneyRails.default_currency, locale: I18n.locale, format: "%n %u")})" if @part.price_currency != MoneyRails.default_currency%>
-						<%= render "item", key: t("part.price"), value: value %>
-					<% end %>
-					<% if !@user.nil? %>
-						<% my_part = @user.my_parts.includes(:part).find_by_part_id(@part.id)%>
-						<% my_part_included_count = 0 %>
-						<% @part.contained.each do |box_part_list_entry| %>
-							<% @user.my_parts.includes(:part).where(:part => box_part_list_entry.part.id).each do |my_box| %>
-								<% my_part_included_count += my_box.count * box_part_list_entry.amount %>
-							<% end %>
-						<% end %>
-						<dt class="col-4">
-							<%= t("part.articleCountsSingle") %>
-						</dt>
-						<dd class="col-8">
-							<input id="my_part_single_count" type="number" class="form-control" value="<%=my_part&.count || 0%>" v-bind:data-id="<%=@part.id%>" @blur="myAmountChanged">
-						</dd>
-						<dt class="col-4">
-							<%= t("part.articleCountsPartlist") %>
-						</dt>
-						<dd class="col-8">
-							<input id="my_part_included_count" type="number" class="form-control" value="<%=my_part_included_count%>" disabled>
-						</dd>
-						<dt class="col-4">
-							<%= t("part.articleCountsTotal") %>
-						</dt>
-						<dd class="col-8">
-							<input id="my_part_total_count" type="number" class="form-control" disabled>
-						</dd>
-						<label for="mycomment" class="form-label"><%= t("my_part.comment") %></label>
-						<textarea class="form-control myComment" id="mycomment" v-bind:data-id="<%=@part.id%>" @blur="mycommentChanged"><%=my_part&.comment%></textarea>
-					<% end %>
+			<% if @user %>
+				<div class="col-lg-3">
+					<%= render "stock", part: @part %>
 				</div>
-			</div>
-			<div class="col-lg-4">
-				<div class="row">
-					<h2>
-						<%= t(:attachments, count: @part.attachments.size) %>
-					</h2>
-					<ol class="list-group list-group-numbered">
-						<% @part.attachments.each do |attachment| %>
-							<li class="list-group-item d-flex justify-content-between align-items-start">
-								<div class="ms-2 me-auto">
-									<div class="fw-bold">
-										<%= attachment.title %>
-									</div>
-									<%= render "attachment", attachment: attachment %>
-								</div>
-							</li>
-						<% end %>
-					</ol>
-				</div>
-			</div>
+			<% end %>
 		</div>
 
 		<div class="row">
@@ -224,56 +159,73 @@
 							</ul>
 						</div>
 					</div>
-					<% if @user&.group == :admin %>
-						<h2 class="accordion-header" id="headingContained">
-							<% if params[:accordion] == "history" %>
-								<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseHistory" aria-expanded="false" aria-controls="collapseHistory">
-									<%= t(:history) %>
-								</button>
-							<% else %>
-								<%= link_to t(:history), part_path(@part, :accordion => "history"), class: "btn accordion-button collapsed" %>
-							<% end %>
-						</h2>
-						<div id="collapseHistory" class="accordion-collapse" aria-labelledby="headingContained" data-bs-parent="#accordionPartsShow">
-							<% if params[:accordion] == "history" %>
-								<% snapshot_prev = nil %>
-								<div class="col-lg-4">
-									<table class="table table-bordered">
-										<% @part.snapshots.each_with_index do |snapshot, idx| %>
-											<% changes = format_diff(snapshot_prev, snapshot) %>
-											<% if snapshot_prev.nil? || changes.any? %>
-												<tr>
-													<th colspan=3>
-														<%= link_to({controller: "parts", action: "showhist", part_id: @part.id, idx: idx}, class: "list-group-item") do %>
-															<%= t(:effective, date: l(snapshot.created_at.localtime)) %>
-															<%= t(:by, username: snapshot.user&.username.to_s) if snapshot.user %>
-														<% end %>
-													</th>
-												</tr>
-												<% changes.each do |change| %>
-													<tr>
-														<td>
-															<%= t(change[:field], scope: :part) %>
-														</td>
-														<td>
-															<%= change[:old] %>
-														</td>
-														<td>
-															<%= change[:new] %>
-														</td>
-													</tr>
-												<% end %>
-											<% end %>
-											<% snapshot_prev = snapshot %>
-										<% end %>
-									</table>
-								</div>
-							<% end %>
-						</div>
-					<% end %>
 				</div>
 			</div>
 		</div>
+
+		<section id="attachments" class="border rounded p-3 my-3">
+			<h2 class="h5"><%= t(:attachments, count: @part.attachments.size) %></h2>
+			<div class="attachment-tiles">
+				<% @part.attachments.each do |attachment| %>
+					<div class="border rounded p-2">
+						<div class="fw-bold" v-pre><%= attachment.title %></div>
+						<%= render "attachment", attachment: attachment %>
+					</div>
+				<% end %>
+			</div>
+		</section>
+
+		<% if @user&.group == :admin %>
+			<div class="accordion my-3" id="accordionHistory">
+				<div class="accordion-item">
+					<h2 class="accordion-header" id="headingHistory">
+						<% if params[:accordion] == "history" %>
+							<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseHistory" aria-expanded="true" aria-controls="collapseHistory">
+								<%= t(:history) %>
+							</button>
+						<% else %>
+							<%= link_to t(:history), part_path(@part, :accordion => "history"), class: "btn accordion-button collapsed" %>
+						<% end %>
+					</h2>
+					<div id="collapseHistory" class="accordion-collapse collapse show" aria-labelledby="headingHistory">
+						<% if params[:accordion] == "history" %>
+							<% snapshot_prev = nil %>
+							<div class="col-lg-4">
+								<table class="table table-bordered">
+									<% @part.snapshots.each_with_index do |snapshot, idx| %>
+										<% changes = format_diff(snapshot_prev, snapshot) %>
+										<% if snapshot_prev.nil? || changes.any? %>
+											<tr>
+												<th colspan=3>
+													<%= link_to({controller: "parts", action: "showhist", part_id: @part.id, idx: idx}, class: "list-group-item") do %>
+														<%= t(:effective, date: l(snapshot.created_at.localtime)) %>
+														<%= t(:by, username: snapshot.user&.username.to_s) if snapshot.user %>
+													<% end %>
+												</th>
+											</tr>
+											<% changes.each do |change| %>
+												<tr>
+													<td>
+														<%= t(change[:field], scope: :part) %>
+													</td>
+													<td>
+														<%= change[:old] %>
+													</td>
+													<td>
+														<%= change[:new] %>
+													</td>
+												</tr>
+											<% end %>
+										<% end %>
+										<% snapshot_prev = snapshot %>
+									<% end %>
+								</table>
+							</div>
+						<% end %>
+					</div>
+				</div>
+			</div>
+		<% end %>
 	</div>
 </div>
 
