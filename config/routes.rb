@@ -57,6 +57,8 @@ Rails.application.routes.draw do
   end
 
   get "statistics", to: "statistics#index", as: :statistics
+  get "data_quality", to: "data_quality#index", as: :data_quality
+  get "data_quality/:check", to: "data_quality#show", as: :data_quality_check
 
   # The tiles need a category of kits. API clients and links with a search term
   # keep getting the article table.

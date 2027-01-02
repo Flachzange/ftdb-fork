@@ -63,6 +63,11 @@
                 <li><%= button_to t("local_auth.logout"), logout_path, method: :delete, class: "dropdown-item" %></li>
                 <li><hr class="dropdown-divider"></li>
               <% end %>
+							<% if edit_allowed? %>
+								<li>
+									<%= link_to t("data_quality.title"), data_quality_path, class: "dropdown-item" + (params[:controller] == "data_quality" ? ' active' : '') %>
+								</li>
+							<% end %>
 							<li>
 								<%= link_to t("statistics.title"), statistics_path, class: "dropdown-item" + (params[:controller] == "statistics" ? ' active' : '') %>
 							</li>
