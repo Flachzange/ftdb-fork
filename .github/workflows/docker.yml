@@ -1,7 +1,7 @@
 name: Standalone image
 on:
   push:
-    branches: [feature/local-auth, feature/docker-standalone, feature/catalog-import, testing]
+    branches: [testing]
   workflow_dispatch:
 
 permissions:
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   image:
-    if: github.repository == 'Flachzange/ftdb-fork' && (github.ref == 'refs/heads/feature/local-auth' || github.ref == 'refs/heads/feature/docker-standalone' || github.ref == 'refs/heads/testing' || github.ref == 'refs/heads/feature/catalog-import')
+    if: github.repository == 'Flachzange/ftdb-fork' && github.ref == 'refs/heads/testing'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
