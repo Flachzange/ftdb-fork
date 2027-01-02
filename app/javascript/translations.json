@@ -200,7 +200,8 @@
     "movegroup": "%{title} in andere Variantengruppe verschieben",
     "my_part": {
       "comment": "Eigener Kommentar",
-      "count": "Bestand"
+      "count": "Bestand",
+      "stock": "Mein Bestand"
     },
     "nav": {
       "about": "Danksagungen",
@@ -245,11 +246,14 @@
       "language": "Sprache",
       "length": "Länge (mm)",
       "links": "Links",
+      "master_data": "Weitere Stammdaten",
       "model_count": "Anzahl Modelle",
       "move_warning": "Beim Wechsel in eine andere Gruppe wird die bisherige Gruppe gelöscht. Ohne Übernahme geht ihre Beschreibung verloren.",
       "myCommentDesc": "z.B. Lagerort",
+      "no_number": "ohne Nummer",
       "one": "Einzelteil",
       "other": "Einzelteile",
+      "other_numbers": "weitere: %{numbers}",
       "part_list": "Stückliste",
       "price": "Erscheinungspreis",
       "prod_periods": {
@@ -264,6 +268,11 @@
         "title": "Teilesuche"
       },
       "sharedGroup": "%{name} (Geteilt für alle Varianten)",
+      "sizes": {
+        "height": "Höhe",
+        "length": "Länge",
+        "width": "Breite"
+      },
       "title": "Name",
       "variants": "Varianten",
       "variants_of": "Varianten %{name}",
