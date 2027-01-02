@@ -1,6 +1,6 @@
 # Datenqualität
 
-`/data_quality` zeigt Redakteuren und Admins Artikel mit fehlenden, widersprüchlichen oder zweifelhaften Angaben. Andere Besucher haben keinen Zugriff. Die Seite wertet die gespeicherten Daten bei jedem Aufruf aus und ändert nichts.
+`/data_quality` zeigt Redakteuren und Admins Artikel mit fehlenden, widersprüchlichen oder zweifelhaften Angaben. Andere Besucher haben keinen Zugriff. Die Seite wertet die gespeicherten Daten bei jedem Aufruf aus und ändert nichts. Die Listen zeigen 100 Artikel je Seite.
 
 - **Ohne Artikelnummer:** kein Nummerneintrag oder ein Jahr ohne Nummer. Ein leerer Eintrag direkt nach einer Nummer beendet diese und zählt nicht.
 - **Baukasten ohne Reihe:** Der Artikel liegt direkt unter „Baukästen“ oder in einem Bereich, der eigene Reihen hat.

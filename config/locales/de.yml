@@ -140,6 +140,10 @@ de:
     periods: "Zeiträume"
     no_number: "ohne Nummer"
     edit: "Bearbeiten"
+    pages: "Seiten"
+    page: "Seite %{page} von %{pages}"
+    previous: "Zurück"
+    next: "Weiter"
   nav:
     about: "Danksagungen"
     legal_notice: "Impressum"
