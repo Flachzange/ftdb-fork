@@ -1,0 +1,16 @@
+<div class="container-fluid kits">
+	<%= render "header" %>
+	<%= render "empty" if @series.empty? %>
+	<% if @decades.any? %>
+		<h2><%= t("kit_tiles.by_decade") %></h2>
+		<div class="kit-tiles kit-tiles-large">
+			<%= render partial: "kits/tile", collection: @decades %>
+		</div>
+	<% end %>
+	<% if @series.any? %>
+		<h2><%= t("kit_tiles.by_series") %></h2>
+		<div class="kit-tiles">
+			<%= render partial: "kits/tile", collection: @series %>
+		</div>
+	<% end %>
+</div>

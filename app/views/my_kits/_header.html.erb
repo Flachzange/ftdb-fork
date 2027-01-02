@@ -1,0 +1,11 @@
+<% provide(:title, t("nav.mykits")) %>
+<%= render "my_parts/tabs" %>
+<div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+	<h1 class="mb-0 me-auto"><%= t("nav.mykits") %></h1>
+	<div class="btn-group">
+		<% { "index" => my_kits_path, "all" => all_my_kits_path, "table" => table_my_kits_path }.each do |view, path| %>
+			<% active = action_name == view %>
+			<%= link_to t(view == "index" ? "overview" : view, scope: "my_kits"), path, class: "btn btn-outline-primary#{' active' if active}", aria: { current: ("page" if active) } %>
+		<% end %>
+	</div>
+</div>

@@ -36,6 +36,14 @@ Rails.application.routes.draw do
   resources :categories
 
   resources :my_parts
+  resources :my_kits, only: [:index] do
+    collection do
+      get :all
+      get :table
+      get "decades/:decade", action: :decade, as: :decade, constraints: { decade: /\d{3}0/ }
+      get "series/:id", action: :series, as: :series, constraints: { id: /\d{1,9}/ }
+    end
+  end
 
   resources :kits, only: [:index] do
     collection do

@@ -1,6 +1,9 @@
 # Groups the kits by release year and series for the tiles on the start page.
 # Variants of a group count as one kit, released in their earliest year. Variants
 # with a name of their own are separate kits.
+#
+# Limited to the given articles, every variant is a kit of its own: a collector
+# owns a certain edition.
 class KitCatalog
 	FIRST_YEAR = 1966 # Earlier years are placeholders, fischertechnik started in 1966.
 	TILES = YAML.load_file(Rails.root.join("config/kit_tiles.yml")).freeze
@@ -22,14 +25,15 @@ class KitCatalog
 
 	attr_reader :root
 
-	def initialize
+	def initialize(part_ids = nil)
+		@part_ids = part_ids
 		@root = self.class.root or raise ActiveRecord::RecordNotFound
 		@categories = Category.all.index_by(&:id)
 		@children = @categories.values.group_by(&:parent_id)
 	end
 
 	def kits
-		@kits ||= rows.group_by { |row| [row[:part_group_id], row[:alternative_title].presence] }.values.map { |variants| build(variants) }
+		@kits ||= rows.group_by { |row| @part_ids ? row[:id] : [row[:part_group_id], row[:alternative_title].presence] }.values.map { |variants| build(variants) }
 	end
 
 	def decades
@@ -101,7 +105,8 @@ class KitCatalog
 			ids = descendants(root.id)
 			columns = [:id, :part_group_id, :alternative_title, :year, :model_count, "part_groups.category_id"]
 			names = [:id, :part_group_id, :alternative_title, :year, :model_count, :category_id]
-			Part.joins(:part_group).where(part_groups: { category_id: ids }).order(:id).pluck(*columns).map { |values| names.zip(values).to_h }
+			parts = @part_ids ? Part.where(id: @part_ids) : Part
+			parts.joins(:part_group).where(part_groups: { category_id: ids }).order(:id).pluck(*columns).map { |values| names.zip(values).to_h }
 		end
 
 		def build(variants)

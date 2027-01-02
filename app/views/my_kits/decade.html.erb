@@ -1,0 +1,10 @@
+<% provide(:title, "#{t("nav.mykits")}: #{decade_title(@decade)}") %>
+
+<div class="container-fluid kits">
+	<%= render "my_parts/tabs" %>
+	<%= render "kits/pager", entries: @decades, current: @decade, title: decade_title(@decade), path: method(:decade_my_kits_path), label: method(:decade_title),
+		up_label: t("my_kits.overview"), up_path: my_kits_path %>
+	<div class="kit-tiles">
+		<%= render partial: "my_kit", collection: @my_kits %>
+	</div>
+</div>

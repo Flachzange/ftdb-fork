@@ -127,9 +127,16 @@ de:
     more_editions: "weitere Ausgaben: %{years}"
     without_year: "ohne Jahr"
     also_in: "auch %{languages}"
+  my_kits:
+    overview: "Übersicht"
+    all: "Alle Kästen"
+    table: "Tabelle"
+    count: "Anzahl: %{count}"
+    empty: "Du hast noch keine Baukästen eingetragen. Trage auf der Seite eines Baukastens unter „%{field}“ ein, wie viele du davon besitzt."
   nav:
     about: "Danksagungen"
     legal_notice: "Impressum"
+    mykits: "Meine Baukästen"
     myparts: "Meine Teile"
     menu: "Menu"
   delete:
