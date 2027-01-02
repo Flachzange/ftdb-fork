@@ -81,6 +81,10 @@ RSpec.describe 'Editing articles', type: :request do
       expect(page.css('#partNumbers a[title="Zeile entfernen"]')).not_to be_empty
     end
 
+    it 'keeps note and attachments in the side column of the form' do
+      expect(form.css('#partForm .part-form-body > .part-form-side > section').map { |section| section['id'] }).to eq(%w[partNote attachmentFields])
+    end
+
     it 'offers the same fields for every category' do
       names = ->(page) { page.css('#partForm [name]').map { |field| field['name'] } }
       expect(names[form(part_newpartgroup_path(series))]).to eq(names[form(part_newpartgroup_path(parts))])
