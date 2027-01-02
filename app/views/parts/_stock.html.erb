@@ -1,0 +1,16 @@
+<% my_part = @user.my_parts.find_by(part_id: part.id) %>
+<% my_kits = @user.my_parts.where(part_id: part.contained.map(&:part_id)).group(:part_id).sum(:count) %>
+<% included = part.contained.sum { |entry| my_kits.fetch(entry.part_id, 0) * entry.amount } %>
+<div class="card mb-3">
+	<div class="card-body">
+		<h2 class="h5"><%= t("my_part.stock") %></h2>
+		<div class="d-flex align-items-center gap-2 mb-2">
+			<label for="my_part_single_count" class="text-nowrap"><%= t("part.articleCountsSingle") %></label>
+			<input id="my_part_single_count" type="number" class="form-control" value="<%= my_part&.count || 0 %>" data-id="<%= part.id %>" @blur="myAmountChanged">
+		</div>
+		<div><%= t("part.articleCountsPartlist") %>: <output id="my_part_included_count"><%= included %></output></div>
+		<div class="fw-bold mb-2"><%= t("part.articleCountsTotal") %>: <output id="my_part_total_count"></output></div>
+		<label for="mycomment" class="form-label"><%= t("my_part.comment") %></label>
+		<textarea class="form-control myComment" id="mycomment" rows="2" data-id="<%= part.id %>" @blur="mycommentChanged" v-pre><%= my_part&.comment %></textarea>
+	</div>
+</div>
