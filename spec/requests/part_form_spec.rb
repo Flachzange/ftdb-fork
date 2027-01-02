@@ -59,9 +59,17 @@ RSpec.describe 'Editing articles', type: :request do
 
     it 'shows each value once while there is nothing to differ from' do
       other.destroy
-      expect(form.css('[data-own-value]')).to be_empty
+      group.update!(remarks: nil)
+      page = form
+      expect(page.css('[data-own-value], .compare-own.compare-head')).to be_empty
+      expect(page.at_css('.compare-head').text).to include('keine weiteren Varianten')
+      expect(page.css('.compare textarea').map { |field| field['name'] }).to eq(['part[remarks]'])
+      group.update!(remarks: 'Shared')
+      expect(form.css('.compare textarea').map { |field| field['name'] }).to eq(['part[part_group_attributes][remarks]', 'part[remarks]'])
       part.update!(own_inlay: true, inlay: 'tray')
-      expect(form.css('[data-own-value]').size).to eq(4)
+      page = form
+      expect(page.css('[data-own-value]').size).to eq(4)
+      expect(page.at_css('#otherVariants').text).to include('keine weiteren Varianten')
     end
 
     it 'starts with the numbers and periods, one heading for all rows' do

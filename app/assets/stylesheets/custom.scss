@@ -87,7 +87,6 @@ a.disabled {
 	> .compare-head { padding-block: .6rem; }
 	> .compare-shared.compare-head { background-color: var(--bs-warning-bg-subtle); }
 	> .compare-own.compare-head { background-color: var(--bs-primary-bg-subtle); }
-	> .compare-own:empty { display: none; }
 
 	.compare-label, .form-label { display: flex; align-items: center; min-height: 2rem; margin-bottom: .25rem; font-size: 1rem; }
 	.compare-label { gap: .5rem; }
@@ -105,7 +104,6 @@ a.disabled {
 	.compare {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		column-gap: 1.5rem;
-		> .compare-own:empty { display: block; }
 	}
 }
 @include media-breakpoint-down(lg) {
@@ -116,6 +114,16 @@ a.disabled {
 }
 .compare > .compare-head { border-top-width: 2px; border-radius: var(--bs-border-radius) var(--bs-border-radius) 0 0; }
 .compare > :nth-last-child(-n+2) { border-bottom-width: 2px; border-radius: 0 0 var(--bs-border-radius) var(--bs-border-radius); padding-bottom: 1rem; }
+// Without other variants there is one box, two fields per line.
+.compare.compare-single {
+	column-gap: 0;
+	padding-bottom: .5rem;
+	border: 2px solid var(--bs-primary);
+	border-radius: var(--bs-border-radius);
+	> * { border-width: 0; background-color: transparent; }
+	> .compare-head { background-color: var(--bs-primary-bg-subtle); }
+	> .compare-head, > .compare-wide { grid-column: 1 / -1; }
+}
 // As wide as the delete button, keeps the heading above its column.
 .part-number-gap { width: 3.1rem; }
 .part-form-own {

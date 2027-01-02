@@ -4,7 +4,7 @@ Ganz oben stehen Artikelnummern und Zeiträume im ft-Programm, neue Einträge ko
 
 ## Abweichende Werte
 
-Name, englische Bezeichnung, Maße und Gewicht sowie Innenverpackung kann ein Artikel abweichend von seiner Gruppe führen. Ohne Abweichung zeigt die rechte Seite den gemeinsamen Wert gesperrt an. „abweichend“ gibt das Feld frei, „wie gemeinsam“ verwirft den eigenen Wert beim Speichern. Hat eine Gruppe nur einen Artikel ohne Abweichung, erscheint jedes Feld nur einmal.
+Name, englische Bezeichnung, Maße und Gewicht sowie Innenverpackung kann ein Artikel abweichend von seiner Gruppe führen. Ohne Abweichung zeigt die rechte Seite den gemeinsamen Wert gesperrt an. „abweichend“ gibt das Feld frei, „wie gemeinsam“ verwirft den eigenen Wert beim Speichern. Hat eine Gruppe nur einen Artikel ohne Abweichung, erscheint statt der beiden Spalten ein Kasten mit jedem Feld. Die gemeinsamen Zusatzinformationen stehen dort nur, wenn sie ausgefüllt sind.
 
 - Maße und Gewicht weichen immer gemeinsam ab. Ein leeres eigenes Feld bedeutet unbekannt, der gemeinsame Wert gilt dann nicht.
 - Die Kennzeichen sind `parts.own_english_title`, `own_measures` und `own_inlay`. Der Name weicht ab, sobald `alternative_title` gefüllt ist.

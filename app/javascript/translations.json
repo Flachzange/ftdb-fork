@@ -240,14 +240,17 @@
         "own_new": "Neuer Artikel",
         "periods": "Im ft-Programm",
         "remarks_help": "Steht zusätzlich zum gemeinsamen Text. Was gehört hier hinein?",
+        "remarks_help_single": "Was gehört hier hinein?",
         "remove_row": "Zeile entfernen",
         "shared": {
           "one": "Gemeinsame Angaben",
           "other": "Gemeinsam für alle %{count} Varianten"
         },
-        "shared_alone": "Gelten auch für Varianten, die später dazukommen.",
+        "shared_alone": "Bisher gibt es keine weiteren Varianten. Was hier steht, gilt auch für später ergänzte.",
         "shared_more": "und %{count} weitere",
-        "shared_with": "Änderungen wirken auch auf:"
+        "shared_with": "Änderungen wirken auch auf:",
+        "single": "Angaben zum Artikel",
+        "single_hint": "Bisher gibt es keine weiteren Varianten."
       },
       "height": "Höhe (mm)",
       "hist_numbers": {
